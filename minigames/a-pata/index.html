@@ -14,7 +14,7 @@
 <meta property="og:image:alt" content="O logo do Miau Humor">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<script src="../../guardar.js"></script>
+<script src="../../guardar.js" defer></script>
 <script src="../../jogo/passagem.js?v=5"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>A Pata</title>
@@ -32,6 +32,6 @@ button[hidden]{display:none}button:focus{outline:0}button:focus-visible{outline:
 <div id="botoes"></div><p id="lido" aria-live="polite"></p><i id="topo"></i><i id="base"></i><i id="folga"></i>
 <script>async function tenta(pede) { for (let i = 0; ; i++) try { return await pede(); } catch (e) { if (i === 5) { setTimeout(() => location.reload(), 3000); return new Promise(() => {}); } await new Promise(r => setTimeout(r, 300 * (i + 1))); } }
  
-(async () => { for (const a of ['dados.js', 'regras.js', '../../som/sons.js', '../../som/aparelho.js', '../../jogo/atual.js', null, 'a-pata.js']) if (!a) window.ATUAL = await GatoAtual.pega(); else await tenta(() => new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = no; s.src = a + '?v=8'; document.body.append(s); })); })();
+(async () => { for (const a of ['dados.js', 'regras.js', '../../som/sons.js', '../../som/aparelho.js', '../../jogo/atual.js', null, 'a-pata.js']) if (!a) window.ATUAL = await GatoAtual.pega(); else await tenta(() => new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = no; s.src = a + '?v=9'; document.body.append(s); })); })();
 </script>
 </html>

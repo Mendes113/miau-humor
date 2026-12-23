@@ -33,12 +33,13 @@ canvas{display:block;image-rendering:pixelated}h1{margin:0 0 18px}h1 canvas{marg
 li{padding:14px 14px 13px;display:grid;grid-template-columns:30px 1fr;gap:9px 6px}li+li{border-top:3px solid #c9c2ae}li .p,li .b{grid-column:2}li .n{grid-column:1;color:#7d3631}.menor{color:#6d5f5c}
 .aviso{padding:14px;background:#fbeecb;display:grid;gap:12px}
 .b{display:block;width:100%;margin:0;padding:12px 6px;border:3px solid #2e2320;border-radius:0;background:#4d7573;color:#fbeecb;font:inherit;text-decoration:none;cursor:pointer}.b canvas{margin:0 auto}.b:active{transform:translateY(3px)}.b:focus-visible,.solto:focus-visible{outline:3px solid #f3c273;outline-offset:3px}
-.solto{display:block;color:#f3c273;padding:12px 0}.solto canvas{margin:0 auto}.pe{color:#b7b3c6;margin:4px 0 6px}.pe canvas{margin:0 auto}
+.solto{display:block;color:#f3c273;padding:12px 0}.solto canvas{margin:0 auto}.pe{color:#b7b3c6;margin:4px 0 6px}.pe canvas{margin:0 auto}.pe.alto{margin:-4px 0 14px}
 </style>
 <main>
 <h1><canvas id="logo" aria-hidden="true"></canvas><span id="nome"></span></h1>
 
 <section id="iphone" hidden>
+<p class="p pe alto">Depois da primeira vez, funciona sem internet.</p>
 <div class="aviso" id="fora" hidden><p class="p">Você está fora do Safari. Para instalar, copie o endereço e abra no Safari.</p><button class="b p" data-copia>Copiar o endereço</button></div>
 <ol>
 <li><p class="p n">1</p><p class="p" data-icone="compartilhar">Toque em Compartilhar.</p><p class="p menor">Não achou? Toque antes nos três pontos ou nos tracinhos, ao lado do endereço.</p></li>
@@ -46,7 +47,6 @@ li{padding:14px 14px 13px;display:grid;grid-template-columns:30px 1fr;gap:9px 6p
 <li><p class="p n">3</p><p class="p">Deixe "Abrir como app web" ligado e toque em Adicionar.</p></li>
 <li><p class="p n">4</p><p class="p">Abra pelo ícone novo.</p><p class="p menor">O gato mora lá. O que você jogar aqui no navegador não vai junto.</p></li>
 </ol>
-<p class="p pe">Depois da primeira vez, funciona sem internet.</p>
 </section>
 
 <section id="android" hidden>

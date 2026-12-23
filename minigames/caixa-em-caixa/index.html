@@ -14,7 +14,7 @@
 <meta property="og:image:alt" content="O logo do Miau Humor">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<script src="../../guardar.js"></script>
+<script src="../../guardar.js" defer></script>
 <script src="../../jogo/passagem.js?v=5"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Caixa em caixa</title>
@@ -29,7 +29,7 @@ button[hidden]{display:none}button:focus{outline:0}button:focus-visible{outline:
 </style>
 <canvas id="tela" role="img" aria-label="Um gato numa pilha de caixas de papelão que cresce"></canvas>
 <div id="botoes"></div><p id="lido" aria-live="polite"></p><i id="topo"></i><i id="base"></i>
-<script>const VERSAO = 6, deNovo = () => setTimeout(() => location.reload(), 3000);
+<script>const VERSAO = 7, deNovo = () => setTimeout(() => location.reload(), 3000);
 async function tenta(pede) { for (let i = 0; ; i++) try { return await pede(); } catch (e) { if (i === 5) { deNovo(); return new Promise(() => {}); } await new Promise(r => setTimeout(r, 300 * (i + 1))); } }
  
 (async () => { for (const a of ['../quebra-tudo/dados.js', '../../jogo/gatos/rajado.js', 'regras.js', 'som/sons.js', '../../som/aparelho.js', '../../jogo/atual.js', null, 'jogo.js']) if (!a) window.ATUAL = await GatoAtual.pega(); else await tenta(() => new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = no; s.src = a + '?v=' + VERSAO; document.body.append(s); })); })();

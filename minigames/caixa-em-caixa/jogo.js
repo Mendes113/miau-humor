@@ -41,7 +41,7 @@ const img = {}, figuraDe = (n, vez = 0) => new Promise((ok, no) => { const i = n
 function desenhada(l, cor) { const c = novaTela(l[0].length, l.length), p = c.getContext('2d'); l.forEach((r, j) => [...r].forEach((v, i) => { if (v !== '.') { p.fillStyle = cor[v]; p.fillRect(i, j, 1, 1); } })); return c; }
 
  
-const HORAS = ['dia', 'tarde', 'noite'], FUNDO = { x: 249, chao: 1234, laje: [988, 1000], telha: [896, 920] }; let hora = '';
+const HORAS = ['dia', 'tarde', 'noite'], FUNDO = { x: 377, chao: 1234, laje: [988, 1000], telha: [896, 920] }; let hora = '';
 function sorteiaHora() { const p = busca.get('hora'); if (HORAS.includes(p)) return p; if (GRAVAR) return 'dia'; const l = HORAS.filter(n => n !== hora); return l[Math.random() * l.length | 0]; }
 const carregar = figuraDe('fundo-' + (hora = sorteiaHora()));
  
