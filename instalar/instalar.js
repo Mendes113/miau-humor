@@ -1,0 +1,24 @@
+(() => {
+  const U = navigator.userAgent, $ = id => document.getElementById(id), ver = new URLSearchParams(location.search).get('ver'), ipad = /iPad/.test(U) || /Macintosh/.test(U) && navigator.maxTouchPoints > 1, qual = ver || (ipad || /iPhone|iPod/.test(U) ? 'iphone' : /Android/.test(U) ? 'android' : 'computador');
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches || !['iphone', 'android'].includes(qual)) return location.replace('../');
+  $('nome').textContent = document.title = NOME; $('baixar').href = APLICATIVO.arquivo; $('baixar').setAttribute('download', APLICATIVO.arquivo); $('baixar').textContent = `Baixar, ${APLICATIVO.tamanho}`;
+ 
+  $('fora').hidden = /Version\/[\d.]+.* Safari\//.test(U) && !/CriOS|FxiOS|EdgiOS|OPT\/|DuckDuckGo|GSA\/|FBA[NV]|Instagram|Line\//.test(U); $('dentro').hidden = !/; wv\)|FBA[NV]|Instagram|Line\//.test(U); $(qual).hidden = false;
+  for (const b of document.querySelectorAll('[data-copia]')) b.onclick = async () => { const e = location.href.split(/[?#]/)[0]; let foi = true; try { await navigator.clipboard.writeText(e); } catch { const t = document.createElement('textarea'); t.value = e; t.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'; document.body.append(t); t.focus(); t.setSelectionRange(0, e.length); foi = document.execCommand('copy'); t.remove(); } escreve(b, foi ? 'Copiado' : e); };
+
+ 
+  const ACENTO = { '\u0301': ['.#', '#.'], '\u0300': ['#.', '.#'], '\u0302': ['.#.', '#.#'], '\u0303': ['.#.#', '#.#.'] }, COMPARTILHAR = ['.....#.....', '....###....', '...#.#.#...', '.....#.....', '.###.#.###.', '.#...#...#.', '.#...#...#.', '.#...#...#.', '.#.......#.', '.#.......#.', '.#########.'];
+  const letra = c => { const [b, ...ac] = c.normalize('NFD'); return { b, f: FONTE[ac.length && b === 'i' ? 'ı' : b] || FONTE['?'], ac }; }, larg = c => c === ' ' ? 3 : letra(c).f[0].length + 1, mede = s => [...s].reduce((n, c) => n + larg(c), 0) - 1;
+  function escreve(e, texto) {
+    const falado = document.createElement('span'); falado.textContent = texto; e.textContent = ''; e.dataset.texto = texto; e.append(falado); const st = getComputedStyle(e), livre = e.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), r = devicePixelRatio || 1, z = Math.max(1, Math.round(2.1 * r)), icone = e.dataset.icone ? 16 : 0, cabe = Math.floor(livre * r / z) - icone, linhas = [];
+    for (const p of texto.split(' ')) { const u = linhas.at(-1); if (u !== undefined && mede(u + ' ' + p) <= cabe) linhas[linhas.length - 1] += ' ' + p; else linhas.push(p); }
+    if (linhas.length > 1 && !linhas.at(-1).includes(' ')) { const a = linhas.at(-2).split(' '); if (a.length > 2 && mede(a.at(-1) + ' ' + linhas.at(-1)) <= cabe) { linhas[linhas.length - 1] = a.pop() + ' ' + linhas.at(-1); linhas[linhas.length - 2] = a.join(' '); } } 
+    const c = document.createElement('canvas'), L = Math.max(...linhas.map(mede)), A = linhas.length * 13; c.width = (L + icone) * z; c.height = A * z; c.style.width = c.width / r + 'px'; c.style.height = c.height / r + 'px'; c.setAttribute('aria-hidden', 'true'); const q = c.getContext('2d'); q.scale(z, z); q.fillStyle = st.color;
+    const risca = (m, x, y) => m.forEach((l, j) => [...l].forEach((v, i) => { if (v === '#') q.fillRect(x + i, y + j, 1, 1); })), meio = st.textAlign === 'center' || e.matches('.b,.solto,.pe');
+    linhas.forEach((l, i) => { let x = meio ? L - mede(l) >> 1 : 0; const y = i * 13 + 3; for (const k of l) { if (k !== ' ') { const { b, f, ac } = letra(k), w = f[0].length; risca(f, x, y); for (const a of ac) a === '\u0327' ? risca(['.#', '#.'], x + (w >> 1) - 1, y + 7) : ACENTO[a] && risca(ACENTO[a], x + Math.max(0, Math.round((w - ACENTO[a][0].length) / 2)), y - (b >= 'A' && b <= 'Z' ? 3 : 1)); } x += larg(k); } });
+    if (icone) risca(COMPARTILHAR, L + 5, 0); e.append(c);
+  }
+  const todos = () => { for (const e of document.querySelectorAll('.p')) if (e.clientWidth) escreve(e, e.dataset.texto || e.textContent.trim()); };
+  function logo() { const c = $('logo'), r = devicePixelRatio || 1, z = Math.max(1, Math.round(1.7 * r)); c.width = LOGO.w * z; c.height = LOGO.h * z; c.style.width = c.width / r + 'px'; const o = document.createElement('canvas'); o.width = LOGO.w; o.height = LOGO.h; const p = c.getContext('2d'); p.imageSmoothingEnabled = false; const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; let era = ''; const passo = t => { const m = quieto ? {} : olhosDoLogo(t), k = JSON.stringify(m); if (k !== era) { era = k; const q = o.getContext('2d'); q.clearRect(0, 0, o.width, o.height); pintaLogo(q, LOGO.w / 2, 0, m); p.clearRect(0, 0, c.width, c.height); p.drawImage(o, 0, 0, c.width, c.height); } if (!quieto) requestAnimationFrame(passo); }; requestAnimationFrame(passo); }
+  logo(); todos(); let largura = innerWidth; addEventListener('resize', () => { if (innerWidth !== largura) { largura = innerWidth; todos(); } });
+})();

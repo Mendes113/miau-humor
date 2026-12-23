@@ -1,0 +1,72 @@
+(function (raiz) {
+const HORA = 3600e3;
+const NUMEROS = { fome_por_hora: 14, fome_max: 80, com_fome: 30, paciencia_s: 14, recupera_por_s: .8, pausa_recupera_s: 2, avisa: .5, volta: .4, sono_dia_s: 20, sono_noite_s: 10 };
+const RAPIDO = { fome_por_hora: 14 * 400, sono_dia_s: 6, sono_noite_s: 4 }; 
+const CUSTO = { cabeca: 1, peito: 1.8, pata: 2.4, rabo: 2.6 };
+const POSES = ['enrolado', 'paozinho', 'esticado', 'escondida', 'cochilo'];
+ 
+const FRASES = {
+  pote_vazio: ['Dá pra ver o fundo do pote. Socorro.', 'Não como desde a última vez que comi.', 'Ninguém me deu comida hoje. Confia.'],
+  abriu: ['Você de novo. Que bom. Digo, oi.', 'Senta. Eu deixo.', 'Trouxe comida ou só a cara?'],
+  voltou: ['Eu já ia alugar o seu quarto.', 'Senti sua falta. Esquece que eu falei.', 'Isso são horas?'],
+  comeu: ['Tava ruim. Quero mais.', 'Comi tudo. Foi por educação.'],
+  sem_fome: ['Ontem eu gostava. Hoje não.', 'Cheirei. Come você.'],
+  carinho_bom: ['Aí. Aí. Não para.', 'Estou odiando. Continua.', 'Se contar pra alguém, eu nego.'],
+  carinho_aviso: ['Olha a minha orelha. Olha bem.', 'Tá bom. Tá bom. Tá quase ruim.'],
+  carinho_chega: ['Eu gostava até dois segundos atrás.', 'Chega. Vai trabalhar, a ração tá cara.'],
+  nao_veio: ['Ouvi. Só não vou.', 'Lavou essa mão?'],
+  sono: ['Hoje eu já dormi 16 horas. Exausto.', 'Só vou descansar o olho.'],
+  quadro: ['Enjoou de mim? Os outros estão no álbum, no quadro.'],
+  acordou: ['Eu não tava dormindo. Tava pensando.', 'Que dia é hoje? Eu já comi?'],
+ 
+  noite: ['Trabalhei a noite toda. Dormindo.'],
+  caixa: ['Gostei da caixa. O resto pode devolver.'],
+  maleta: ['Tem uma maleta ali. Não mexe.'], 
+ 
+  chuva: ['Choveu. Eu não fiz nada.', 'Liguei a chuva. Combina comigo.', 'Lá fora tá molhado. Que pena deles.', 'Hoje ninguém sai. Eu já não ia.'],
+  peca_comedouro: ['Botaram uma televisão na janela.'], peca_manta: ['Crochê. Pode deixar que eu desfio.'], peca_casinha: ['Tem orelha. Copiaram de mim.'], peca_fonte: ['Água corrente. Prefiro a do seu copo.'], peca_prateleira: ['Tirei os livros. Estavam no meu lugar.'],
+  acordou_pote: ['Dormindo, eu? Ouvi ração.', 'Esse barulho eu conheço.'],
+  pronto: ['Sob medida. De nada.'], 
+};
+ 
+const SO_DELE = {
+  rajado: { pote_vazio: ['Na minha época o pote vinha cheio.', 'Treze anos aqui e ainda tenho que pedir.'], abriu: ['Já derrubei muito copo. Hoje eu só olho.'], sono: ['Não é preguiça. É experiência.'] },
+  laranja: { abriu: ['Esqueci o que eu vim fazer.'] }, preto: { abriu: ['Eu tava aqui o tempo todo.'] }, siames: { abriu: ['Senta que a história é longa.'] },
+  tricolor: { abriu: ['Quem deixou você sentar aí?'] }, cinza: { abriu: ['Posso ir no seu colo? Já tô nele.'] },
+}, ELA = { tricolor: true };
+ 
+const DE_IDADE = { pote_vazio: ['Na minha época o pote vinha cheio.'], abriu: ['Já derrubei muito copo. Hoje eu só olho.'], sono: ['Não é preguiça. É experiência.'] };
+function falasDoMeu({ desenho, idoso }) { const r = {}, soma = de => { for (const k in de) r[k] = [...(r[k] || []), ...de[k]]; }; if (desenho !== 'rajado') soma(SO_DELE[desenho]); if (idoso) soma(DE_IDADE); return r; }
+const falasDe = (gato, k) => [...FRASES[k].map(f => ELA[gato] ? f.replace('Exausto', 'Exausta') : f), ...(SO_DELE[gato] && SO_DELE[gato][k] || [])];
+ 
+const naEscolha = gato => gato === 'meu' ? ['pronto', FRASES.pronto[0]] : gato === 'rajado' ? ['sono', SO_DELE.rajado.sono[0]] : ['abriu', SO_DELE[gato].abriu[0]];
+function Regras({ guardado, agora, rapido, sorte = Math.random, gato = 'rajado' }) {
+  const n = { ...NUMEROS, ...(rapido ? RAPIDO : {}) }, g = guardado && guardado.v === 1 ? guardado : null;
+ 
+  const e = { v: 1, refeicao: agora - 3 * HORA * NUMEROS.fome_por_hora / n.fome_por_hora, pote: 0, gasto: 0, gastoEm: agora, fora: false, ultimaPose: null, visto: 0, ditas: {}, avisou: false, ...g };
+  for (const k of ['refeicao', 'gastoEm', 'visto']) if (!(e[k] <= agora)) e[k] = agora; 
+  const fome = t => Math.min(n.fome_max, Math.max(0, (t - e.refeicao) / HORA * n.fome_por_hora)), comFome = t => fome(t) >= n.com_fome;
+  const sorteia = (lista, fora) => { const l = lista.length > 1 ? lista.filter(x => x !== fora) : lista; return l[Math.min(l.length - 1, sorte() * l.length | 0)]; };
+  function gasto(t) { const parado = Math.max(0, (t - e.gastoEm) / 1000 - n.pausa_recupera_s), v = Math.max(0, e.gasto - parado * n.recupera_por_s); if (e.fora && v <= n.volta * n.paciencia_s) e.fora = false; return v; }
+  return { e, n, fome, comFome, gasto,
+ 
+    frase(k) {
+      const l = falasDe(gato, k), antes = [].concat(e.ditas[k] || []).slice(l.length > 2 ? -2 : -1), ensina = k === 'carinho_aviso' && !e.avisou, nova = ensina ? l[0] : sorteia(l.length > 1 ? l.filter(x => !antes.includes(x)) : l); 
+      if (ensina) e.avisou = true; e.ditas[k] = [...antes, nova].slice(-2); return nova;
+    },
+    jaDisse(k, fala) { e.ditas[k] = [...[].concat(e.ditas[k] || []).filter(x => x !== fala), fala].slice(-2); },
+ 
+    carinho(regiao, s, t) {
+      if (this.semFim) { e.fora = 0; return 'bom'; }
+      const v = gasto(t), P = n.paciencia_s; if (e.fora) { e.gasto = v; e.gastoEm = t; return 'fora'; }
+      e.gasto = Math.min(P, v + s * CUSTO[regiao]); e.gastoEm = t; if (e.gasto >= P) { e.fora = true; return 'chega'; } return e.gasto >= n.avisa * P ? 'avisa' : 'bom';
+    },
+    enche() { if (e.pote === 2) return false; e.pote = 2; return true; },
+    come(t) { if (!e.pote) return; e.pote--; if (!e.pote) e.refeicao = t; },
+    deita(poses = POSES) { return e.ultimaPose = sorteia(poses, e.ultimaPose); },
+    esperaSono(noite) { return (noite ? n.sono_noite_s : n.sono_dia_s) * 1000; },
+  };
+}
+const api = { Regras, FRASES, SO_DELE, ELA, falasDe, falasDoMeu, naEscolha, POSES, CUSTO, HORA };
+if (typeof module !== 'undefined') module.exports = api; else Object.assign(raiz, api);
+})(this);

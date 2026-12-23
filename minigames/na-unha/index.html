@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Um gato mora no seu celular. Ele tem opiniões.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Miau Humor">
+<meta property="og:title" content="Miau Humor">
+<meta property="og:description" content="Um gato mora no seu celular. Ele tem opiniões.">
+<meta property="og:url" content="https://mendes113.github.io/miau-humor/minigames/na-unha/">
+<meta property="og:image" content="https://mendes113.github.io/miau-humor/previa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O logo do Miau Humor">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<script src="../../guardar.js"></script>
+<script src="../../jogo/passagem.js?v=2"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Na Unha</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#4b616d;touch-action:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;top:0;left:0;display:block;image-rendering:pixelated;touch-action:none}
+button{position:fixed;margin:0;padding:0;border:0;background:none;border-radius:0;touch-action:manipulation;cursor:pointer}
+button[hidden]{display:none}button:focus{outline:0}button:focus-visible{outline:2px solid #f7d08a;outline-offset:-2px}
+#topo{position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);pointer-events:none}#base{position:fixed;bottom:0;left:0;width:0;height:env(safe-area-inset-bottom,0px);pointer-events:none}
+#lido{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<canvas id="tela" role="img" aria-label="Brinquedos de gato voando na frente do sofá azul. Passe o dedo para rasgar."></canvas>
+<div id="botoes"></div><p id="lido" aria-live="polite"></p><i id="topo"></i><i id="base"></i>
+<script>const VERSAO = 13, deNovo = () => setTimeout(() => location.reload(), 3000);
+async function tenta(pede) { for (let i = 0; ; i++) try { return await pede(); } catch (e) { if (i === 5) { deNovo(); return new Promise(() => {}); } await new Promise(r => setTimeout(r, 300 * (i + 1))); } }
+ 
+(async () => { for (const a of ['dados.js', 'regras.js', 'figuras.js', 'som/sons.js', '../../som/aparelho.js', '../../jogo/atual.js', null, 'unhas.js', 'jogo.js']) if (!a) window.ATUAL = await GatoAtual.pega({ susto: 'sustos/' }); else await tenta(() => new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = a.includes('aparelho') ? ok : no; s.src = a + '?v=' + VERSAO; document.body.append(s); })); })();
+</script>
+</html>

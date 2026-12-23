@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Um gato mora no seu celular. Ele tem opiniões.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Miau Humor">
+<meta property="og:title" content="Miau Humor">
+<meta property="og:description" content="Um gato mora no seu celular. Ele tem opiniões.">
+<meta property="og:url" content="https://mendes113.github.io/miau-humor/instalar/">
+<meta property="og:image" content="https://mendes113.github.io/miau-humor/previa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O logo do Miau Humor">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Instalar</title>
+<link rel="icon" type="image/png" href="../jogo/icones/32.png">
+<link rel="apple-touch-icon" href="../jogo/icones/180.png">
+<meta name="theme-color" content="#23263f">
+<style>
+*{box-sizing:border-box}html{background:#23263f;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px));font:18px/1.4 system-ui,sans-serif;color:#efe3cf}
+main{max-width:420px;margin:0 auto}[hidden]{display:none!important}
+canvas{display:block;image-rendering:pixelated}h1{margin:0 0 18px}h1 canvas{margin:0 auto}h1 span,.p>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.p{margin:0;position:relative}ol,.aviso{margin:0 0 16px;padding:0;list-style:none;color:#2e2320;background:#ebe8da;border:3px solid #3a5262;box-shadow:0 3px 0 #7d3631}
+li{padding:14px 14px 13px;display:grid;grid-template-columns:30px 1fr;gap:9px 6px}li+li{border-top:3px solid #c9c2ae}li .p,li .b{grid-column:2}li .n{grid-column:1;color:#7d3631}.menor{color:#6d5f5c}
+.aviso{padding:14px;background:#fbeecb;display:grid;gap:12px}
+.b{display:block;width:100%;margin:0;padding:12px 6px;border:3px solid #2e2320;border-radius:0;background:#4d7573;color:#fbeecb;font:inherit;text-decoration:none;cursor:pointer}.b canvas{margin:0 auto}.b:active{transform:translateY(3px)}.b:focus-visible,.solto:focus-visible{outline:3px solid #f3c273;outline-offset:3px}
+.solto{display:block;color:#f3c273;padding:12px 0}.solto canvas{margin:0 auto}.pe{color:#b7b3c6;margin:4px 0 6px}.pe canvas{margin:0 auto}
+</style>
+<main>
+<h1><canvas id="logo" aria-hidden="true"></canvas><span id="nome"></span></h1>
+
+<section id="iphone" hidden>
+<div class="aviso" id="fora" hidden><p class="p">Você está fora do Safari. Para instalar, copie o endereço e abra no Safari.</p><button class="b p" data-copia>Copiar o endereço</button></div>
+<ol>
+<li><p class="p n">1</p><p class="p" data-icone="compartilhar">Toque em Compartilhar.</p><p class="p menor">Não achou? Toque antes nos três pontos.</p></li>
+<li><p class="p n">2</p><p class="p">Toque em "Adicionar à Tela de Início".</p><p class="p menor">Não achou? Toque em "Ver Mais". Se nem assim, abra esta página no Safari.</p></li>
+<li><p class="p n">3</p><p class="p">Deixe "Abrir como app web" ligado e toque em Adicionar.</p></li>
+<li><p class="p n">4</p><p class="p">Abra pelo ícone novo.</p><p class="p menor">O gato mora lá. O que você jogar aqui no navegador não vai junto.</p></li>
+</ol>
+<p class="p pe">Depois da primeira vez, funciona sem internet.</p>
+</section>
+
+<section id="android" hidden>
+<div class="aviso" id="dentro" hidden><p class="p">Você abriu dentro de outro aplicativo. Se nada baixar, copie o endereço e abra no Chrome.</p><button class="b p" data-copia>Copiar o endereço</button></div>
+<ol>
+<li><p class="p n">1</p><p class="p">Baixe o aplicativo.</p><a class="b p" id="baixar">Baixar</a><p class="p menor">Se o navegador avisar que o arquivo pode ser prejudicial, toque em "Baixar mesmo assim". Ele avisa sempre que o aplicativo não vem da Play Store.</p></li>
+<li><p class="p n">2</p><p class="p">Abra o arquivo baixado.</p></li>
+<li><p class="p n">3</p><p class="p">O Android vai dizer que não pode instalar apps desconhecidos desta fonte.</p><p class="p menor">Toque em Configurações, ligue "Permitir desta fonte". Se a pergunta de instalar não aparecer sozinha, volte uma tela.</p></li>
+<li><p class="p n">4</p><p class="p">Toque em Instalar.</p></li>
+</ol>
+<p class="p pe">Para Android 10 ou mais novo. Funciona sem internet.</p>
+<a class="solto p" href="../">Prefiro jogar no navegador</a>
+</section>
+<noscript><p>Ligue o JavaScript do navegador para jogar.</p></noscript>
+</main>
+<script src="letras.js"></script>
+<script src="../jogo/logo.js"></script>
+<script src="instalar.js"></script>
+</html>
