@@ -12,7 +12,7 @@ let id = null, salva = () => {}, t0 = 0, lado = null, escolha = null, biblio = n
 const diario = []; if (window.Som) Sons.jeito = 'b';
 const anota = n => (...a) => { const i = diario.push([relogio, n, a]) - 1; return { para() { diario.push([relogio, 'para', i]); } }; };
 const DAQUI = '../../' + location.pathname.split('/').at(-2) + '/'; 
-const MUDA = { para() { } }, som = Som(GRAVAR ? Object.fromEntries(['toca', 'fala', 'ronrona', 'respira', 'musica', 'volta', 'quarto'].map(n => [n, anota(n)])) : { ...Sons, toca: (n, o) => Sons.ligado ? Sons.toca(n === 'chega' || n === 'trinco' || n === 'agulha' ? DAQUI + n : n, o) : MUDA, fala: (...a) => Sons.ligado ? Sons.fala(...a) : MUDA }); 
+const MUDA = { para() { } }, som = Som(GRAVAR ? Object.fromEntries(['toca', 'fala', 'ronrona', 'respira', 'musica', 'volta', 'quarto'].map(n => [n, anota(n)])) : { ...Sons, toca: (n, o) => Sons.ligado ? Sons.toca(['chega', 'trinco', 'agulha', 'rasgar', 'polpa', 'lambe'].includes(n) ? DAQUI + n : n, o) : MUDA, fala: (...a) => Sons.ligado ? Sons.fala(...a) : MUDA }); 
 const caladoAgora = () => Sons.mudo(), trocaSom = () => { if (!Aparelho.soLiga()) Sons.mudo(!Sons.mudo()); $('bsom').setAttribute('aria-pressed', String(!Sons.mudo())); sujo = true; };
  
 function lugarSom() {
@@ -76,7 +76,7 @@ function caixaEm(f, bx, BW, y1) {
   q.save(); q.translate(bx, 0); if (bx) { R('#3a5262', -1, y0, BW + 2, h); if (lado) R('#7b3f38', BW, y1 + 1, 1, 1); }
   R('#7b3f38', 0, y1 + 1, BW, 1); R('#3a5262', 0, y0, BW, h); R(creme(), m + 1, y0 + 1, BW - m - 1, h - 2); R('#a9bcc0', 0, y0 + 1, m, h - 2); R('#ccd8d2', 0, y0 + 1, m, 3);
   const orelha = (l, k) => k === 'reta' ? parte('normal', `orelha-${l}-1`) : parte(r.cara, `orelha-${l}-${k}`);
-  for (const c of [parte(r.cara, 'pescoco'), orelha('esquerda', r.esq), orelha('direita', r.dir), parte(r.cara, 'cabeca'), parte(r.cara, r.boca === 3 ? 'boca-bocejo' : r.boca ? `boca-2-${r.boca === 1 ? 'meio' : 'aberta'}` : 'boca-fechada'), parte(r.cara, 'olhos-' + r.olhos)]) if (c) q.drawImage(c, cx, cy);
+  for (const c of [parte(r.cara, 'pescoco'), orelha('esquerda', r.esq), orelha('direita', r.dir), r.pidao ? muda.pidao['c1 c2 p2'.includes(r.pidao) ? 'cabeca-1' : 'cabeca-2'] : parte(r.cara, 'cabeca'), parte(r.cara, r.boca === 3 ? 'boca-bocejo' : r.boca ? `boca-2-${r.boca === 1 ? 'meio' : 'aberta'}` : 'boca-fechada'), r.pidao ? muda.pidao['olhos-' + r.pidao] : parte(r.cara, 'olhos-' + r.olhos)]) if (c) q.drawImage(c, cx, cy);
   if (f.letras) escreveFala(f, m, y0, h, cx, BW); q.restore();
 }
 const FOLGA = 3; 
@@ -114,16 +114,16 @@ function botaoJogos() { const { x, y, w, h } = lugarJogos(); placa(x, y, w, h); 
  
 let antes = '', antesSala = '', lida = '';
 function passo(t, real) {
-  const dt = t - relogio; relogio = t; if (querPerto() !== medir.perto) medir(); passoCasa(t); if (passoArco(t)) return; if (monte) return passoMonte(t, dt); if (escolha) return passoEscolha(t); if (biblio) return passoBiblio(t); if (loja) return passoLoja(); if (visita) return passoVisita(t); if (livro) return passoLivro(t); if (album) return passoAlbum(t); vestePendente(); if (flagra) v = vFlagra(Math.min(100, dt)); else v = jogo.passo(t - t0, real); if (!flagra) { v.peso = v.lugar ? v.lugar.peso : 0; v.lugar = v.lugar && posicao(gato, v.lugar); } const o = { hora: horaAgora(), t: t / 1000, quieto, ...moveis() }, e = flagra ? estadoDoF(o, v) : sala.estado({ ...o, ...v }), f = v.fala;
+  const dt = t - relogio; relogio = t; if (querPerto() !== medir.perto) medir(); passoCasa(t); if (passoArco(t)) return; if (monte) return passoMonte(t, dt); if (escolha) return passoEscolha(t); if (biblio) return passoBiblio(t); if (loja) return passoLoja(); if (visita) return passoVisita(t); if (livro) return passoLivro(t); if (album) return passoAlbum(t); vestePendente(); if (flagra) v = vFlagra(Math.min(100, dt)); else v = jogo.passo(t - t0, real, sacheNoChao()); if (!flagra) { v.peso = v.lugar ? v.lugar.peso : 0; v.lugar = v.lugar && posicao(gato, v.lugar); } const o = { hora: horaAgora(), t: t / 1000, quieto, ...moveis() }, e = flagra ? estadoDoF(o, v) : sala.estado({ ...o, ...v }), f = v.fala;
   const J = jogo.estado(); som.quarto(horaAgora(), e, t); som.passo(t - t0, J, regras.e.refeicao, GRAVAR || Sons.ligado);
  
   if (medir.perto && H < SH) oyBase = -vistaPerto(dt); const alto = lado ? oyBase : Math.min(oyBase, H - 320); escuro = Math.max(0, Math.min(1, (e.L.expo - .42) / .58)); oy = Math.round(oyBase + (sobeMais(f, dt, alto) - oyBase) * (f && !f.fica ? f.alt : 0));
   if (e.chave !== antesSala) { antesSala = e.chave; img.data.set(poeQuadroF((flagra ? flagra.sala : sala).pinta(e), e)); pq.putImageData(img, 0, 0); sujo = true; }
   if (f && f.letras > 1 && lida !== f.frase) $('lido').textContent = lida = f.frase; if (!f) lida = '';
-  const m = medidas(), nova = [oy, m.join(), f && [Math.round(f.alt * 200), f.letras, f.frase, Object.values(f.rosto)].join(), dedo && dedo.join(), caladoAgora(), chaveCasa(), chaveArco(), chaveFlagra()].join(); if (nova === antes && !sujo) return; antes = nova; sujo = false;
-  fundo(); hud(m); iconeSom(); botaoJogos(); pintaCasa(); pintaFlagra(); pintaArco(); if (f) caixa(f); if (flagra && flagra.foto) pintaFoto();
+  const m = medidas(), nova = [oy, m.join(), f && [Math.round(f.alt * 200), f.letras, f.frase, Object.values(f.rosto)].join(), dedo && dedo.join(), caladoAgora(), chaveCasa(), chaveSache(), chaveArco(), chaveFlagra()].join(); if (nova === antes && !sujo) return; antes = nova; sujo = false;
+  fundo(); hud(m); iconeSom(); botaoJogos(); pintaCasa(); pintaSache(); pintaFlagra(); pintaArco(); if (f) caixa(f); if (flagra && flagra.foto) pintaFoto();
   if (dedo) { q.globalAlpha = dedo[2] ? .85 : .4; q.fillStyle = '#fff'; q.beginPath(); q.arc(dedo[0], dedo[1], dedo[2] ? 5 : 6, 0, 7); q.fill(); q.globalAlpha = 1; }
-  mostra(); botoes(); poeBotaoSom(); poeEmCima($('bjogos'), toqueJogos()); if (!modalF()) botoesCasa(); else { const a = arrumaFoto(flagra.foto.c, opcoesF()); for (const b of $('balbum').children) poeEmCima(b, a.botoes[b.dataset.k].zona); }
+  mostra(); botoes(); botaoSache(); poeBotaoSom(); poeEmCima($('bjogos'), toqueJogos()); if (!modalF()) botoesCasa(); else { const a = arrumaFoto(flagra.foto.c, opcoesF()); for (const b of $('balbum').children) poeEmCima(b, a.botoes[b.dataset.k].zona); }
 }
 const mostra = () => {
   Toque.pinta(q); g.imageSmoothingEnabled = false; const x0 = Math.round(lados.e * d), w = W * z, h = H * z, x1 = x0 + w, r = tela.width - x1, b = tela.height - h; g.drawImage(cena, x0, 0, w, h);
@@ -147,7 +147,7 @@ function naFala(p) {
   const f = v.fala; if (lado) { if (f && f.alt > .5 && p.x >= lado.x && p.x < lado.x + lado.w && p.y > yLado() - 72 && p.y < yLado() + 2) return true; } else if (f && f.alt > .5 && p.x >= bx && p.x < bx + BW && (p.y > H - 60 || p.x < bx + 57 && p.y > H - 76)) return true; return false;
 }
 function noQuarto(p) {
-  if (dentro(ALVO.saco, p.qx - v.saco.x, p.qy - v.saco.y)) return 'saco'; if (dentro(casa && casa.e.chao[1] ? { ...ALVO.pote, y0: 230 } : ALVO.pote, p.qx, p.qy)) return 'pote'; return dentro(quadroAgora(), p.qx, p.qy) ? 'gato' : dentro(ALVO.quadro, p.qx, p.qy) ? 'quadro' : null;
+  if (dentro(ALVO_SACHE(), p.qx, p.qy)) return 'sache'; if (dentro(ALVO.saco, p.qx - v.saco.x, p.qy - v.saco.y)) return 'saco'; if (dentro(casa && casa.e.chao[1] ? { ...ALVO.pote, y0: 230 } : ALVO.pote, p.qx, p.qy)) return 'pote'; return dentro(quadroAgora(), p.qx, p.qy) ? 'gato' : dentro(ALVO.quadro, p.qx, p.qy) ? 'quadro' : null;
 }
 function regiao(p) { if (!v.quadro.startsWith('sentado') && !v.quadro.startsWith('orelha')) return 'cabeca'; const { dx, dy } = v.lugar || PARADO; p = { qx: p.qx - dx, qy: p.qy - dy }; return p.qx < 62 && p.qy > 212 ? 'rabo' : p.qy < 214 ? 'cabeca' : p.qy < 226 ? 'peito' : 'pata'; }
  
@@ -158,14 +158,14 @@ addEventListener('pointermove', ev => {
   if (onde === 'gato' && anda > 1.5) { p.qy = p.y - oyGesto; jogo.esfrega(regiao(p), Math.min(.12, Math.max(0, ev.timeStamp - ult.t) / 1000)); ult = { x: ev.clientX, y: ev.clientY, t: ev.timeStamp }; }
   if (onde === 'saco') { if (Math.hypot(ev.clientX - de.ox, ev.clientY - de.oy) > 8) de.mexeu = true; if (de.mexeu) jogo.arrasta(p.x - de.x, p.y - de.y - 4); }
 });
-const solta = ev => { if (ev.pointerId !== dono) return; dono = null; jogo.solta(); if (onde === 'quadro' && ev.type === 'pointerup' && Math.hypot(ev.clientX - de.ox, ev.clientY - de.oy) < 14) abreAlbum(); }; addEventListener('pointerup', solta); addEventListener('pointercancel', solta);
+const solta = ev => { if (ev.pointerId !== dono) return; dono = null; jogo.solta(); if (onde === 'sache' && !temSache()) pulinho = relogio; if (onde === 'quadro' && ev.type === 'pointerup' && Math.hypot(ev.clientX - de.ox, ev.clientY - de.oy) < 14) abreAlbum(); }; addEventListener('pointerup', solta); addEventListener('pointercancel', solta);
  
 let dedoJogos = null; const largou = ev => { if (soltaArco(ev)) return; if (monte) return soltaMonte(ev); if (escolha) return soltaEscolha(ev); if (biblio) return soltaBiblio(ev); if (loja) return soltaLoja(ev); if (visita) return soltaVisita(ev); if (livro) return soltaLivro(ev); if (modalF()) return soltaAlbum(ev); if (soltaFlagra(ev)) return; if (soltaCasa(ev)) return; if (ev.pointerId !== dedoJogos) return; dedoJogos = null; const p = pontos(ev); if (ev.type === 'pointerup' && dentro(toqueJogos(), p.x, p.y)) abreBiblio(); }; addEventListener('pointerup', largou); addEventListener('pointercancel', largou);
 addEventListener('contextmenu', ev => ev.preventDefault());
  
 const poeEmCima = (b, r) => Object.assign(b.style, { left: r.x0 * z / d + 'px', top: r.y0 * z / d + 'px', width: (r.x1 - r.x0) * z / d + 'px', height: (r.y1 - r.y0) * z / d + 'px' }), poeBotaoSom = () => poeEmCima($('bsom'), toqueSom());
 let postos = ''; function botoes() { const k = [oy, ox, z, v.quadro.split('-')[0], v.lugar && [v.lugar.dx, v.lugar.dy]].join(); if (k === postos) return; postos = k; for (const [b, r] of [['bgato', quadroAgora()], ['bpote', ALVO.pote], ['bquadro', ALVO.quadro]]) Object.assign($(b).style, { left: ((r.x0 + ox + M) * z) / d + 'px', top: (r.y0 + oy) * z / d + 'px', width: (r.x1 - r.x0) * z / d + 'px', height: (r.y1 - r.y0) * z / d + 'px' }); }
-for (const [b, a] of [['bgato', 'gato'], ['bpote', 'pote']]) $(b).onclick = () => { if (flagra) { if (a === 'gato') return flagra.fase === 'fala' ? pulaFalaF() : tiraFoto(); if (flagra.fase !== 'vendo') return; acabaFlagra(); } jogo.aperta(a, 'cabeca'); jogo.solta(); };
+for (const [b, a] of [['bgato', 'gato'], ['bpote', 'pote'], ['bsache', 'sache']]) $(b).onclick = () => { if (a === 'sache' && !temSache()) { pulinho = relogio; $('lido').textContent = 'Amanhã tem outro'; } if (flagra) { if (a === 'gato') return flagra.fase === 'fala' ? pulaFalaF() : tiraFoto(); if (flagra.fase !== 'vendo') return; acabaFlagra(); } jogo.aperta(a, 'cabeca'); jogo.solta(); };
 $('bsom').onclick = () => { if (!abreAjustes()) trocaSom(); }; $('bsom').setAttribute('aria-pressed', String(!Sons.mudo()));
 $('bquadro').onclick = () => abreAlbum(); $('bjogos').onclick = () => abreBiblio(); for (const [b, k] of [['bronrom', 'ronrom'], ['bpegar', 'pegar'], ['bpresente0', 'presente0'], ['bpresente1', 'presente1'], ['bmaleta', 'maleta'], ['bdiario', 'folhinha'], ['bareia', 'areia'], ['bdisco', 'disco']]) $(b).onclick = () => fazCasa(k);
 
@@ -173,12 +173,12 @@ $('bquadro').onclick = () => abreAlbum(); $('bjogos').onclick = () => abreBiblio
 const le = k => { try { return localStorage.getItem(k); } catch { return null; } }, poeEm = (k, x) => { try { localStorage.setItem(k, x); } catch { } }, tira = k => { try { localStorage.removeItem(k); } catch { } };
 const CHAVE = 'jogo-gato:', ULTIMO = 'jogo-gato', ENSINOU = 'jogo-gato-quadro', agoraMesmo = () => GRAVAR ? 1.8e12 + relogio : Date.now();
 function abre(n) {
-  id = n; gato = window.GATOS[id]; const F = gato.rosto; rosto = {}; muda = { normal: {} }; for (const k in F.camadas) rosto[k] = pinta(F.camadas[k], F.cor, F.larg); for (const n in F.expressoes) { muda[n] = {}; for (const k in F.expressoes[n]) muda[n][k] = pinta(F.expressoes[n][k], F.cor, F.larg); }
-  let guardado = null; try { guardado = JSON.parse(le(chaveDe(n))); } catch { }
-  const agora = agoraMesmo(); if (!casa) { abreCasa(agora); testaVet(); if (guardado && foraDe) for (const k of ['refeicao', 'visto', 'gastoEm']) guardado[k] -= foraDe; } if (esperaFlagra(n)) return; const volta = chegouAgora ? 'pronto' : decidido && decidido.k ? 'calado' : daVolta; daVolta = null; chegouAgora = false; if (!Passagem.fechada && !passouNome && !(history.state && (history.state.jogos || history.state.ronrom || history.state.vet || history.state.livro))) nomePassa(); passouNome = true; regras = Regras({ guardado, agora, rapido: busca.get('rapido') === '1', sorte, gato: n }); salva = e => poeEm(chaveDe(n), JSON.stringify(e));
+  id = n; gato = window.GATOS[id]; poeCarasDoSache(gato); poeCaraDePidao(gato, id === 'meu'); const F = gato.rosto; rosto = {}; muda = { normal: {} }; for (const k in F.camadas) rosto[k] = pinta(F.camadas[k], F.cor, F.larg); for (const n in F.expressoes) { muda[n] = {}; for (const k in F.expressoes[n]) muda[n][k] = pinta(F.expressoes[n][k], F.cor, F.larg); } muda.pidao = {}; for (const k in F.pidao) muda.pidao[k] = pinta(F.pidao[k], F.cor, F.larg);
+  let guardado = null; const testaPidao = busca.get('pidao') === '1'; if (!testaPidao) try { guardado = JSON.parse(le(chaveDe(n))); } catch { }
+  const agora = agoraMesmo(); if (!casa) { abreCasa(agora); testaVet(); if (guardado && foraDe) for (const k of ['refeicao', 'visto', 'gastoEm']) guardado[k] -= foraDe; } if (esperaFlagra(n)) return; const volta = chegouAgora ? 'pronto' : decidido && decidido.k ? 'calado' : daVolta; daVolta = null; chegouAgora = false; if (!Passagem.fechada && !passouNome && !(history.state && (history.state.jogos || history.state.ronrom || history.state.vet || history.state.livro))) nomePassa(); passouNome = true; regras = Regras({ guardado, agora, rapido: busca.get('rapido') === '1', sorte, gato: n }); if (testaPidao) regras.n.pede_min = 1 / 6; salva = testaPidao ? () => {} : e => poeEm(chaveDe(n), JSON.stringify(e));
   if (escolha) regras.jaDisse(...naEscolha(n));
   vesteDiario(); vestePremios(); sala = Cena(SALA, gato, RONROM); t0 = relogio; jogo = Jogo({ regras, agora, quieto, noite, salva, sorte, volta, casa: paraOJogo(), ensina: { falta: () => !le(ENSINOU), feito: () => poeEm(ENSINOU, '1') }, maleta: { falta: () => !le(CONTOU), feito: () => poeEm(CONTOU, '1') } });
-  som.troca(vozDe(n)); $('bgato').setAttribute('aria-label', ELA[n] ? 'Fazer carinho na gata' : 'Fazer carinho no gato'); fechaEscolha(); comecaFlagra(); if (flagra) $('bgato').setAttribute('aria-label', `${NOME_F[flagra.k]}. Tirar uma foto`); window.jogo = jogo; window.regras = regras; $('tela').setAttribute('aria-label', `${NOMES[id]} no tapete do quarto, com o pote e o saco de ração`); comeca();
+  som.troca(vozDe(n)); $('bgato').setAttribute('aria-label', ELA[n] ? 'Fazer carinho na gata' : 'Fazer carinho no gato'); fechaEscolha(); comecaFlagra(); if (flagra) $('bgato').setAttribute('aria-label', `${NOME_F[flagra.k]}. Tirar uma foto`); window.jogo = jogo; window.regras = regras; $('tela').setAttribute('aria-label', `${NOMES[id]} no tapete do quarto, com o pote, o saco de ração e o sachê`); comeca();
   if (history.state && (history.state.ronrom && !loja || history.state.vet && !visita)) history.back(); 
   if (history.state && history.state.album && !album) history.go(-history.state.album);
   if (history.state && history.state.livro && !livro) history.go(-history.state.livro); 
@@ -196,7 +196,7 @@ function comeca() {
 function carrega(n) { if (n === 'meu') return carregaMeu(); if (window.GATOS && window.GATOS[n]) return abre(n); const s = document.createElement('script'); s.src = `gatos/${n}.js`; s.onload = () => abre(n); s.onerror = () => { if (!NOMES[n]) location.replace('./'); else deNovo(); }; document.head.append(s); }
 
  
-const TODOS = Object.keys(NOMES), retratos = {}, DO_QUARTO = ['bgato', 'bpote', 'bquadro', 'bjogos', 'bronrom', 'bmaleta', 'bdiario', 'bareia', 'bdisco'];
+const TODOS = Object.keys(NOMES), retratos = {}, DO_QUARTO = ['bgato', 'bpote', 'bsache', 'bquadro', 'bjogos', 'bronrom', 'bmaleta', 'bdiario', 'bareia', 'bdisco'];
 function abreEscolha() {
   som.troca(null); if (jogo) { regras.e.visto = agoraMesmo(); salva(regras.e); }
   for (const n of TODOS) if (!retratos[n]) { retratos[n] = {}; for (const k in CABECAS[n].camadas) retratos[n][k] = pinta(CABECAS[n].camadas[k], CABECAS[n].cor, 57); }
@@ -282,7 +282,7 @@ function abreBiblio(jaEsta) {
 let biblioDe = null;
 function fechaBiblio() {
   if (!biblio) return; t0 += relogio - biblio.desde; biblio = null; $('bbiblio').hidden = true; $('bbiblio').replaceChildren(); for (const b of DO_QUARTO) $(b).hidden = false;
-  $('tela').setAttribute('aria-label', `${NOMES[id]} no tapete do quarto, com o pote e o saco de ração`); antes = antesSala = postos = ''; sujo = true;
+  $('tela').setAttribute('aria-label', `${NOMES[id]} no tapete do quarto, com o pote, o saco de ração e o sachê`); antes = antesSala = postos = ''; sujo = true;
 }
  
 function voltaDaBiblio() { if (!biblio || biblio.indo) return; const b = biblio; b.indo = 'quarto'; history.back(); setTimeout(() => { if (biblio === b) fechaBiblio(); }, 600); }

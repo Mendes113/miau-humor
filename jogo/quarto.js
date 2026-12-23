@@ -39,7 +39,7 @@ const CAI = 300, QUICA = 170, prontas = () => casa ? casa.postas().filter(p => (
  
 const VAGAS = [{ cx: 73, pe: 259 }, { cx: 95, pe: 261 }], noChao = () => casa ? casa.e.chao.slice(0, 2).flatMap((id, i) => { if (!id) return []; const p = RONROM.chao[id]; return { id, x: VAGAS[i].cx - Math.round(p.x + p.linhas[0].length / 2), y: VAGAS[i].pe - p.y - p.linhas.length }; }) : [];
 function moveis() {
-  const o = { ...daCasa(), pecas: prontas(), presentes: [...premiosNoQuarto(), ...daMaleta(), ...doDiario(), ...noChao()], cai: null }; if (!chegando) return o; const d = relogio - chegando.desde, u = Math.min(1, Math.max(0, d) / CAI), v = (d - CAI) / QUICA;
+  const o = { ...daCasa(), sache: sacheParado(), pecas: prontas(), presentes: [...premiosNoQuarto(), ...daMaleta(), ...doDiario(), ...noChao()], cai: null }; if (!chegando) return o; const d = relogio - chegando.desde, u = Math.min(1, Math.max(0, d) / CAI), v = (d - CAI) / QUICA;
   if (d >= 0 && !loja) o.cai = { peca: chegando.peca, dy: quieto ? 0 : v < 0 ? -Math.round(64 * (1 - u * u)) : -Math.round(12 * v * (1 - v)) }; return o;
 }
  

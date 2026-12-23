@@ -1,6 +1,6 @@
 (function (raiz) {
 const HORA = 3600e3;
-const NUMEROS = { fome_por_hora: 14, fome_max: 80, com_fome: 30, paciencia_s: 14, recupera_por_s: .8, pausa_recupera_s: 2, avisa: .5, volta: .4, sono_dia_s: 20, sono_noite_s: 10 };
+const NUMEROS = { fome_por_hora: 14, fome_max: 80, com_fome: 30, paciencia_s: 14, recupera_por_s: .8, pausa_recupera_s: 2, avisa: .5, volta: .4, sono_dia_s: 20, sono_noite_s: 10, pede_min: 3 };
 const RAPIDO = { fome_por_hora: 14 * 400, sono_dia_s: 6, sono_noite_s: 4 }; 
 const CUSTO = { cabeca: 1, peito: 1.8, pata: 2.4, rabo: 2.6 };
 const POSES = ['enrolado', 'paozinho', 'esticado', 'escondida', 'cochilo'];
@@ -26,6 +26,8 @@ const FRASES = {
   chuva: ['Choveu. Eu não fiz nada.', 'Liguei a chuva. Combina comigo.', 'Lá fora tá molhado. Que pena deles.', 'Hoje ninguém sai. Eu já não ia.'],
   peca_comedouro: ['Botaram uma televisão na janela.'], peca_manta: ['Crochê. Pode deixar que eu desfio.'], peca_casinha: ['Tem orelha. Copiaram de mim.'], peca_fonte: ['Água corrente. Prefiro a do seu copo.'], peca_prateleira: ['Tirei os livros. Estavam no meu lugar.'],
   acordou_pote: ['Dormindo, eu? Ouvi ração.', 'Esse barulho eu conheço.'],
+ 
+  sache_ouviu: ['Esse barulho eu conheço.', 'Eu nunca te critiquei. Nunca.'], sache_fim: ['Agora sim estamos conversando.', 'Amanhã, mesmo horário?'], sache_ja: ['Acabou? Confere de novo.'], racao_depois: ['Ração? Depois de tudo que a gente viveu?'],
   pronto: ['Sob medida. De nada.'], 
 };
  
@@ -37,6 +39,8 @@ const SO_DELE = {
  
 const DE_IDADE = { pote_vazio: ['Na minha época o pote vinha cheio.'], abriu: ['Já derrubei muito copo. Hoje eu só olho.'], sono: ['Não é preguiça. É experiência.'] };
 function falasDoMeu({ desenho, idoso }) { const r = {}, soma = de => { for (const k in de) r[k] = [...(r[k] || []), ...de[k]]; }; if (desenho !== 'rajado') soma(SO_DELE[desenho]); if (idoso) soma(DE_IDADE); return r; }
+ 
+const diaDe = t => { const d = new Date(t); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-'); };
 const falasDe = (gato, k) => [...FRASES[k].map(f => ELA[gato] ? f.replace('Exausto', 'Exausta') : f), ...(SO_DELE[gato] && SO_DELE[gato][k] || [])];
  
 const naEscolha = gato => gato === 'meu' ? ['pronto', FRASES.pronto[0]] : gato === 'rajado' ? ['sono', SO_DELE.rajado.sono[0]] : ['abriu', SO_DELE[gato].abriu[0]];
@@ -63,10 +67,16 @@ function Regras({ guardado, agora, rapido, sorte = Math.random, gato = 'rajado' 
     },
     enche() { if (e.pote === 2) return false; e.pote = 2; return true; },
     come(t) { if (!e.pote) return; e.pote--; if (!e.pote) e.refeicao = t; },
+ 
+    diaDe, temSache(t) { return e.sache !== diaDe(t); },
+    daSache(t) { if (!this.temSache(t)) return false; e.sache = diaDe(t); e.refeicao = t; e.gasto = 0; e.gastoEm = t; e.fora = false; return true; },
+    racaoDepois(t) { const h = diaDe(t); if (e.sache !== h || e.racao === h) return false; e.racao = h; return true; },
+ 
+    podePedir(t) { return this.quer(t) && Math.abs(t - (e.pediu || 0)) >= n.pede_min * 60e3; }, quer(t) { return comFome(t) && !e.pote && this.temSache(t); }, pediu(t) { e.pediu = t; },
     deita(poses = POSES) { return e.ultimaPose = sorteia(poses, e.ultimaPose); },
     esperaSono(noite) { return (noite ? n.sono_noite_s : n.sono_dia_s) * 1000; },
   };
 }
-const api = { Regras, FRASES, SO_DELE, ELA, falasDe, falasDoMeu, naEscolha, POSES, CUSTO, HORA };
+const api = { Regras, FRASES, SO_DELE, ELA, falasDe, falasDoMeu, naEscolha, diaDe, POSES, CUSTO, HORA };
 if (typeof module !== 'undefined') module.exports = api; else Object.assign(raiz, api);
 })(this);
