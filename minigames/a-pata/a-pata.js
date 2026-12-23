@@ -15,10 +15,10 @@ const TESTE = busca.has('reflexo'); if (TESTE) { ficha.pontos = R_.NUMEROS.nivei
 const guarda = () => { if (!TESTE) try { localStorage.setItem(CHAVE, JSON.stringify(ficha)); } catch { } };
 
  
-let W = 130, H = 282, z = 1, d = 1, ox = 0, oy = 0, alto = 0, baixo = 0;
+let W = 130, H = 282, z = 1, d = 1, ox = 0, oy = 0, alto = 0, baixo = 0, folgaE = 0, folgaD = 0;
 function medir() {
   d = devicePixelRatio || 1; const w = Math.ceil(innerWidth * d), h = Math.ceil(innerHeight * d); z = Math.max(1, w / h < .8 ? Math.min(Math.floor(h / 256), Math.floor(w / 129)) : Math.floor(h / 256)); W = Math.ceil(w / z); H = Math.ceil(h / z);
-  tela.width = w; tela.height = h; tela.style.width = w / d + 'px'; tela.style.height = h / d + 'px'; cena.width = W; cena.height = H; ox = Math.round((W - 130) / 2); alto = Math.ceil($('topo').offsetHeight * d / z); baixo = Math.ceil($('base').offsetHeight * d / z);
+  tela.width = w; tela.height = h; tela.style.width = w / d + 'px'; tela.style.height = h / d + 'px'; cena.width = W; cena.height = H; ox = Math.round((W - 130) / 2); alto = Math.ceil($('topo').offsetHeight * d / z); baixo = Math.ceil($('base').offsetHeight * d / z); { const f = getComputedStyle($('folga')); folgaE = Math.ceil((parseFloat(f.paddingLeft) || 0) * d / z); folgaD = Math.ceil((parseFloat(f.paddingRight) || 0) * d / z); } 
   oy = Math.round((H - 282) * (H > 282 ? .5 : .75)); postos = '';
 }
 const R = (c, x, y, w, h) => { q.fillStyle = c; q.fillRect(x, y, w, h); }, RR = (c, x, y, w, h) => { R(c, x + 1, y, w - 2, h); R(c, x, y + 1, 1, h - 2); R(c, x + w - 1, y + 1, 1, h - 2); };
@@ -132,10 +132,10 @@ function presa(e) {
 }
 function fundo(luz) { const i = img['fundo-' + luz], [fx, fy, fw, fh] = DADOS.fundo, x = ox + fx, y = oy + fy; if (x > 0) q.drawImage(i, 0, 0, 1, fh, 0, y, x, fh); if (x + fw < W) q.drawImage(i, fw - 1, 0, 1, fh, x + fw, y, W - x - fw, fh); q.drawImage(i, x, y); if (y > 0) q.drawImage(i, 0, 0, fw, 1, x, 0, fw, y); }
 const ALTO = ['....k....', '...kk.k..', '.kkkk..k.', '.kkkk.k.k', '.kkkk..k.', '...kk.k..', '....k....'], MUDO = ['....k....', '...kk....', '.kkkk.k.k', '.kkkk..k.', '.kkkk.k.k', '...kk....', '....k....'];
-function icone() { const m = GRAVAR ? ALTO : Aparelho.icone(ALTO, MUDO, 5); if (modo === 'fim') { const [x, y] = areas.canto; desenho(m, { k: AZUL }, x, y); return [x - 3, y - 3, 17, 13]; } const x = W - 3 - 17 - (W > 190 ? 2 : 0), y = alto + 18; q.globalAlpha = .72; RR(ESC, x, y, 17, 13); q.globalAlpha = 1; desenho(m, { k: OSSO }, x + 4, y + 3); return [x, y, 17, 13]; }
+function icone() { const m = GRAVAR ? ALTO : Aparelho.icone(ALTO, MUDO, 5); if (modo === 'fim') { const [x, y] = areas.canto; desenho(m, { k: AZUL }, x, y); return [x - 3, y - 3, 17, 13]; } const x = W - 3 - 17 - (W > 190 ? 2 : 0) - folgaD, y = alto + 18; q.globalAlpha = .72; RR(ESC, x, y, 17, 13); q.globalAlpha = 1; desenho(m, { k: OSSO }, x + 4, y + 3); return [x, y, 17, 13]; }
 const SETA = ['...k.....', '..kk.....', '.kkkkkkkk', 'kkkkkkkkk', '.kkkkkkkk', '..kk.....', '...k.....'];
 function hud(e) {
-  const x0 = Math.max(3, ox + 3 - Math.min(ox, 0)), w = Math.min(W - 6, 124), X = W > 170 ? 3 : Math.round((W - w) / 2), y = alto + 3; q.globalAlpha = .72; RR(ESC, X, y, 17, 13); RR(ESC, X + 20, y, w - 20, 13); const s = 'Seguidas: ' + e.seguidas; RR(ESC, X, y + 15, mede(s) + 10, 13); q.globalAlpha = 1;
+  const x0 = Math.max(3, ox + 3 - Math.min(ox, 0)), w = Math.min(W - 6, 124), X = W > 170 ? 3 + folgaE : Math.round((W - w) / 2), y = alto + 3; q.globalAlpha = .72; RR(ESC, X, y, 17, 13); RR(ESC, X + 20, y, w - 20, 13); const s = 'Seguidas: ' + e.seguidas; RR(ESC, X, y + 15, mede(s) + 10, 13); q.globalAlpha = 1;
   const n = `${Math.max(1, e.chance)} de ${e.chances}`; desenho(SETA, { k: OSSO }, X + 4, y + 3); areas.volta = [X, y, 17, 13]; 
   escreve(R_.PRESAS[e.presa].nome, X + 25, y + 3, OSSO); escreve(n, X + w - 5 - mede(n), y + 3, OSSO); escreve(s, X + 5, y + 18, e.seguidas ? '#f7d08a' : OSSO);
 }

@@ -83,6 +83,7 @@ let quadro = null, sombra = null;
 function fazFundo() {
   if (!lugar) return; const fundo = img['fundo-' + lugar], { mesa: ME, pano: PA } = LUGARES[lugar]; const f = quadro = novaTela(W, H), p = f.getContext('2d'), x = ox - 207, y = oy - 113, t = (c, a, b, w, h) => { p.fillStyle = c; p.fillRect(a, b, w, h); };
   p.drawImage(fundo, x, y); if (x > 0) p.drawImage(fundo, 0, 0, 1, 370, 0, y, x, 370); if (x + 480 < W) p.drawImage(fundo, 479, 0, 1, 370, x + 480, y, W, 370); if (y > 0) p.drawImage(fundo, 0, 0, 480, 1, x, 0, 480, y); if (y + 370 < H) p.drawImage(fundo, 0, 369, 480, 1, x, y + 370, 480, H - y - 370);
+  for (const [a, b, c] of [[0, 0, x], [479, x + 480, W - x - 480]]) if (c > 0) { if (y > 0) p.drawImage(fundo, a, 0, 1, 1, b, 0, c, y); if (y + 370 < H) p.drawImage(fundo, a, 369, 1, 1, b, y + 370, c, H - y - 370); } 
   const topo = Math.round(yDe(FUNDO_S)); for (let Y = topo; Y < 282 + Math.max(0, H - 282 - oy); Y++) { 
     const s = (Y + .5 - HY) / (MARCA - HY), a = Math.round(ox + 65 - 64 * s), b = Math.round(ox + 65 + 64 * s), c = Math.round(ox + 65 - 57 * s), e = Math.round(ox + 65 + 57 * s), yy = Y + oy;
     t(ME[0], a - 1, yy, b - a + 2, 1); t(ME[1], a, yy, b - a, 1); t(ME[2], b - Math.max(1, Math.round(s * 2)), yy, Math.max(1, Math.round(s * 2)), 1); t(ME[3], a, yy, Math.max(1, Math.round(s * 2)), 1);

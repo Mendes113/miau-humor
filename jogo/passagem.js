@@ -4,7 +4,7 @@ const GRAVA = new URLSearchParams(location.search).has('gravar'); let tela = nul
 const guarda = v => { try { v ? sessionStorage.setItem(CHAVE, v) : sessionStorage.removeItem(CHAVE); } catch { } }, veio = () => { try { return sessionStorage.getItem(CHAVE); } catch { return null; } };
 function faz() {
   if (tela) return; tela = document.createElement('canvas'); tela.setAttribute('aria-hidden', 'true'); Object.assign(tela.style, { position: 'fixed', left: 0, top: 0, width: '100%', height: '100%', zIndex: 99, imageRendering: 'pixelated', touchAction: 'none', margin: 0 });
-  const p = Math.max(2, Math.round(Math.min(innerWidth, innerHeight) / 130)); tela.width = Math.ceil(innerWidth / p); tela.height = Math.ceil(innerHeight / p); q = tela.getContext('2d'); (document.body || document.documentElement).append(tela);
+  const p = Math.max(2, Math.round(Math.min(innerWidth, innerHeight) / 130)); tela.width = Math.ceil(innerWidth / p); tela.height = Math.ceil(innerHeight / p); q = tela.getContext('2d'); (document.body || document.documentElement).append(tela); const x = tela.getBoundingClientRect().left; if (x) tela.style.left = -x + 'px'; 
 }
 const some = () => { vez++; nivel = 1; if (tela) tela.remove(); tela = q = null; fechada = false; document.documentElement.style.background = ''; };
  
@@ -17,9 +17,21 @@ if (veio() && !GRAVA) { fechada = true; document.documentElement.style.backgroun
 addEventListener('pageshow', e => { if (e.persisted) { guarda(null); indo = false; some(); } }); 
 raiz.Passagem = {
   get fechada() { return fechada; }, get indo() { return indo; },
-  vai(onde) { if (indo) return; if (GRAVA) { location.href = onde; return; } indo = true; guarda('1'); const sai = () => { fechada = true; pinta(0); document.documentElement.style.background = COR; setTimeout(() => { location.href = onde; }, MEIO); setTimeout(() => { if (indo) { indo = false; raiz.Passagem.abre(); } }, LIMITE); }; faz(); tela.style.pointerEvents = 'auto'; if (quieto) sai(); else anda(nivel, 0, sai); }, 
+  vai(onde) { if (indo) return; if (GRAVA) { location.href = onde; return; } indo = true; guarda('1'); const chega = haPagina(onde), sai = () => { fechada = true; pinta(0); document.documentElement.style.background = COR; setTimeout(async () => { if (!await chega) { indo = false; raiz.Passagem.abre(); semRede(); return; } location.href = onde; setTimeout(() => { if (indo) { indo = false; raiz.Passagem.abre(); } }, LIMITE); }, MEIO); }; faz(); tela.style.pointerEvents = 'auto'; if (quieto) sai(); else anda(nivel, 0, sai); }, 
   abre() { if (!fechada || indo) return; fechada = false; guarda(null); if (quieto) return some(); tela.style.pointerEvents = 'none'; const minha = ++vez; requestAnimationFrame(() => { if (minha === vez) anda(0, 1, some); }); }, 
 };
+ 
+const haPagina = async onde => { if (!navigator.standalone) return true; for (const espera of [0, 500]) { const c = new AbortController(), t = setTimeout(() => c.abort(), 6000); try { await new Promise(r => setTimeout(r, espera)); await fetch(onde, { cache: 'no-store', signal: c.signal }); return true; } catch { if (c.signal.aborted) return false; } finally { clearTimeout(t); } } return false; };
+ 
+const AVISO = [['.........................................................#.#/...####.................................................#.#/..#/..#......###..######.......###..###..####...###..#...#..###...###/...###..#...#.#..#..#.....#....#...#.#...#.#...#..#.#......#.#...#/......#.#####.#..#..#.....#....#...#.#...#.#####...#....####.#...#/......#.#.....#..#..#.....#....#...#.#...#.#......#.#..#...#.#...#/..####...####.#..#..#......###..###..#...#..####.#...#..####..###..#', 14, 5], ['..#####..............#.................#/....#................#.................#/....#....###..####..####..###.......####..###......####...###..#...#..###/....#...#...#.#...#..#...#...#.....#...#.#...#.....#...#.#...#.#...#.#...#/....#...#####.#...#..#...#####.....#...#.#####.....#...#.#...#.#...#.#...#/....#...#.....#...#..#...#.........#...#.#.........#...#.#...#..#.#..#...#/....#....####.#...#...##..####......####..####.....#...#..###....#....###..#', 10, 20]];
+function semRede() {
+  dispatchEvent(new Event('passagem-parada')); document.getElementById('semrede')?.remove(); const c = document.createElement('canvas'), g = c.getContext('2d'), k = Math.max(2, Math.floor(Math.min(innerWidth, innerHeight) / 190)); c.id = 'semrede'; c.width = 96; c.height = 34; c.setAttribute('role', 'alert'); c.setAttribute('aria-label', 'Sem conexão. Tente de novo.');
+  g.fillStyle = '#2e2320'; g.fillRect(0, 0, 96, 34); g.fillStyle = '#e9ead8'; g.fillRect(1, 1, 94, 32); g.fillStyle = '#2e2320'; for (const [m, x, y] of AVISO) m.split('/').forEach((l, j) => [...l].forEach((v, i) => { if (v === '#') g.fillRect(x + i, y + j, 1, 1); }));
+  Object.assign(c.style, { position: 'fixed', left: 0, top: Math.round(innerHeight * .4 - 17 * k) + 'px', width: 96 * k + 'px', height: 34 * k + 'px', margin: 0, zIndex: 98, imageRendering: 'pixelated', pointerEvents: 'none' }); document.body.append(c); c.style.left = Math.round((innerWidth - 96 * k) / 2 - c.getBoundingClientRect().left) + 'px'; setTimeout(() => c.remove(), 3500);
+}
+ 
+let largura = innerWidth; const escrevendo = () => /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || ''), endireita = () => { if (innerWidth !== largura) { largura = innerWidth; dispatchEvent(new Event('resize')); } if ((scrollX || scrollY) && !escrevendo()) scrollTo(0, 0); };
+if (!GRAVA) { addEventListener('resize', () => { largura = innerWidth; for (const ms of [0, 120, 400, 900]) setTimeout(endireita, ms); }); setInterval(endireita, 700); }
  
 let preso = null, avisa = null;
 raiz.Toque = {

@@ -24,14 +24,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Miau Humor">
-<script src="passagem.js?v=2" onerror="deNovo()"></script>
+<script src="passagem.js?v=5" onerror="deNovo()"></script>
 <style>
+body{overflow:visible!important}
 html,body{margin:0;height:100%;overflow:hidden;background:#3c4a6c;touch-action:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 canvas{position:fixed;top:0;left:0;display:block;image-rendering:pixelated;touch-action:none}
 button{position:fixed;margin:0;padding:0;border:0;background:none;pointer-events:none;border-radius:0}
 button:focus:not(:focus-visible){outline:0}
 button:focus-visible{outline:2px solid #fbeecb}
 #topo{position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);pointer-events:none}
+#folga{position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #bnome,#bpessoa{position:fixed;margin:0;padding:0;border:0;border-radius:0;outline:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;touch-action:manipulation}
 #bnome::selection,#bpessoa::selection{background:transparent}
 #lido{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -39,7 +41,7 @@ button:focus-visible{outline:2px solid #fbeecb}
 <canvas id="tela" role="img" aria-label="O gato no tapete do quarto, com o pote e o saco de ração"></canvas>
 <button id="bgato" aria-label="Fazer carinho no gato"></button><button id="bpote" aria-label="Encher o pote"></button>
 <button id="bsom" aria-label="Som e ajustes"></button><button id="bquadro" aria-label="Abrir o álbum"></button><button id="bjogos" aria-label="Jogos" hidden></button><button id="bronrom" hidden></button><button id="bpegar" hidden></button><button id="bpresente0" hidden></button><button id="bpresente1" hidden></button><div id="bescolha" hidden></div><div id="bbiblio" hidden></div><button id="bmaleta" aria-label="Abrir a maleta da veterinária" hidden></button><div id="bloja" hidden></div><div id="bvisita" hidden></div><button id="bdisco" hidden></button><button id="bdiario" hidden></button><button id="bareia" hidden></button><div id="blivro" hidden></div><div id="balbum" hidden></div><div id="barco" hidden></div><div id="bmonte" hidden></div><input id="bnome" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Nome do gato" hidden><input id="bpessoa" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Seu nome" hidden>
-<p id="lido" aria-live="polite"></p><i id="topo"></i>
+<p id="lido" aria-live="polite"></p><i id="topo"></i><i id="folga"></i>
 <script>function deNovo() { stop(); setTimeout(() => location.reload(), 700); } 
  
 try { const k = sessionStorage.getItem('jogo-quarto'); sessionStorage.removeItem('jogo-quarto'); if (k && window.navigation && performance.getEntriesByType('navigation')[0].type === 'navigate' && navigation.entries().some(e => e.key === k && e.index < navigation.currentEntry.index)) { const r = navigation.traverseTo(k); r.committed.catch(() => {}); r.finished.catch(() => {}); } } catch { }
@@ -104,11 +106,15 @@ function iconeSom() {
   for (const m of [ALTO_FALANTE, caladoAgora() ? RISCO : Aparelho.ondas() ? ONDAS : []]) m.forEach((l, j) => [...l].forEach((c, i) => { if (c === '#') R(cor, x + 3 + i, y + 3 + j, 1, 1); }));
 }
  
+ 
+ 
+const lados = { e: 0, d: 0, b: 0 };
+function medeLados(empe) { const f = getComputedStyle($('folga')), n = k => parseFloat(f[k]) || 0; lados.e = n('paddingLeft'); lados.d = n('paddingRight'); lados.b = Math.min(n('paddingBottom'), empe ? 26 : 13); document.body.style.transform = lados.e ? `translateX(${lados.e}px)` : ''; }
 function medir() {
   if ((monte && document.activeElement === $('bnome') || document.activeElement === $('bpessoa')) && innerWidth === medir.w && innerHeight < medir.h) { sujo = true; return; } medir.w = innerWidth; medir.h = innerHeight; 
-  d = devicePixelRatio || 1; const w = Math.ceil(innerWidth * d), h = Math.ceil(innerHeight * d), empe = w / h < .8;
-  z = Math.max(1, empe ? Math.min(Math.floor(h / 256), Math.floor(w / 129)) : Math.floor(h / 256)); medir.perto = querPerto(); if (medir.perto) z = Math.max(z, Math.floor(h / (medir.perto === 2 ? 230 : 190))); W = Math.ceil(w / z); H = Math.ceil(h / z); BW = W > 170 ? SW : W; bx = Math.round((W - BW) / 2);
-  tela.width = w; tela.height = h; tela.style.width = w / d + 'px'; tela.style.height = h / d + 'px'; cena.width = folha.width = W; cena.height = folha.height = H; ox = Math.round((W - SW) / 2);
+  d = devicePixelRatio || 1; const empe = innerWidth / innerHeight < .8; medeLados(empe); const tw = Math.ceil(innerWidth * d), th = Math.ceil(innerHeight * d), w = Math.ceil((innerWidth - lados.e - lados.d) * d), h = Math.ceil((innerHeight - lados.b) * d);
+  z = Math.max(1, empe ? Math.min(Math.floor(h / 256), Math.floor(w / 129)) : Math.floor(h / 256)); medir.perto = querPerto(); if (medir.perto) z = Math.max(z, Math.floor(h / (medir.perto === 2 ? 230 : lados.b ? 188 : 190))); W = Math.ceil(w / z); H = Math.ceil(h / z); BW = W > 170 ? SW : W; bx = Math.round((W - BW) / 2);
+  tela.width = tw; tela.height = th; tela.style.width = tw / d + 'px'; tela.style.height = th / d + 'px'; tela.style.left = -lados.e + 'px'; cena.width = folha.width = W; cena.height = folha.height = H; ox = Math.round((W - SW) / 2);
  
   const MOVEL = M + 146, x = Math.min(ox, W - MOVEL - 4 - 126 - 3); lado = W > H && x >= 40 ? { x: x + MOVEL + 4, w: 0 } : null; if (lado) { ox = x; lado.w = Math.min(150, W - lado.x - 3); }
   const falta = SH - H; if (medir.perto && falta > 0) oyBase = -vistaPerto(1e9); else if (lado && falta > 0) oyBase = 0; else if (falta <= 0) oyBase = Math.round(-falta * .6); else { const corta = t => SALA.luzes.some(([, y]) => y < t && y + 3 > t); let t = Math.min(16, Math.round(falta * .6)); while (corta(t)) t--; oyBase = -t; }
@@ -199,7 +205,12 @@ function passo(t, real) {
   if (dedo) { q.globalAlpha = dedo[2] ? .85 : .4; q.fillStyle = '#fff'; q.beginPath(); q.arc(dedo[0], dedo[1], dedo[2] ? 5 : 6, 0, 7); q.fill(); q.globalAlpha = 1; }
   mostra(); botoes(); poeBotaoSom(); poeEmCima($('bjogos'), toqueJogos()); if (!modalF()) botoesCasa(); else { const a = arrumaFoto(flagra.foto.c, opcoesF()); for (const b of $('balbum').children) poeEmCima(b, a.botoes[b.dataset.k].zona); }
 }
-const mostra = () => { Toque.pinta(q); g.imageSmoothingEnabled = false; g.drawImage(cena, 0, 0, W * z, H * z); };
+const mostra = () => {
+  Toque.pinta(q); g.imageSmoothingEnabled = false; const x0 = Math.round(lados.e * d), w = W * z, h = H * z, x1 = x0 + w, r = tela.width - x1, b = tela.height - h; g.drawImage(cena, x0, 0, w, h);
+  const c = beiras.usa ? beiras.c : cena, e = beiras.usa ? 1 : W - 1; beiras.usa = false; if (x0) g.drawImage(c, 0, 0, 1, H, 0, 0, x0, h); if (r > 0) g.drawImage(c, e, 0, 1, H, x1, 0, r, h); if (b > 0) g.drawImage(tela, 0, h - 1, tela.width, 1, 0, h, tela.width, b);
+};
+ 
+const beiras = { usa: false, c: novo(2, 1) }, guardaBeiras = () => { if (!lados.e && !lados.d) return; beiras.c.width = 2; beiras.c.height = H; const p = beiras.c.getContext('2d'); p.drawImage(cena, 0, 0, 1, H, 0, 0, 1, H); p.drawImage(cena, W - 1, 0, 1, H, 1, 0, 1, H); beiras.usa = true; };
 function fundo() {
  
   const poe = (c, x, w) => { q.drawImage(c, x, oy); if (oy > 0) q.drawImage(c, 0, 0, w, 1, x, 0, w, oy); if (oy + SH < H) q.drawImage(c, 0, SH - 1, w, 1, x, oy + SH, w, H - oy - SH); };
@@ -208,7 +219,7 @@ function fundo() {
   poe(quarto, ox, SW);
 }
  
-const pontos = ev => { const x = ev.clientX * d / z, y = ev.clientY * d / z; return { x, y, qx: x - ox - M, qy: y - oy }; };
+const pontos = ev => { const x = (ev.clientX - lados.e) * d / z, y = ev.clientY * d / z; return { x, y, qx: x - ox - M, qy: y - oy }; };
 const quadroAgora = () => { const k = gato.quadros[v.quadro], { dx, dy, vao } = v.lugar || PARADO; if (vao) return { x0: vao[0] - vao[2], y0: vao[1] - vao[3], x1: vao[0] + vao[2] + 1, y1: vao[1] + vao[3] + 4 }; return { x0: k.x - 3 + dx, y0: k.y - 3 + dy, x1: k.x + k.linhas[0].length + 3 + dx, y1: Math.min(235, k.y + k.linhas.length + 3) + dy }; }, PARADO = { dx: 0, dy: 0 };
 const ALVO = { quadro: { x0: 7, y0: 70, x1: 37, y1: 105 }, pote: { x0: 82, y0: 235, x1: 110, y1: 257 }, saco: { x0: 110, y0: 222, x1: 131, y1: 260 } }, dentro = (r, x, y) => x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1;
 const alvo = p => naFala(p) ? 'fala' : noQuarto(p);
@@ -255,9 +266,9 @@ function abre(n) {
   if (history.state && history.state.jogos) abreBiblio(true); 
 }
 let passouNome = false, sumiuEm = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) sumiuEm = Date.now(); else if (sumiuEm && Date.now() - sumiuEm > 30 * 60e3 && jogo && !arco && !escolha && !biblio && !loja && !visita && !livro && !monte) nomePassa(); });
-let andando = false; window.pontoDe = (x, y) => [((x + ox + M) * z) / d, (y + oy) * z / d];
+let andando = false; window.pontoDe = (x, y) => [((x + ox + M) * z) / d + lados.e, (y + oy) * z / d];
 function comeca() {
-  antes = antesSala = postos = ''; sujo = true; if (andando) return; andando = true; medir(); addEventListener('resize', medir);
+  antes = antesSala = postos = ''; sujo = true; if (andando) return; andando = true; medir(); addEventListener('resize', medir); if (!GRAVAR) setInterval(() => { if (Math.ceil(innerWidth * d) !== tela.width || (parseFloat(getComputedStyle($('folga')).paddingLeft) || 0) !== lados.e) medir(); }, 700); 
   if (GRAVAR) { window.passoDe = t => passo(t, 1.8e12 + t); passoDe(0); window.pronto = true; return; }
  
   let t = 0, ant = null; const roda = q0 => { t += Math.min(100, ant === null ? 0 : q0 - ant); ant = q0; passo(t, Date.now()); if (!window.pronto) { window.pronto = true; Passagem.abre(); } requestAnimationFrame(roda); }; requestAnimationFrame(roda);
@@ -357,6 +368,7 @@ function fechaBiblio() {
 function voltaDaBiblio() { if (!biblio || biblio.indo) return; const b = biblio; b.indo = 'quarto'; history.back(); setTimeout(() => { if (biblio === b) fechaBiblio(); }, 600); }
 addEventListener('popstate', ev => { if (popArco(ev.state) || popMonte(ev.state) || popLivro(ev.state) || popAlbum(ev.state)) return; if (ev.state && ev.state.jogos) return abreBiblio(true); fechaBiblio(); if (ev.state && ev.state.ronrom) abreLoja(true); else fechaLoja(); if (ev.state && ev.state.vet) abreVisita(true); else fechaVisita(); });
 addEventListener('keydown', ev => { if (ev.key === 'Escape') { if (monte && !monte.fim) return history.back(); voltaDoArco(); voltaDaBiblio(); voltaDaLoja(); voltaDaVisita(); voltaDoLivro(); if (album) { if (album.grande) history.back(); else voltaDoAlbum(); } else if (flagra && flagra.foto) fechaFoto(flagra.foto.era ? 'deixar' : 'guardar'); } });
+addEventListener('passagem-parada', () => { if (biblio) { biblio.indo = null; sujo = true; } }); 
 function entra(j) {
   if (!biblio || biblio.indo) return; const b = biblio; b.indo = j.id; sujo = true; lembra(id); regras.e.visto = agoraMesmo(); salva(regras.e);
   try { if (biblioDe) sessionStorage.setItem('jogo-quarto', biblioDe); } catch { } Passagem.vai(j.onde + (testeMeu && id === 'meu' ? '?meu=' + testeMeu : '')); setTimeout(() => { if (biblio === b) { b.indo = null; sujo = true; } }, 5000);
@@ -404,7 +416,7 @@ function passoBiblio(t) {
   const B = biblio, e = B.sala.estado({ hora: horaAgora(), t: t / 1000, quieto, pote: regras.e.pote, frente: true, ...moveis() }); oy = oyBase; escuro = Math.max(0, Math.min(1, (e.L.expo - .42) / .58)); som.quarto(horaAgora(), e, t);
   if (e.chave !== antesSala) { antesSala = e.chave; img.data.set(B.sala.pinta(e)); pq.putImageData(img, 0, 0); sujo = true; }
   if (B.desce != null) { const era = B.rola, max = arrumaBiblio().sobra, ate = Math.min(max, B.desce); B.rola = quieto ? ate : ate < era ? Math.max(ate, era - Math.max(1, Math.ceil((era - ate) / 5))) : Math.min(ate, B.rola + Math.max(1, Math.ceil((ate - B.rola) / 5))); if (B.rola === ate || B.rola === era) B.desce = null; sujo = true; }
-  const pulo = !quieto && (a => temMais(a) || temAntes(a))(arrumaBiblio()) && t % 1400 < 260 ? 1 : 0, nova = ['biblioteca', dedo, caladoAgora(), pulo].join(); if (nova === antes && !sujo) return; antes = nova; sujo = false; fundo(); const a = arrumaBiblio(), preso = B.indo || B.dedo && !B.dedo.andou && (B.dedo.onde === 'volta' ? 'quarto' : B.dedo.onde === 'mais' || B.dedo.onde === 'antes' ? B.dedo.onde : B.dedo.onde !== null && JOGOS[B.dedo.onde].id);
+  const pulo = !quieto && (a => temMais(a) || temAntes(a))(arrumaBiblio()) && t % 1400 < 260 ? 1 : 0, nova = ['biblioteca', dedo, caladoAgora(), pulo].join(); if (nova === antes && !sujo) return; antes = nova; sujo = false; fundo(); guardaBeiras(); const a = arrumaBiblio(), preso = B.indo || B.dedo && !B.dedo.andou && (B.dedo.onde === 'volta' ? 'quarto' : B.dedo.onde === 'mais' || B.dedo.onde === 'antes' ? B.dedo.onde : B.dedo.onde !== null && JOGOS[B.dedo.onde].id);
   naFolha(1, () => {
     q.save(); q.beginPath(); q.rect(0, a.topo, W, a.base - a.topo + 1); q.clip();
     JOGOS.forEach((j, i) => { const { x, y, w, h } = a.cartoes[i], sim = preso === j.id; R('#7b3f38', x, y + h, w, 1); R(sim ? '#dc5f4b' : '#3a5262', x, y, w, h); if (capas[j.id]) q.drawImage(capas[j.id], CENA.w - w + 2 >> 1, CENA.h - a.cena >> 1, w - 2, a.cena, x + 1, y + 1, w - 2, a.cena); R(sim ? '#fbeecb' : creme(), x + 1, y + a.cena + 2, w - 2, h - a.cena - 3); escreveEm(j.nome, x + 5, y + a.cena + 6, '#2e2320'); a.linhas[i].forEach((l, k) => escreveEm(l, x + 5, y + a.cena + 17 + 11 * k, '#7b3f38')); });
