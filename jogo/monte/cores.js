@@ -60,7 +60,8 @@ function monta(E, GATOS, DADOS, so) {
   if (E.idoso && E.desenho === 'rajado' && E.cor === 'marrom') Object.assign(cor, G.cor, o ? { y: o[2], g: o[3] } : {}); 
   if (E.desenho === 'siames' && E.branco === 3) cor.n = '#a5625a'; 
   const faz = (l, v) => { l = poe(l, v[0]); if (E.idoso) l = poe(l, v[4]); for (let i = 1; i <= E.branco; i++) l = poe(l, v[i]); return l; };
-  const quadros = {}, camadas = {}, expressoes = {}; for (const k of so ? [so] : Object.keys(G.quadros)) quadros[k] = { ...G.quadros[k], linhas: faz(G.quadros[k].linhas, D.quadros[k]) };
+ 
+  const quadros = {}, camadas = {}, expressoes = {}; for (const k of so ? [so] : Object.keys(G.quadros).filter(k => D.quadros[k])) quadros[k] = { ...G.quadros[k], linhas: faz(G.quadros[k].linhas, D.quadros[k]) };
   if (so) return { id: G.id, cor, quadros };
   for (const k in G.rosto.camadas) camadas[k] = faz(G.rosto.camadas[k], D.rosto['c|' + k]); for (const e in G.rosto.expressoes) { expressoes[e] = {}; for (const k in G.rosto.expressoes[e]) expressoes[e][k] = faz(G.rosto.expressoes[e][k], D.rosto[e + '|' + k]); }
   return { ...G, id: G.id, nome: E.nome, cor, quadros, rosto: { ...G.rosto, cor, camadas, expressoes } };

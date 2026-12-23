@@ -79,7 +79,7 @@ function Cena(D, GATO, MAIS = null) {
   const cola = (nome) => { const a = cam[nome]; for (let i = 0; i < a.length; i += 2) { if (a[i + 1] === 1) somb[a[i]] = 1; else { mat[a[i]] = a[i + 1]; somb[a[i]] = 0; } } };
   const poeSolto = (a, dx, dy, noAr) => { for (let i = 0; i < a.length; i += 3) { const x = a[i] + dx, y = a[i + 1] + dy, p = y * W + x; if (x < 0 || x >= W || y < 0 || y >= H) continue; if (a[i + 2] === 1) { if (!noAr) somb[p] = 1; } else { mat[p] = a[i + 2]; somb[p] = 0; } } };
  
-  const guardadas = {}; function letrasDoGato(nome, dx = 0, dy = 0) { if (!nome) return new Map(); const chave = [nome, dx, dy].join(); if (guardadas[chave]) return guardadas[chave]; const g = GATO.quadros[nome], a = new Map(); g.linhas.forEach((s, y) => { for (let x = 0; x < s.length; x++) if (s[x] !== '.') a.set((g.y + y + dy) * W + g.x + M + x + dx, s[x]); }); return guardadas[chave] = a; }
+  const guardadas = {}; function letrasDoGato(nome, dx = 0, dy = 0) { if (!nome) return new Map(); const chave = [nome, dx, dy].join(); if (guardadas[chave]) return guardadas[chave]; const g = GATO.quadros[nome] || GATO.quadros['sentado-111'], a = new Map(); g.linhas.forEach((s, y) => { for (let x = 0; x < s.length; x++) if (s[x] !== '.') a.set((g.y + y + dy) * W + g.x + M + x + dx, s[x]); }); return guardadas[chave] = a; }
  
  
   function estado(o) {

@@ -140,7 +140,7 @@ function fundo() {
 }
  
 const pontos = ev => { const x = (ev.clientX - lados.e) * d / z, y = ev.clientY * d / z; return { x, y, qx: x - ox - M, qy: y - oy }; };
-const quadroAgora = () => { const k = gato.quadros[v.quadro], { dx, dy, vao } = v.lugar || PARADO; if (vao) return { x0: vao[0] - vao[2], y0: vao[1] - vao[3], x1: vao[0] + vao[2] + 1, y1: vao[1] + vao[3] + 4 }; return { x0: k.x - 3 + dx, y0: k.y - 3 + dy, x1: k.x + k.linhas[0].length + 3 + dx, y1: Math.min(235, k.y + k.linhas.length + 3) + dy }; }, PARADO = { dx: 0, dy: 0 };
+const quadroAgora = () => { const k = gato.quadros[v.quadro] || gato.quadros['sentado-111'], { dx, dy, vao } = v.lugar || PARADO; if (vao) return { x0: vao[0] - vao[2], y0: vao[1] - vao[3], x1: vao[0] + vao[2] + 1, y1: vao[1] + vao[3] + 4 }; return { x0: k.x - 3 + dx, y0: k.y - 3 + dy, x1: k.x + k.linhas[0].length + 3 + dx, y1: Math.min(235, k.y + k.linhas.length + 3) + dy }; }, PARADO = { dx: 0, dy: 0 };
 const ALVO = { quadro: { x0: 7, y0: 70, x1: 37, y1: 105 }, pote: { x0: 82, y0: 235, x1: 110, y1: 257 }, saco: { x0: 110, y0: 222, x1: 131, y1: 260 } }, dentro = (r, x, y) => x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1;
 const alvo = p => naFala(p) ? 'fala' : noQuarto(p);
 function naFala(p) {

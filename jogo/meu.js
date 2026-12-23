@@ -1,4 +1,4 @@
-const MEU = 'jogo-gato-meu', LETRAS_NOME = 12, VERSAO_MONTE = '?v=3';
+const MEU = 'jogo-gato-meu', LETRAS_NOME = 12, VERSAO_MONTE = '?v=4';
  
 const EXEMPLOS_MEU = {
   frajola: { v: 1, desenho: 'preto', cor: 'preto', branco: 3, olhos: 'amarelo', idoso: true, ela: true, nome: 'Dona Frajola' },
@@ -25,7 +25,9 @@ async function fazMeu() { const r = meu; await pegaDesenho(r.desenho); if (meu !
 function carregaMeu() { if (!meu) return abreEscolha(); fazMeu().then(foi => { if (foi) abre('meu'); else if (escolha) { escolha.qual = null; escolha.indo = false; sujo = true; } else abreEscolha(); }, deNovo); }
 async function abreMontagem(modo) {
   if (!escolha || escolha.indo || escolha.abrindo || monte) return; const E = escolha; E.abrindo = true;
-  try { await Promise.all([pega('monte/monte.js' + VERSAO_MONTE), pega('monte/vitrine.js' + VERSAO_MONTE), pegaDesenho(modo === 'B' ? meu.desenho : 'rajado')]); if (escolha === E && !monte) abreMonte(modo); } catch { } E.abrindo = false; sujo = true;
+  try { await Promise.all([pega('monte/monte.js' + VERSAO_MONTE), pega('monte/vitrine.js' + VERSAO_MONTE), pegaDesenho(modo === 'B' ? meu.desenho : 'rajado')]); if (escolha === E && !monte) abreMonte(modo); }
+  catch (e) { console.error(e); if (monte) { const entrou = history.state && 'monte' in history.state; acabaMonte(); if (entrou) history.back(); } } 
+  E.abrindo = false; sujo = true;
 }
  
 function popMonte(estado) {

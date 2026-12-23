@@ -42,7 +42,7 @@ const claroF = () => { const c = corDoF(), l = c.m === undefined ? '#888888' : g
  
 function salaDoF(k, pecas) {
   const S = { ...SALA, camadas: { ...SALA.camadas } }, C = COISAS_FLAGRA.pecas, S0 = lugarDoF(k, pecas), vazio = { x: -15, y: 281, linhas: ['.'] }; if (k === 'passaro') S.camadas.caneca = vazio; if (k === 'saco') for (const c of ['pote', 'potefrente', 'racao1', 'racao2']) S.camadas[c] = { ...SALA.camadas[c], x: SALA.camadas[c].x - 47, y: SALA.camadas[c].y + 15 };
-  const dx = k === 'caixa' ? -18 : 0, minhas = Object.fromEntries(Object.entries(C).map(([n, p]) => [n, { ...p, x: p.x + dx }])), chao = { ...RONROM.chao, ...minhas }, sala = Cena(S, { cor: corDoF(), quadros: gato.quadros }, { base: { ...RONROM.base, ...COISAS_FLAGRA.base }, pecas: { ...RONROM.pecas, ...minhas }, chao });
+  const dx = k === 'caixa' ? -18 : 0, minhas = Object.fromEntries(Object.entries(C).map(([n, p]) => [n, { ...p, x: p.x + dx }])), chao = { ...RONROM.chao, ...minhas }, sala = Cena(S, { cor: corDoF(), quadros: gato.quadros }, { base: { ...RONROM.base, ...COISAS_FLAGRA.base }, pecas: { ...RONROM.pecas, ...minhas }, chao, sache: RONROM.sache });
   const traz = (h, t) => k === 'passaro' ? [`${Flagras.naHora('passaro', h) || h > 6 && h < 19 ? 'flpassaro' : 'flcoruja'}${t < 0 ? 1 : (u => u < 1.1 ? 2 : u > 2.6 && u < 2.75 || u > 2.9 && u < 3.05 ? 3 : 1)(t % 5.3)}`] : k === 'saco' ? ['flsaco', t >= 0 && t % 3.2 > 1.7 && Math.floor(t * 4) % 2 ? 'flsacofrente1' : 'flsacofrente'] : k === 'caixa' && !pecas.includes('caixa') ? ['flcaixa', 'flcaixafrente'] : [];
   const livre = mascaraF(S), luz = { feita: '', dados: null };
   return {
