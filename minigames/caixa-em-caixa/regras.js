@@ -13,10 +13,11 @@ const Regras = (() => {
  
   const tempoAte = h => (NUMEROS.sobe + Math.sqrt(NUMEROS.sobe ** 2 - 2 * NUMEROS.cai * h)) / NUMEROS.cai;
 
-  function Partida({ ensina = false } = {}, sorte = Math.random) {
-    const N = NUMEROS, ev = [], caixas = [], gato = { x: 0, alt: 0, vy: 0, noAr: false, cai: null }; let vem = null, pausa = .7, topo = 0, lado = sorte() < .5 ? -1 : 1, seguidos = 0, maior = 0, encaixes = 0, fim = false, pedido = -9, t = 0;
+ 
+  function Partida({ ensina = false, fase = null } = {}, sorte = Math.random) {
+    const N = fase?.muda ? { ...NUMEROS, ...fase.muda } : NUMEROS, veloz = n => Math.min(N.teto, N.comeca + N.mais * n), ev = [], caixas = [], gato = { x: 0, alt: 0, vy: 0, noAr: false, cai: null }; let vem = null, pausa = .7, topo = 0, lado = sorte() < .5 ? -1 : 1, seguidos = 0, maior = 0, encaixes = 0, fim = false, pedido = -9, t = 0;
     function nova() {
-      const n = caixas.length, r = sorte(); lado = sorte() < .72 ? -lado : lado; const tipo = n >= N.altas && r < .2 ? 'alta' : r < .4 ? 'larga' : n > 3 && r < .6 ? 'pequena' : 'comum', [w, h] = TIPOS[tipo], v = velocidade(n) * (n >= N.varia ? .88 + sorte() * .3 : 1);
+      const n = caixas.length, r = sorte(); lado = sorte() < .72 ? -lado : lado; const tipo = fase?.so ? fase.so : n >= N.altas && r < .2 ? 'alta' : r < .4 ? 'larga' : n > 3 && r < .6 ? 'pequena' : 'comum', [w, h] = TIPOS[tipo], v = veloz(n) * (n >= N.varia ? .88 + sorte() * .3 : 1);
       vem = { x: gato.x + lado * N.longe, lado, w, h, tipo, v, para: n >= N.hesita && sorte() < .28 ? v * (tempoAte(h) + .16 + sorte() * .12) : 0, parou: 0, desenho: sorte() * 4 | 0, ensina: ensina && n < 2 }; ev.push({ tipo: 'vem', caixa: vem });
     }
     const pula = () => { if (vem && vem.ensina) vem.vale = (vem.x - gato.x) * vem.lado <= vem.v * tempoAte(vem.h) + 2 * N.encaixe; gato.vy = N.sobe; gato.noAr = true; pedido = -9; ev.push({ tipo: 'pula' }); };
@@ -41,7 +42,9 @@ const Regras = (() => {
       if (gato.noAr && pe <= 0) { gato.alt = topo; gato.vy = 0; gato.noAr = false; ev.push({ tipo: 'chao' }); if (t - pedido < N.adianta) pula(); }
     }
     let resto = 0; const PASSO = 1 / 240;
-    return { caixas, gato, get vem() { return vem; }, get topo() { return topo; }, eventos: () => ev.splice(0), estado: () => ({ n: caixas.length, seguidos, maior, encaixes, fim, lugar: lugarDe(topo) }),
+    return { caixas, gato, get vem() { return vem; }, get topo() { return topo; }, eventos: () => ev.splice(0), estado: () => ({ n: caixas.length, seguidos, maior, encaixes, fim, lugar: lugarDe(topo), alto: topo }),
+ 
+      recua(dt) { if (!vem || fim || gato.noAr || vem.ensina) return; const d = (vem.x - gato.x) * vem.lado, longe = Math.min(N.longe, vem.v * (tempoAte(vem.h) + .5)); if (d < longe && d > 0) vem.x += vem.lado * Math.min(longe - d, 180 * dt); },
       toca() { if (fim) return; if (gato.noAr) pedido = t; else pula(); }, passo(dt) { resto += dt; while (resto >= PASSO) { um(PASSO); resto -= PASSO; } } };
   }
   return { NUMEROS, TIPOS, LUGARES, FALAS, FALAS_RECORDE, lugarDe, novaFicha, velocidade, beira, tempoAte, Partida };

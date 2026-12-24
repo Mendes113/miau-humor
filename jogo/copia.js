@@ -11,7 +11,7 @@ function le(texto, agora = Date.now()) {
   if (!o || typeof o !== 'object' || o.tipo !== TIPO) return nao('Esse arquivo não é uma cópia do jogo.'); if (o.v !== 1) return nao('Essa cópia é de uma versão mais nova do jogo.');
   const d = o.dados; if (!d || typeof d !== 'object' || Array.isArray(d) || !Number.isFinite(o.quando) || typeof o.gato !== 'string' || !o.gato.trim()) return nao('Essa cópia veio pela metade.');
   if (Object.entries(d).some(([k, v]) => !nossa(k) || typeof v !== 'string') || soma(conteudo(d)) !== o.soma) return nao('Essa cópia foi mexida ou veio pela metade.');
-  if (!Object.keys(d).length) return nao('Essa cópia está vazia.'); for (const k in d) if (/^[{[]/.test(d[k])) try { JSON.parse(d[k]); } catch { return nao('Essa cópia foi mexida ou veio pela metade.'); }
+  if (!Object.keys(d).length) return nao('Essa cópia está vazia.'); for (const k in d) if (/^[{[]/.test(d[k]) && !k.endsWith('-estragado')) try { JSON.parse(d[k]); } catch { return nao('Essa cópia foi mexida ou veio pela metade.'); }
   return { gato: o.gato.trim().slice(0, 12), quando: Math.min(o.quando, agora), dados: d };
 }
  

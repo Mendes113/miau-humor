@@ -49,7 +49,7 @@ const Sons = (() => {
   }
 
  
-  function novo(ctx, jeito = 'a') {
+  function novo(ctx, jeito = 'b') {
     const prontos = {}, usa = n => prontos[n] ||= baixa(n).then(b => ctx.decodeAudioData(b.slice(0))).catch(e => { delete prontos[n]; throw e; });
     const saida = ctx.createGain(), fundo = ctx.createGain(); fundo.connect(saida); saida.connect(ctx.destination);
  
@@ -108,7 +108,7 @@ const Sons = (() => {
   }
 
  
-  let motor = null, jeito = 'a', calado = false; const quer = {}; 
+  let motor = null, jeito = 'b', calado = false; const quer = {}; 
   try { calado = localStorage.getItem(CHAVE) === '1'; } catch {}
   const canais = { musica: true, sons: true, voz: true }, CANAIS = 'pet-som'; try { const g = JSON.parse(localStorage.getItem(CANAIS)); for (const k in canais) if (g && g[k] === false) canais[k] = false; } catch {}
   const AVISOS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
@@ -125,7 +125,7 @@ const Sons = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden) some(); else motor?.ctx.resume().catch(() => {}); }); addEventListener('pagehide', some);
   const NADA = { para() {}, feito: Promise.resolve() }, volta = k => (...a) => { if (motor) return motor[k](...a); quer[k] = a; };
   return {
-    get jeito() { return jeito; }, set jeito(j) { jeito = j === 'b' ? 'b' : 'a'; if (motor) { motor.jeito = jeito; motor.carrega().catch(() => {}); } },
+    get jeito() { return jeito; }, set jeito(j) { jeito = j === 'a' ? 'a' : 'b'; if (motor) { motor.jeito = jeito; motor.carrega().catch(() => {}); } },
     get ligado() { return motor?.ctx.state === 'running'; }, get motor() { return motor; }, liga, novo, silabas, partitura, temposDe,
     toca: (...a) => motor && !document.hidden ? motor.toca(...a) : NADA, fala: (...a) => motor && !document.hidden ? motor.fala(...a) : NADA,
     adianta(nomes) { for (const n of nomes) { extras.add(n); baixa(arquivo(n, jeito)).catch(() => {}); } motor?.carrega(nomes).catch(() => {}); },

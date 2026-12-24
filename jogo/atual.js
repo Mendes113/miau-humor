@@ -1,5 +1,5 @@
 (raiz => {
-const AQUI = document.currentScript ? new URL('.', document.currentScript.src).href : '', V_MONTE = '?v=3';
+const AQUI = document.currentScript ? new URL('.', document.currentScript.src).href : '', V_MONTE = '?v=13';
 const TODOS = { rajado: ['Tigrinho', false], laranja: ['Laranja', false], preto: ['Preto', false], siames: ['Siamês', false], tricolor: ['Tricolor', true], cinza: ['Cinza', false] };
 const le = k => { try { return localStorage.getItem(k); } catch { return null; } };
  
@@ -20,7 +20,7 @@ async function pegaAtual({ susto } = {}) {
   const a = qual(), era = JSON.stringify(a); addEventListener('pageshow', e => { if (e.persisted && JSON.stringify(qual()) !== era) location.reload(); }); 
   if (a.id === 'rajado') return TIGRINHO; const d = a.r ? a.r.desenho : a.id;
   try {
-    await pega(`${AQUI}gatos/${d}.js`); if (a.r) { await pega(`${AQUI}monte/cores.js${V_MONTE}`); await pega(`${AQUI}monte/${d}.js${V_MONTE}`); if (!CORES[d].some(c => c.id === a.r.cor)) return TIGRINHO; }
+    await pega(`${AQUI}gatos/${d}.js${V_MONTE}`); if (a.r) { await pega(`${AQUI}monte/cores.js${V_MONTE}`); await pega(`${AQUI}monte/${d}.js${V_MONTE}`); if (!CORES[d].some(c => c.id === a.r.cor)) return TIGRINHO; }
     if (susto) { await pega(`${susto}${d}.js?v=1`); GATOS[d].rosto.expressoes.susto = SUSTOS[d].susto; if (a.r) for (const k in SUSTOS[d].marcas) MONTE_DADOS[d].rosto['susto|' + k] = SUSTOS[d].marcas[k]; }
   } catch { return TIGRINHO; } 
   const g = a.r ? monta(a.r, GATOS, MONTE_DADOS) : GATOS[d], voz = d !== 'rajado' ? d : a.r.idoso ? 'rajado-velho' : 'rajado-novo';
@@ -44,15 +44,16 @@ const conta = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 69069)
 const MANCHAS = [[-.55, 62, .75, 24, 0], [.75, 92, .7, 26, 1], [-.35, 132, .8, 25, 1], [.6, 168, .75, 28, 0], [-.7, 205, .7, 26, 0], [.5, 238, .9, 22, 1]];
  
 function pata(molde, p, luz, [x, y, w, h] = [0, 0, molde.width, molde.height]) {
+  if (luz && luz.meio) { const b = [...p.base]; b[5] = mix(b[3], b[5], .5); b[4] = mix(b[3], b[5], .5); p = { ...p, base: b }; }
   const t = document.createElement('canvas'); t.width = w; t.height = h; const q = t.getContext('2d', { willReadFrequently: true }); q.drawImage(molde, x, y, w, h, 0, 0, w, h); const im = q.getImageData(0, 0, w, h), a = im.data;
-  const mul = luz ? luz.mul : [1, 1, 1], som = luz && luz.som || [0, 0, 0], garra = [rgb('#fbf6ea'), rgb('#cfc3ae')];
+  const mul = luz ? luz.mul : [1, 1, 1], som = luz && luz.som || [0, 0, 0], garra = [rgb('#fbf6ea'), rgb('#cfc3ae'), rgb('#96795c')]; 
   for (let i = 0; i < a.length; i += 4) {
     if (!a[i + 3]) continue; const papel = a[i], listra = a[i + 1] & 3, u = a[i + 1] >> 2 & 31, v = u / 15.5 - 1, mao = a[i + 1] >> 7, d = mao ? 0 : a[i + 2], alto = (a[i + 2] - 64) / 40, onda = 5 * Math.sin(u * 1.1) + 3 * Math.sin(u * 2.3 + 1); let R = p.base, risca = p.risca, k = p.k, macio = false;
     if (p.ponta) { const e = d + onda; R = e < 84 ? p.ponta : e < 132 ? p.meio : p.base; }
     if (p.manchas) { for (const [mx, md, rx, rd, n] of MANCHAS) if (((v - mx) / rx) ** 2 + ((d - md + onda * .6) / rd) ** 2 < 1 && !mao) R = p.manchas[n]; if (mao && ((v - .8) / .5) ** 2 + ((alto + .3) / .62) ** 2 < 1) R = p.manchas[1]; if (mao && ((v + .78) / .52) ** 2 + ((alto - .3) / .5) ** 2 < 1) R = p.manchas[0]; }
     if (p.neve && d + onda < 46 && !p.manchas) { R = NEVE; risca = null; }
     const neve = R === NEVE; let c;
-    if (papel === 9) c = garra[0]; else if (papel === 10) c = garra[1];
+    if (papel === 9) c = garra[0]; else if (papel === 10) c = garra[listra ? 2 : 1];
     else if (papel === 6 || papel === 12) c = p.beira && !neve ? p.beira : neve ? [118, 102, 96] : k;
     else if (papel === 8) c = p.fio && !neve ? p.fio : neve ? [118, 102, 96] : mix(R[4], k, .15);
     else if (papel === 7) c = neve ? [150, 132, 122] : mix(R[1], k, .7);

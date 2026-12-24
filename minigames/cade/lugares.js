@@ -13,9 +13,9 @@ const COMODOS_DE = {
 };
 const F = 'facil', M = 'medio', D = 'dificil';
 const LUGARES = {
-  cortina: { nome: 'O rabo embaixo da cortina', comodo: 'quarto', grau: F, antes: 'cortinaD', pedaco: 'rabo', sombra: [-2, 1], pts: [[100, 143], [102, 150], [108, 150], [111, 143], [111, 132], [111, 118]] },
-  manta: { nome: 'Debaixo da manta do baú', comodo: 'quarto', grau: F, antes: 'mantinha', troca: { mantinha: 'mantinhaCheia' }, pedaco: 'rabo', sombra: [-1, 2], pts: [[72, 212], [66, 214], [60, 212], [57, 206], [57, 196]] },
-  poltrona: { nome: 'Atrás da poltrona', comodo: 'quarto', grau: M, antes: 'areca', pedaco: 'cabeca', x: 34, y: 172, sombra: [-2, 1] },
+  cortina: { nome: 'O rabo embaixo da cortina', comodo: 'quarto', grau: F, antes: 'cortinaD', pedaco: 'rabo', sombra: [-2, 1], pts: [[98, 131], [100, 138], [106, 138], [110, 132], [111, 124], [112, 112]] },
+  manta: { nome: 'Debaixo da manta do baú', comodo: 'quarto', grau: F, antes: 'mantinha', troca: { mantinha: 'mantinhaCheia' }, pedaco: 'rabo', sombra: [-1, 2], pts: [[72, 196], [66, 198], [60, 196], [57, 190], [57, 180]] },
+  poltrona: { nome: 'Atrás da poltrona', comodo: 'quarto', grau: M, antes: 'areca', pedaco: 'cabeca', x: 34, y: 156, sombra: [-2, 1] },
   parapeito: { nome: 'No parapeito, atrás da cortina', comodo: 'quarto', grau: M, antes: 'cortinaE', pedaco: 'corpo', x: 70, y: 105, recorte: ['ret', 60, 0, 130, 120] },
   novelos: { nome: 'No cesto de novelos', comodo: 'quarto', grau: D, antes: 'novelos', pedaco: 'bola', x: 107, y: 241, rx: 9, ry: 8 },
   caixa: { nome: 'No furo da caixa', comodo: 'quarto', grau: D, antes: 'fichas', pedaco: 'cabeca', ate: 'toda', x: 21, olho: 261, escuro: 0, perto: .5, recorte: ['ret', 9, 253, 33, 265] },
@@ -34,7 +34,7 @@ const LUGARES = {
   cesto: { nome: 'No cesto de roupa', comodo: 'lavanderia', grau: F, antes: 'cesto', pedaco: 'cabeca', x: 97, y: 245, perto: .5 },
   toalha: { nome: 'Atrás da toalha pendurada', comodo: 'lavanderia', grau: F, antes: 'toalha', troca: { toalha: 'toalhaCheia' }, pedaco: 'rabo', sombra: [-2, 1], pts: [[8, 127], [10, 134], [17, 134], [19, 126], [19, 114], [18, 100]] },
   tanque: { nome: 'Embaixo do tanque', comodo: 'lavanderia', grau: M, antes: 'cortininha', pedaco: 'pata', de: [22, 202], x: 26, y: 220, perto: .45, sombra: [-1, 2] },
-  tabua: { nome: 'Atrás da tábua de passar', comodo: 'lavanderia', grau: M, antes: 'tabua', pedaco: 'corpo', x: 116, y: 216, perto: .3 },
+  tabua: { nome: 'Atrás da tábua de passar', comodo: 'lavanderia', grau: M, antes: 'tabua', pedaco: 'corpo', x: 116, beira: 128, y: 216, perto: .3 },
   toalhas: { nome: 'Dobrado entre as toalhas', comodo: 'lavanderia', grau: D, antes: 'toalhaMeio', some: 'toalhaMeio', pedaco: 'bola', x: 57.5, y: 94, rx: 14, ry: 4.2, quina: 4 },
   armarioAlto: { nome: 'No armário do alto', comodo: 'lavanderia', grau: D, antes: 'armario', pedaco: 'cabeca', ate: 'toda', x: 110, olho: 58, escuro: .2, perto: .4, recorte: ['ret', 101, 32, 119, 72] },
   rede: { nome: 'Na rede', comodo: 'varanda', grau: F, antes: 'rede', troca: { rede: 'redeCheia' }, pedaco: 'cabeca', x: 97, y: 129 },

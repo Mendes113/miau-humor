@@ -2,7 +2,8 @@ const Regras = (() => {
   const ROLO = 45, DURA = 50; 
   const COISAS = { novelo: 'Novelo de lã', ratinho: 'Ratinho', peixe: 'Peixinho', penas: 'Penas', meia: 'Meia', mola: 'Mola', guizo: 'Guizo', abelha: 'Abelhinha' }, BONS = Object.keys(COISAS), DESDE = { guizo: 2, abelha: 3 };
   const bonsDe = nivel => BONS.filter(k => nivel >= (DESDE[k] || 1)), ESPECIAIS = ['erva', 'caixa', 'sache', 'laser'];
-  const FALAS = { comeco: 'Passa o dedo. Eu passo a unha.', bexiga: 'ÁGUA.', fim: ['O sofá já estava assim.', 'Foi o vento. Vento com unha.'], molhado: 'Eu não estou molhado. Estou furioso.', molhada: 'Eu não estou molhada. Estou furiosa.',
+ 
+  const FALAS = { comeco: ['Passa o dedo. Eu passo a unha.', 'Passa o dedo. O sofá aguenta.', 'Hoje eu começo pela almofada.', 'Unha afiada. Dedo pronto?'], bexiga: 'ÁGUA.', fim: ['O sofá já estava assim.', 'Foi o vento. Vento com unha.'], molhado: 'Eu não estou molhado. Estou furioso.', molhada: 'Eu não estou molhada. Estou furiosa.',
     caixa: 'A caixa é minha. O resto também.', laser: 'Peguei. Ninguém vai acreditar.', rolo: 'Isso eu sei fazer.' };
  
   const NUMEROS = { niveis: [0, 30, 90, 170, 270, 390, 530, 690, 870, 1070], ponto: 1,
@@ -65,8 +66,15 @@ const Regras = (() => {
     if (tipo === 'abelha') { const zig = Math.max(0, Math.min(11, folga)); return { tipo, auge, sobe, t: auge - sobe, cai: auge + sobe, x, y, vx: 0, g, a0: 0, giro: 0, zig }; } 
     const deitado = tipo === 'caixa'; return { tipo, auge, sobe, t: auge - sobe, cai: auge + sobe, x, y, vx, g, a0: tipo === 'bexiga' ? 0 : deitado ? (sorte() - .5) * .8 : sorte() * 6.28, giro: deitado ? giro * .2 : giro };
   }
-  function carta({ nivel = 1, ensina = false, larg = 130, alt = 216 } = {}, sorte = Math.random) {
-    const c = ritmoDe(nivel), l = [], saco = [], bons = bonsDe(nivel); let id = 0, leva = 0;
+ 
+  function cartaDaFase(o, sorte = Math.random) { let l; for (let i = 0; i < 60; i++) { l = carta(o, sorte); if (o.tem) veste(l, o, sorte); const d = daParaFazer(l), t = o.tem || {}; if (Object.keys(t).every(k => d[k] >= t[k])) break; } return l; }
+  function veste(l, { tem, nivel }, sorte) { 
+    const levas = {}; for (const x of l) if (x.tipo in COISAS && x.tipo !== 'abelha' && !x.ensina) (levas[x.leva] ||= []).push(x); const ordem = Object.values(levas).map(v => [sorte(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]), nomes = bonsDe(nivel).filter(k => k !== 'abelha');
+    for (const [k, n] of [['trinca', 3], ['ninhada', 4]]) for (const v of ordem) { if (!tem[k] || daParaFazer(l)[k] >= tem[k]) break; if (v.length < n || daParaFazer(v)[k]) continue; const de = sorte() * nomes.length | 0; for (let i = 0; i < n; i++) v[i].tipo = k === 'trinca' ? nomes[de] : nomes[(de + i) % nomes.length]; }
+  }
+  function daParaFazer(l) { const g = {}, d = { trinca: 0, ninhada: 0, caixa: 0, laser: 0, sache: 0, bexiga: 0 }; for (const o of l) (g[o.leva] ||= []).push(o.tipo); for (const v of Object.values(g)) { const c = {}; for (const k of v) if (k in COISAS) c[k] = (c[k] || 0) + 1; d.trinca += Object.values(c).some(n => n > 2); d.ninhada += Object.keys(c).length > 3; for (const k of ['caixa', 'laser', 'sache', 'bexiga']) d[k] += v.includes(k); } return d; }
+  function carta({ nivel = 1, ensina = false, larg = 130, alt = 216, so = null } = {}, sorte = Math.random) {
+    const c = ritmoDe(nivel), l = [], saco = [], bons = so ? [so] : bonsDe(nivel); let id = 0, leva = 0;
     const embaralha = v => { for (let i = v.length - 1; i > 0; i--) { const j = sorte() * (i + 1) | 0; [v[i], v[j]] = [v[j], v[i]]; } return v; }, tira = () => { if (!saco.length) saco.push(...embaralha([...bons, ...bons])); return saco.pop(); };
     const solta = (tipo, auge, p, sobe, extra) => l.push({ id: id++, leva, ...voo(tipo, auge, p, sobe, larg, alt, sorte), ...extra });
     let t = 1.5;
@@ -84,7 +92,7 @@ const Regras = (() => {
     auges.forEach((auge, i) => {
       const e = esp.get(i), nova = () => c.sobe * (.97 + sorte() * .06); if (e === 'caixa') { solta('caixa', auge, [larg / 2 + (sorte() - .5) * larg * .3, alt * (.4 + sorte() * .12)], c.sobe * 1.1); leva++; return; }
       let n = c.de + (sorte() * (c.ate - c.de + 1) | 0); if (i % 3 === 1) n = Math.max(3, n); if (i === quatro) n = 4; n = Math.min(n, cabe); const p = figura(n, larg, alt, sorte), tipos = [], s = sorte(); { const v = [...new Set([tira(), tira(), tira()])]; for (let j = 0; j < n; j++) tipos.push(v[j % v.length]); embaralha(tipos); } 
-      if (n >= 4 && (i === quatro || s < .24)) { const v = embaralha([...bons]); for (let j = 0; j < 4; j++) tipos[j] = v[j]; embaralha(tipos); } 
+      if (n >= 4 && (i === quatro || s < .24)) { const v = embaralha([...bons]); for (let j = 0; j < 4; j++) tipos[j] = v[j % v.length]; embaralha(tipos); } 
       else if (n >= 3 && s > .72) { tipos[1] = tipos[2] = tipos[0]; embaralha(tipos); } 
       if (e === 'erva' || e === 'sache') tipos[n >> 1] = e; p.forEach((q, j) => solta(tipos[j], auge, q, nova()));
       if (com.has(i)) { const rente = sorte() < .5, q = foge(p, larg, alt, sorte, rente) || foge(p, larg, alt, sorte); if (q) solta('bexiga', auge, q, c.sobe * (1 + sorte() * .1)); }
@@ -118,11 +126,11 @@ const Regras = (() => {
   }
   const folgaDe = (o, a, b, t) => { const w = onde(o, t); return Math.min(...CORPO[o.tipo].map(([x, y, r]) => distancia(a, b, [w.x + x, w.y + y]) - r)); }; 
 
-  function Partida(notas, { pontos = 0, nivel = nivelDe(pontos), larg = 130, alt = 216, sorte = Math.random } = {}) { 
+  function Partida(notas, { pontos = 0, nivel = nivelDe(pontos), larg = 130, alt = 216, sorte = Math.random, so = null } = {}) { 
     const ev = [], conta = {}; for (const k of BONS) conta[k] = 0; for (const o of notas) o.fim = null;
     let maior = 0, rasgou = 0, extras = 0, riscos = 0, molhou = 0, ervas = 0, perdeuExtras = 0, lentaAte = -1, passada = null, agora = 0, tMundo = 0; const de = () => notas.filter(o => o.tipo in COISAS && o.fim !== 'bateu').length;
  
-    let placar = 0, embalo = 1, embaloAte = 0, maiorEmbalo = 1, dobroAte = -1, caixas = 0, saches = 0, lasers = 0, nomes = { trinca: 0, triz: 0, ninhada: 0 }, papel = 0, inteiroEm = null, chegouRolo = false, ultimo = null; const bons = bonsDe(nivel), METRO = NUMEROS.metro(nivel), LARGO = METRO * NUMEROS.rolo, SEGURA = NUMEROS.segura(nivel);
+    let placar = 0, embalo = 1, embaloAte = 0, maiorEmbalo = 1, dobroAte = -1, caixas = 0, saches = 0, lasers = 0, nomes = { trinca: 0, triz: 0, ninhada: 0 }, papel = 0, inteiroEm = null, chegouRolo = false, ultimo = null; const bons = so ? [so] : bonsDe(nivel), METRO = NUMEROS.metro(nivel), LARGO = METRO * NUMEROS.rolo, SEGURA = NUMEROS.segura(nivel);
     const vezes = () => embalo * (agora < dobroAte ? 2 : 1), soma = n => { const v = n * vezes(); placar += v; return v; };
     function nomeia(p, k, lugar) { if (p.nomes[k]) return; p.nomes[k] = true; nomes[k]++; ev.push({ tipo: 'nome', k, ...NOMES[k], vale: soma(NOMES[k].vale), n: p.cortes, lugar, passada: p }); }
     function fecha() { const p = passada; if (!p) return; passada = null; if (p.cortes && p.rente && !p.molhou) nomeia(p, 'triz', p.rente); if (p.marcou) ev.push({ tipo: 'solta', passada: p }); }
@@ -184,6 +192,6 @@ const Regras = (() => {
       acabou: () => (tMundo >= DURA || inteiroEm !== null && tMundo > inteiroEm + 1.1) && notas.every(o => o.fim || o.t > tMundo),
     };
   }
-  return { DURA, ROLO, COISAS, BONS, ESPECIAIS, NOMES, UNHAS, FALAS, NUMEROS, CORPO, RAIO, nivelDe, bonsDe, novaFicha, somaFicha, proxima, ritmoDe, carta, corre, onde, distancia, encosta, Partida };
+  return { DURA, ROLO, COISAS, BONS, ESPECIAIS, NOMES, UNHAS, FALAS, NUMEROS, CORPO, RAIO, nivelDe, bonsDe, novaFicha, somaFicha, proxima, ritmoDe, carta, cartaDaFase, daParaFazer, corre, onde, distancia, encosta, Partida };
 })();
 if (typeof module !== 'undefined') module.exports = Regras;

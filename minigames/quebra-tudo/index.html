@@ -24,14 +24,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3c4a6c;touch-action:n
 canvas{position:fixed;top:0;left:0;display:block;image-rendering:pixelated;touch-action:none}
 button{position:fixed;margin:0;padding:0;border:0;background:none;border-radius:0;touch-action:manipulation;cursor:pointer}
 button[hidden]{display:none}button:focus{outline:0}button:focus-visible{outline:2px solid #f7d08a;outline-offset:-2px}
-#topo{position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);pointer-events:none}#base{position:fixed;bottom:0;left:0;width:0;height:env(safe-area-inset-bottom,0px);pointer-events:none}
+#topo{position:fixed;top:0;left:0;width:0;height:var(--margem-top, env(safe-area-inset-top,0px));pointer-events:none}#base{position:fixed;bottom:0;left:0;width:0;height:var(--margem-bottom, env(safe-area-inset-bottom,0px));pointer-events:none}
 #lido{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
 <canvas id="tela" role="img" aria-label="Brinquedos vindo pela mesa, em duas pistas, e as patas do Tigrinho. O que vem no vermelho não é para bater"></canvas>
 <div id="botoes"></div><p id="lido" aria-live="polite"></p><i id="topo"></i><i id="base"></i>
-<script>const VERSAO = 10, deNovo = () => setTimeout(() => location.reload(), 3000);
-async function tenta(pede) { for (let i = 0; ; i++) try { return await pede(); } catch (e) { if (i === 5) { deNovo(); return new Promise(() => {}); } await new Promise(r => setTimeout(r, 300 * (i + 1))); } }
+<script>const VERSAO = 45, deNovo = () => setTimeout(() => location.reload(), 3000);
  
-(async () => { for (const a of ['dados.js', 'regras.js', 'figuras.js', 'som/sons.js', '../../som/aparelho.js', '../../jogo/atual.js', null, 'jogo.js']) if (!a) window.ATUAL = await GatoAtual.pega(); else await tenta(() => new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = no; s.src = a + '?v=' + VERSAO; document.body.append(s); })); })();
+const DO_DIA = (() => { try { return localStorage.getItem('jogo-fase-do-dia') ? ['../../avanco/regras/fase-do-dia.js'] : []; } catch { return []; } })();
+async function tenta(pede, solta) { for (let i = 0; ; i++) try { return await pede(); } catch (e) { if (i === 5) { if (solta) return; deNovo(); return new Promise(() => {}); } await new Promise(r => setTimeout(r, 300 * (i + 1))); } }
+ 
+(async () => { for (const a of [...(/[?&]fase=/.test(location.search) ? ['../fases.js', ...DO_DIA, '../fase.js'] : []), 'dados.js', 'regras.js', 'figuras.js', 'som/sons.js', '../../som/aparelho.js', '../../jogo/atual.js', null, '../letra.js', '../deitado.js', '../sossego.js', '../parada.js', '../fim.js', '../premios.js', 'na-pata.js', 'jogo.js']) if (!a) window.ATUAL = await GatoAtual.pega(); else await tenta(() => new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = no; s.src = a + '?v=' + VERSAO; document.body.append(s); }), DO_DIA.includes(a)); })();
 </script>
 </html>

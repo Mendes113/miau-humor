@@ -7,7 +7,7 @@ function Palco({ comodo, hora, gato, id = null, iscas = [], folha, xMin, xMax, l
   const ordem = C.ordem.filter(n => (!deIsca.has(n) || vale.has(n)) && !saiu.has(n));
  
   const lista = []; for (const n of C.ordem) { if (l && l.antes === n) lista.push('ELE'); const isca = iscas.find(i => i[2] === n), troca = l && l.troca && l.troca[n]; if (troca) lista.push(troca); else if (isca) { lista.push(isca[0]); } else if (ordem.includes(n) && !lista.includes(n)) lista.push(n); }
-  const quadros = {}; let achado = false;
+  const quadros = {}, olhos = {}; let achado = false;
   function pedaco(jeito) {
     if (quadros[jeito]) return quadros[jeito]; const o = { ...l, branco: gato.branco }, mexe = jeito === 'mexe', pisca = jeito === 'pisca'; if (mexe) { if (o.pts) o.pts = o.pts.map((p, i) => i === 0 ? [p[0] + 3, p[1] - 2] : i === 1 ? [p[0] + 2, p[1]] : p); else if (o.pedaco === 'pata') o.y -= 2; else if (o.pedaco === 'patas') o.sobe = 3; else if (o.pedaco === 'bola') { o.olho = 1; o.y -= o.ry < 6 ? 0 : 1; } else o.quadro = 'orelha-2'; } else if (pisca && (o.pedaco === 'cabeca' || o.pedaco === 'corpo')) o.quadro = 'sentado-131';
     const p = pintaPedaco(pedacos[l.pedaco](gato.G, gato.d, o), gato.G, hora, l); if (l.recorte) { const t = p.c.getContext('2d'), [, x0, y0, x1, y1] = l.recorte, m = tela(p.c.width, p.c.height), k = m.getContext('2d'); k.fillRect(x0 - p.x, y0 - p.y, x1 - x0 + 1, y1 - y0 + 1); t.globalCompositeOperation = 'destination-in'; t.drawImage(m, 0, 0); t.globalCompositeOperation = 'source-over'; }
@@ -26,6 +26,11 @@ function Palco({ comodo, hora, gato, id = null, iscas = [], folha, xMin, xMax, l
     desenha(q, ox, oy, { jeito = 'parado', mexe = {}, sem = false } = {}) { for (const n of lista) { if (n === 'ELE') { if (sem || achado) continue; const p = pedaco(jeito); if (p.s) { q.globalAlpha = .34; q.drawImage(p.s, ox + p.x + l.sombra[0], oy + p.y + l.sombra[1]); q.globalAlpha = 1; } q.drawImage(p.c, ox + p.x, oy + p.y); } else { const volta = achado && l && l.troca && Object.entries(l.troca).find(t => t[1] === n), nome = volta ? volta[0] : n; camada(q, nome, ox, oy, mexe[nome]); } } if (achado && l && l.some) camada(q, l.some, ox, oy, mexe[l.some]); },
  
     em(x, y) { for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 2], [-2, -2], [2, -2], [-2, 2]]) for (let i = lista.length - 1; i > 0; i--) { const c = luz[lista[i]]; if (!c) continue; const a = Math.round(x + dx) - c.x, b = Math.round(y + dy) - c.y; if (a >= 0 && b >= 0 && a < c.w && b < c.h && c.a[(b * c.w + a) * 4 + 3] === 255) return lista[i]; } return 'fundo'; },
+ 
+    olhos(jeito) {
+      if (olhos[jeito]) return olhos[jeito]; const p = pedaco(jeito), w = p.c.width, h = p.c.height, c = tela(w, h), t = c.getContext('2d', { willReadFrequently: true }), cor = pintaPedaco({ m: new Map([['y', [0, 0, 'y']], ['g', [1, 0, 'g']]]) }, gato.G, hora, l).c.getContext('2d').getImageData(0, 0, 2, 1).data; this.desenha(t, -p.x, -p.y, { jeito });
+      const im = t.getImageData(0, 0, w, h), a = im.data; for (let i = 0; i < a.length; i += 4) if (![0, 4].some(k => a[i] === cor[k] && a[i + 1] === cor[k + 1] && a[i + 2] === cor[k + 2])) a[i + 3] = 0; t.putImageData(im, 0, 0); return olhos[jeito] = { c, x: p.x, y: p.y };
+    },
  
     visto() {
       const p = pedaco('parado'), w = p.c.width, h = p.c.height, tira = f => { const c = tela(w, h), t = c.getContext('2d', { willReadFrequently: true }); f(t); return t.getImageData(0, 0, w, h).data; }, s = p.s; p.s = null; const com = tira(t => this.desenha(t, -p.x, -p.y)), sem = tira(t => this.desenha(t, -p.x, -p.y, { sem: true })); p.s = s;

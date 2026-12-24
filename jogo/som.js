@@ -36,6 +36,7 @@ function Som(S) {
  
     asa() { toca('mariposa', { volume: .7 }); },
     disco(d, novo) { prato = d; if (hora < 0) return; S.musica(false, { sai: .4 }); if (novo && d) toca('agulha'); if (d) S.musica(true, d); },
+    pano() { toca('brisa'); }, 
     trinco() { toca('trinco'); }, 
     chega() { toca('chega'); }, 
  

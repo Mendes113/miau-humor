@@ -1,7 +1,11 @@
 let livro = null; 
-const { vesteDiario, doDiario, pintaDiario, noToqueDiario, toqueFolhinha, botoesDiario, abreLivro, passoLivro, apertaLivro, arrastaLivro, soltaLivro, rolaForm, popLivro, voltaDoLivro, zeraDiario, sustoDe } = (() => {
-const { DIARIO, RESPOSTAS, CAMPOS, diaDe, minutoDe, dataDe, semana, domingo, conta, temIda, itensDe, vale, leDiario, limpaRespostas, hojeDe, resumo, podeMudar, guardaDia, marca, desfaz, premia } = Contas;
-const FALAS = { abrir: 'Anota aí. Com capricho.', guardar: 'Registrado. Contra a minha vontade.', igual: 'Igual. Perfeito, no caso.', folga: 'Ontem não conta. Eu também sumi.', sete: 'Sete dias falando de mim. Justo.', sete2: 'Duas semanas. Já é biografia.', sete3: 'Três semanas. Quero minha parte.', sete4: 'Continue. Eu mereço.', vazio: 'Um ano inteiro sobre mim. Começa hoje.', recomeco: 'Voltou. Eu nem reparei.', privado: 'Privacidade zero nesta casa.', anotou: 'Anotou até isso. Impressionante.' };
+const { temDiario, lugarAreia, toqueAreia, vesteDiario, doDiario, pintaDiario, noToqueDiario, toqueFolhinha, botoesDiario, abreLivro, passoLivro, apertaLivro, arrastaLivro, soltaLivro, rolaForm, popLivro, voltaDoLivro, zeraDiario, sustoDe, carinhaDaParede } = (() => {
+const { nomesDosMeses, DIARIO, RESPOSTAS, CAMPOS, diaDe, minutoDe, dataDe, semana, domingo, conta, temIda, itensDe, vale, leDiario, limpaRespostas, hojeDe, resumo, podeMudar, guardaDia, marca, desfaz, premia } = Contas;
+ 
+const FALAS = { abrir: ['Anota aí. Com capricho.', 'Escreve direito. Vai pra posteridade.', 'Começa pelo meu melhor lado.', 'Eu falo, você anota.', 'Hoje tem assunto. Eu.'],
+  guardar: ['Registrado. Contra a minha vontade.', 'Guardou? Agora é documento.', 'Pronto. Virou prova.', 'Não mostra pra ninguém. Mostra, vai.', 'Assinado por mim. Com a pata.'],
+  igual: ['Igual. Perfeito, no caso.', 'Copiou de ontem. Eu vi.', 'Nada mudou. Dá trabalho.', 'Mesma rotina. Mesma excelência.', 'Igual a ontem. Ontem foi ótimo.'],
+  folga: 'Ontem não conta. Eu também sumi.', sete: 'Sete dias falando de mim. Justo.', sete2: 'Duas semanas. Já é biografia.', sete3: 'Três semanas. Quero minha parte.', sete4: 'Continue. Eu mereço.', vazio: 'Um ano inteiro sobre mim. Começa hoje.', recomeco: 'Voltou. Eu nem reparei.', privado: 'Privacidade zero nesta casa.', anotou: 'Anotou até isso. Impressionante.' };
 const RUBRO = '#dc5f4b', FUNDO1 = '#a9bcc0', FUNDO2 = '#ccd8d2', FOLHA = '#fbf5e6', NADA = '#e6dcc2', MUDO = '#5b5a52', FRACO = '#c9cfc2', SEM_JEITO = '#8f9c98', FOLGA_COR = '#a48d6a', OURO2 = '#d79a3f';
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
  
@@ -73,26 +77,107 @@ function sustoDe() {
   return c;
 }
  
-function poeCara(j, x, y, w, h) { const n = caraDoDia(j), c = cara(n === 'sumido' ? 'normal' : n); recorta(x, y, w, h, () => q.drawImage(c, Math.round(x + (w - c.width) / 2), n === 'sumido' ? y + h - 9 : y + h - 27)); }
-function poeRosto(j, x, y, w, h, sobe = 60) { const n = caraDoDia(j), c = n === 'sumido' ? 'normal' : n; recorta(x, y, w, h, () => { const Y = n === 'sumido' ? y + h - 7 - gato.rosto.camadas.cabeca.findIndex(l => /[^.]/.test(l)) : y + h - sobe, X = x + Math.round((w - 57) / 2); for (const k of ['pescoco', 'orelha-esquerda-1', 'orelha-direita-1', 'cabeca', 'boca-fechada', 'olhos-1']) { const l = expressoes[c] && expressoes[c][k] || rosto[k] || (k === 'orelha-esquerda-1' ? rosto['orelha-esquerda'] : null); if (l) q.drawImage(l, X, Y); } }); }
+ 
+ 
+const NUCA = {
+  rajado: { p: [8, 26], g: [16, 60], esq: 's', dir: 'l', orelha: ['ssmml', 'ssmlh'], risca: 'k' }, laranja: { p: [4, 26], g: [19, 62], esq: 's', dir: 'l', orelha: ['dsmml', 'dsmlh'], risca: 'f' },
+  preto: { p: [6, 23], g: [25, 61], esq: 's', dir: 'h', orelha: ['dssmh', 'dssmh'] }, siames: { p: [8, 23], g: [23, 60], esq: 'z', dir: 'h', orelha: ['uuvvx', 'uuvfo'] },
+  tricolor: { p: [8, 21], g: [28, 62], esq: 'c', dir: 'h', orelha: ['ffmml', 'kkpjs'] }, cinza: { p: [4, 26], g: [18, 62], esq: 's', dir: 'h', orelha: ['dssmh', 'dssmh'] }
+};
+const dente = (x, p) => Math.abs(((x + p * .3 * Math.sin(x / p / 1.7)) / p % 1 + 1) % 1 * 2 - 1), pontas = l => [l.search(/[^.]/), l.length - 1 - [...l].reverse().join('').search(/[^.]/)]; 
+ 
+function nuca(cab, or, n, topo, fim, testa) {
+  const C = NUCA[n], w = Math.max(...cab.map(l => l.length)), alt = fim - topo, g = alt / 42, frente = cab[testa], [t0, t1] = pontas(frente), meio = (t0 + t1) / 2, tri = n === 'tricolor', neve = /[wch]/.test(frente);
+  const classe = c => 'kpjsD'.includes(c) ? 'p' : 'mlfeoq'.includes(c) ? 'm' : 'wchWCHA'.includes(c) ? 'w' : '', daTesta = x => classe(frente[Math.max(t0, Math.min(t1, Math.round(x)))]) || 'p';
+ 
+  let M = tri && cab.map((l, y) => [...l].map((c, x) => { if (c === '.') return ''; const d = x - meio, D = Math.abs(d) / g, u = (y - topo) / alt, X = 2 * meio - x, f = !neve && classe((l[Math.round(X)] || '.').replace('.', 'y')), p = f && f !== 'w' ? f : daTesta(X + g * (2.6 * Math.sin(y / g / 2.9 + 1) + 1.3 * Math.sin(y / g / 1.1))); return neve && u > .66 + .07 * Math.sin(d / g / 3.2) - .12 * dente(x, 4.2 * g) - (D < 6 ? .14 : 0) ? 'w' : p; }));
+  for (let k = 0; tri && k < 7; k++) M = M.map((l, y) => l.map((c, x) => { if (!c) return c; const n = {}; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const v = (M[y + b] || '')[x + a]; if (v) n[v] = (n[v] || 0) + 1; } return n[c] > 4 ? c : Object.keys(n).sort((a, b) => n[b] - n[a])[0]; }));
+  const o = cab.map((l, y) => {
+    const r = Array(w).fill('.'); if (!/[^.]/.test(l)) return r; const [a, b] = pontas(l), u = (y - topo) / alt, O = or(y);
+    for (let x = a; x <= b; x++) {
+      if ((l[x] || '.') === '.') continue; const e = x - a, f = b - x, d = x - meio, D = Math.abs(d) / g, borda = Math.min(e, f), curva = Math.sin(Math.max(0, Math.min(1, u)) * Math.PI / 1.1);
+      const escuro = e < (u > 1 ? 7 * g : (1.4 + 3.6 * curva) * g), claro = f < (u > 1 ? 7 * g : (1.2 + 2.8 * curva) * g); let v = 'm';
+      if (tri) {
+        v = M[y][x];
+        v = v === 'w' ? escuro || u > .97 - .0011 * D * D && u < 1.04 + .06 * dente(d, 6 * g) - .0014 * D * D ? 'c' : 'w' : v === 'p' ? claro ? 'j' : e < 2 * g ? 'k' : 'p' : escuro ? 'f' : claro ? 'l' : 'm';
+      } else if (n === 'siames') { 
+        const q = u + .11 * dente(d, 7.5 * g) - .0014 * D * D; v = q < .5 ? 'm' : q < .78 ? 'z' : q < 1.16 ? 'x' : q < 1.4 ? 'z' : 'm'; if (claro) v = { m: 'l', z: 'm', x: 'z' }[v]; else if (escuro) v = { m: 'z', z: 'x', x: 'x' }[v];
+      } else { v = escuro ? 's' : claro ? 'l' : 'm'; if (!C.risca) { const a = d / g - 4, b = u - .13 - .0022 * a * a; if (v === 'm' && Math.abs(a) < 9.5 && b > 0 && b < .1 - .0008 * a * a + .05 * dente(d, 4.5 * g)) v = 'l'; const p = u - .98 + .0011 * D * D; if (p > 0 && p < .11 + .13 * dente(d, 7 * g) - .0006 * D * D) v = v === 'l' ? 'm' : 's'; } }
+      if (C.risca && borda >= g) { 
+        const c = 9.5 - 4 * Math.min(1, u) ** 2; if (D < 1.4 && (u < .93 || u > 1.08) || u < .8 && Math.abs(D - c) < 1) v = C.risca;
+        else for (const [s, t] of [[.42, 9], [.66, 11], [1.35, 9], [1.7, 11]]) if (borda < t * g && Math.abs(y - topo - s * alt - borda * .35) < .9 * g) v = C.risca;
+      }
+      if (e < g) v = tri ? { p: 'k', k: 'k', j: 'k', m: 'f', f: 'f', l: 'f' }[v] || 's' : C.esq; else if (f < g) v = tri ? { p: 'j', k: 'j', j: 's', m: 'l', f: 'l', l: 'l' }[v] || 'h' : C.dir;
+      r[x] = v;
+    }
+    return r;
+  });
+  const poe = (x, y, v) => { x = Math.round(x); y = Math.round(y); if (o[y] && o[y][x] && o[y][x] !== '.') o[y][x] = v; };
+ 
+  const linhas = o.map((_, y) => or(y)), na = (x, y) => (linhas[y] || []).some((_, i, L) => !(i % 2) && x >= L[i] && x <= L[i + 1]), S = Math.max(1, Math.round(2 * g)), fundo = tri ? { m: 'f', l: 'm', p: 'k', j: 'p', w: 'c', h: 'c' } : n === 'siames' ? { m: 'z', l: 'z', z: 'x', h: 'z' } : { m: 's', l: 'm', h: 'm' };
+  o.forEach((r, y) => r.forEach((v, x) => { if (v === '.' || na(x, y)) return; for (let k = 1; k <= S; k++) if (na(x - k, y) || na(x + k, y) || na(x, y - k)) { r[x] = fundo[v] || v; return; } }));
+ 
+  linhas.forEach((L, y) => { for (let i = 0; i < L.length; i += 2) { const [a, b] = [L[i], L[i + 1]], c = C.orelha[a < meio ? 0 : 1], vazio = (x, y) => !na(x, y) && ((cab[y] || '')[x] || '.') === '.'; for (let x = a; x <= b; x++) { const s = (x - a) / Math.max(1, b - a); if (o[y][x] === undefined) continue; o[y][x] = vazio(x + 1, y) || !vazio(x - 1, y) && vazio(x, y - 1) && a < meio ? c[4] : !na(x - 1, y) || !na(x, y + 1) || vazio(x, y - 1) ? c[0] : !na(x + 1, y) ? c[1] : s < .3 ? c[1] : s < .66 ? c[2] : c[3]; } } });
+  if (n === 'cinza') { 
+ 
+    const P = 10.5, beira = d => .8 + .2 * (1 - Math.abs(((d / P + .5) % 1 + 1) % 1 * 2 - 1)) ** .75 - .0009 * d * d, y1 = u => topo + u * alt;
+    cab.forEach((c, y) => { for (let x = 0; x < w; x++) { const d = (x - meio) / g, u = (y - topo) / alt - beira(d); if (Math.abs(d) < 17 && (o[y][x] === 's' || o[y][x] === 'l')) o[y][x] = 'm'; if (Math.abs(d) < 17 && u > 0 && u < .13 - .0003 * d * d) poe(x, y, 's'); } });
+    for (const k of [-1.5, -.5, .5, 1.5]) for (let y = y1(beira(k * P) + .02), n = y, h = (Math.abs(k) > 1 ? .3 : .4) * alt; y > n - h; y--) { const t = (n - y) / h, X = meio + g * k * P * (1 - .3 * t * t); poe(X, y, 's'); if (t < .3 && g > .7) poe(X + 1, y, 's'); if (t > .15 && t < .8) { poe(X - 1, y, 'l'); if (g > .7 && t > .3 && t < .65) poe(X - 2, y, 'l'); } }
+    const passo = Math.max(3, Math.round(5 * g)); cab.forEach((l, y) => { if (y < topo + 7 * g || y > fim + 2 || (y - topo) % passo) return; const [a, b] = pontas(l); if (a > 0) o[y][a - 1] = 's'; if (b < w - 1) o[y][b + 1] = 'h'; });
+  }
+  return o.map(l => l.join(''));
+}
+function nucaPequena(ls, n) {
+  const [t, f] = NUCA[n].p, w = ls[0].length, G = []; let W = [0, 0], y0 = 0;
+  ls.forEach((l, y) => { const p = [...l.matchAll(/[^.]+/g)].map(m => [m.index, m.index + m[0].length - 1]); if (p.length > 1 && y < t + 3) { const a = p[0], b = p.at(-1); W = [a[1] - a[0] + 1, b[1] - b[0] + 1]; y0 = y; G[y] = [...a, ...b]; } });
+  ls.forEach((l, y) => { if (G[y]) return; G[y] = []; const i = y - y0, k = 6; if (y0 && i > 0 && i < k) { const [a, b] = pontas(l), c = Math.sqrt(1 - (i / k) ** 2), e = Math.round(W[0] * c), d = Math.round(W[1] * c); G[y] = [a, a + e - 1, b - d + 1, b]; } });
+  return nuca(ls, y => G[y], n, t, f, n === 'tricolor' ? 10 : t + 3);
+}
+function nucaGrande(cam, n) {
+  const [t, f] = NUCA[n].g, e = cam['orelha-esquerda'], d = cam['orelha-direita-1'];
+  const largo = [e, d].map(o => { const [a, b] = pontas(o[t]); return b - a + 1; }), K = 14, or = y => [e, d].flatMap((o, i) => { if (!/[^.]/.test(o[y] || '')) return []; const [a, b] = pontas(o[y]); if (y <= t) return [a, b]; if (y - t >= K) return []; const l = Math.round(largo[i] * 1.1 * (1 - ((y - t) / K) ** 1.7)); return b - a < l ? [a, b] : i ? [b - l + 1, b] : [a, a + l - 1]; });
+  return nuca(cam.cabeca, or, n, t, f, n === 'tricolor' ? 36 : t + 6);
+}
+ 
+const DEITA = { rajado: [23, 14], laranja: [21, 15], preto: [21, 12], siames: [23, 10], tricolor: [21, 9], cinza: [21, 15] };
+function caraPequena(n) { 
+  if (caras[n]) return caras[n]; const g = gato.id, { x, w } = CABECA[g] || { x: 12, w: 27 }, ls = gato.quadros[n === 'dorme' ? 'sentado-131' : 'sentado-111'].linhas.slice(0, 27).map(l => l.slice(x, x + w).padEnd(w, '.'));
+  return caras[n] = pinta(n === 'dorme' ? ls : nucaPequena(ls, g), gato.cor, w);
+}
+const retratoDeCostas = () => caras.retrato ||= pinta(nucaGrande(gato.rosto.camadas, gato.id), gato.rosto.cor, gato.rosto.larg);
+ 
+function patasNaBeira(cx, y, l, d) { const c = gato.cor, p = GatoAtual.pelo(gato.id, gato, id === 'meu' ? meu : null), r = p && (p.neve ? [0, 0, [248, 241, 228]] : p.ponta || p.base), cor = r ? `rgb(${r[2].map(Math.round)})` : c.m, h = Math.round(l * .55), e = Math.round(cx - d - l / 2); for (const X of [e, Math.round(2 * cx) - l - e]) { R(ESC, X + 1, y - h - 1, l - 2, 1); R(ESC, X, y - h, l, h); R(cor, X + 1, y - h, l - 2, h); for (const k of [1, 2]) R(ESC, X + Math.round(l * k / 3), y - Math.ceil(h * .55), 1, Math.ceil(h * .55)); } }
+ 
+function poeCara(j, x, y, w, h) { if (j === 'demal' || j === 'preguica') { const dorme = j === 'preguica', c = caraPequena(dorme ? 'dorme' : 'costas'), [linhas, d] = DEITA[gato.id]; return recorta(x, y, w, h, () => { q.drawImage(c, Math.round(x + (w - c.width) / 2), y + h - (dorme ? linhas : 27)); if (dorme) patasNaBeira(x + w / 2, y + h, 7, Math.min(w / 2 - 4, d)); }); } const n = caraDoDia(j), c = cara(n === 'sumido' ? 'normal' : n); recorta(x, y, w, h, () => q.drawImage(c, Math.round(x + (w - c.width) / 2), n === 'sumido' ? y + h - 9 : y + h - 27)); }
+function poeRosto(j, x, y, w, h, sobe = 60) { const n = caraDoDia(j), c = n === 'sumido' ? 'normal' : n, dorme = j === 'preguica'; recorta(x, y, w, h, () => { if (j === 'demal') return void q.drawImage(retratoDeCostas(), x + Math.round((w - 57) / 2), y + h - sobe); const Y = dorme ? y + h - 53 : n === 'sumido' ? y + h - 7 - gato.rosto.camadas.cabeca.findIndex(l => /[^.]/.test(l)) : y + h - sobe, X = x + Math.round((w - 57) / 2); for (const k of ['pescoco', 'orelha-esquerda-1', 'orelha-direita-1', 'cabeca', 'boca-fechada', dorme ? 'olhos-3' : 'olhos-1']) { const l = expressoes[c] && expressoes[c][k] || rosto[k] || (k === 'orelha-esquerda-1' ? rosto['orelha-esquerda'] : null); if (l) q.drawImage(l, X, Y); } if (dorme) patasNaBeira(x + w / 2, y + h, 13, Math.min(w / 2 - 8, 1 + (([a, b]) => (b - a + 1) / 2)(pontas(gato.rosto.camadas.cabeca[50])))); }); }
 
  
-Object.assign(RONROM.base, { fhPapel: '#f7efda', fhBeira: '#b9a57e', fhNum: '#c8402f', fhCeu: '#8fbccb', fhSol: '#f0c56a', fhMorro: '#5f8f6c', fhMorro2: '#3d6b56', fhMarca: '#7b3f38', fhVerde: '#3d6b68', fhVerde2: '#2a4d4e', fhPata: '#fbeecb', fhPrego: '#5f4326', fhGato: '#2e2320' });
+Object.assign(RONROM.base, { fhPapel: '#f7efda', fhBeira: '#b9a57e', fhNum: '#c8402f', fhCeu: '#8fbccb', fhSol: '#f0c56a', fhMorro: '#5f8f6c', fhMorro2: '#3d6b56', fhMarca: '#7b3f38', fhVerde: '#3d6b68', fhVerde2: '#2a4d4e', fhPata: '#fbeecb', fhPrego: '#5f4326', fhgK: '#2e2320' });
 function folhinha(feito, dia) {
   const w = 19, h = 34, a = [...Array(h)].map(() => Array(w).fill('.')), r = (m, x, y, l, k) => { for (let j = 0; j < k; j++) for (let i = 0; i < l; i++) a[y + j][x + i] = m; }, risca = (ls, m, x, y) => ls.forEach((l, j) => [...l].forEach((c, i) => { if (c === '#') a[y + j][x + i] = m; }));
-  r('fhPrego', 9, 0, 1, 2); r('fhBeira', 8, 2, 3, 1); r('fhBeira', 0, 3, w, h - 3); r('fhCeu', 1, 4, 17, 9); r('fhSol', 13, 5, 3, 3); for (let i = 0; i < 17; i++) { const k = Math.round(2.5 + 1.6 * Math.sin(i * .55 + 1)), k2 = Math.round(1.5 + 1.2 * Math.sin(i * .4 + 4)); r('fhMorro', 1 + i, 13 - k, 1, k); r('fhMorro2', 1 + i, 13 - k2, 1, k2); } ['O.......O', 'OO.....OO', 'OPPRPRPPO', 'PPPRPRPPP', 'PYYPPPYYP', 'PPPFNFPPP', '.PFFFFFP.'].forEach((l, j) => [...l].forEach((v, i) => { if (v !== '.') a[5 + j][2 + i] = { O: 'fhOrelha', P: 'fhPelo', R: 'fhRisca', Y: 'fhOlho', F: 'fhFocinho', N: 'fhGato' }[v]; })); r('fhMorro2', 1, 12, 17, 1); r('fhMarca', 1, 13, 17, 2);
+  r('fhPrego', 9, 0, 1, 2); r('fhBeira', 8, 2, 3, 1); r('fhBeira', 0, 3, w, h - 3); r('fhCeu', 1, 4, 17, 9); r('fhSol', 13, 5, 3, 3); for (let i = 0; i < 17; i++) { const k = Math.round(2.5 + 1.6 * Math.sin(i * .55 + 1)), k2 = Math.round(1.5 + 1.2 * Math.sin(i * .4 + 4)); r('fhMorro', 1 + i, 13 - k, 1, k); r('fhMorro2', 1 + i, 13 - k2, 1, k2); } carinhaDaParede().l.slice(0, 8).filter((_, j) => j !== 5).forEach((l, j) => l.forEach((v, i) => { if (v !== '.') a[5 + j][2 + i] = 'fhg' + v; })); r('fhMorro2', 1, 12, 17, 1); r('fhMarca', 1, 13, 17, 2);
   if (feito) { r('fhVerde', 1, 15, 17, 18); r('fhVerde2', 1, 32, 17, 1); risca(['...##..##...', '...##..##...', '##.##..##.##', '##........##', '##..####..##', '...######...', '..########..', '..########..', '...##..##...'], 'fhPata', 3, 19); }
   else { r('fhPapel', 1, 15, 17, 18); const n = String(dataDe(dia).d); [...n].forEach((c, k) => { const f = SALA.fonte[c]; f.forEach((l, j) => [...l].forEach((v, i) => { if (v === '#') { r('fhNum', 3 + k * 7 + i, 17 + j * 2, 1, 2); if (i < f[0].length - 1) a[17 + j * 2][4 + k * 7 + i] = 'fhNum', a[18 + j * 2][4 + k * 7 + i] = 'fhNum'; } })); }); for (let i = 0; i < 4; i++) for (let k = 0; k <= i; k++) a[29 + i][17 - i + k] = k === 0 ? 'fhBeira' : 'fhSol'; }
   return { x: 38, y: 69, linhas: a };
 }
-const PAZINHA = ['...#...', '...#...', '...#...', '#######', '#.#.#.#', '#.#.#.#', '#######', '.#####.'];
+ 
+const PAZINHA = ['........##', '.......##.', '......##..', '...ww##...', '..wwww#...', '.wwwww#...', '#######...', '.#####....'];
 const COR_ICO = { k: ESC, m: '#a8703f', M: '#7d4e2a', y: '#d79a3f', w: '#ffffff' };
 const GOTA = ['...k...', '..kyk..', '..kyk..', '.kyyyk.', 'kywyyyk', 'kywyyyk', 'kyyyyyk', '.kyyyk.', '..kkk..'], MONTE = ['....k....', '...kmk...', '..kmmk...', '..kmmmk..', '.kmMMmmk.', '.kmmmmMk.', 'kmmMMmmmk', 'kmmmmmmmk', '.kkkkkkk.'];
 const quantos = (n, s) => `${n} ${s}${n === 1 ? '' : 's'}`, contaEscrita = v => [conta(v, 'x') && quantos(conta(v, 'x'), 'xixi'), conta(v, 'c') && quantos(conta(v, 'c'), 'cocô')].filter(Boolean).join(', ');
  
 function vesteDiario() { caras = {}; expressoes = { ...muda, susto: sustoDe() }; leGaveta(); vestido = true; ditas = {}; balaoFora = null; vesteFolhinha(); }
+ 
+ 
+const CARA_PAREDE = (() => { const risca = ['O.......O', 'OO.....OO', 'GGRGRGRGG', 'GGRGRGRGG', 'GYYGGGYYG', 'GYKGGGKYG', 'GGGWKWGGG', '.GWWWWWG.', '..GGGGG..', '.GGGGGGG.'], lisa = risca.map(l => l.replaceAll('R', 'G')); return { rajado: risca, laranja: risca, preto: lisa, siames: lisa, cinza: lisa,
+  tricolor: ['D.......G', 'DD.....GG', 'DDDDBGGGG', 'DDDDBGGGG', 'DYYDBGYYG', 'DYKBBBKYG', 'BBBBKBBBB', '.BBBBBBB.', '..DBBBG..', '.DDBBBGG.'], escama: ['D.......G', 'DD.....GG', 'DDDDGGDGG', 'DDDDGGDDG', 'DYYDGGYYD', 'DYKGGGKYG', 'GGGGKGGGG', '.GGGGGGG.', '..DGGGG..', '.DDGGGDG.'] }; })();
+const BRANCO_PAREDE = (peito => [[], peito, peito, [[2, '....B....'], [3, '....B....'], [4, '....B....'], [5, '...BBB...'], [6, '.BBB.BBB.'], [7, '.BBBBBBB.'], ...peito]])([[7, '..BBBBB..'], [8, '...BBB...'], [9, '...BBB...']]);
+function carinhaDaParede() {
+  const c = gato.cor, d = id === 'meu' ? meu.desenho : id, b = id === 'meu' ? meu.branco || 0 : 0, l = CARA_PAREDE[d === 'tricolor' && c.W && b < 3 ? 'escama' : d].map(s => [...s]); if (d !== 'tricolor' || c.W && b < 3) for (const [y, s] of BRANCO_PAREDE[b]) [...s].forEach((v, x) => { if (v !== '.') l[y][x] = v; });
+  return { l, T: { O: d === 'siames' ? c.u : c.s || c.m, G: c.m, R: d === 'laranja' ? c.f : c.k, Y: c.y, W: d === 'siames' ? c.v : c.w || c.l, D: c.p || c.m, B: c.W || c.w || c.l } };
+}
 function vesteFolhinha() {
-  const c = gato.cor, n = gato.id; diaPosto = hojeAgora(); Object.assign(RONROM.base, { fhPelo: c.m, fhOrelha: n === 'siames' ? c.u : c.s || c.m, fhOlho: c.y, fhFocinho: n === 'siames' ? c.v : c.w, fhRisca: n === 'rajado' ? c.k : n === 'laranja' ? c.f : c.m });
+  diaPosto = hojeAgora(); const { T } = carinhaDaParede(); for (const v in T) RONROM.base['fhg' + v] = T[v];
   RONROM.chao.folhinhaFalta = folhinha(false, diaPosto); RONROM.chao.folhinhaFeita = folhinha(true, diaPosto);
 }
 const feito = () => !!(e && e.dias[diaPosto] && e.dias[diaPosto].guardou);
@@ -104,11 +189,11 @@ function doDiario() {
 
  
 const seg = () => Math.ceil($('topo').offsetHeight * d / z), dedo44 = () => Math.ceil(44 * d / z), L = () => Math.min(medir.perto === 1 ? 27 : 20, dedo44()); 
-const lugarAreia = () => { const j = lugarJogos(); return { ...j, y: j.y + 16 }; }, toqueAreia = () => { const t = toqueJogos(), r = lugarAreia(); return { ...t, y0: t.y1, y1: Math.max(t.y1 + dedo44(), r.y + 15) }; };
+const lugarAreia = () => { if (!lado) return doAlto().areia; const j = lugarJogos(), w = 20 + mede('Areia'); return { x: j.x + j.w - w, y: j.y + 16, w, h: 13 }; }, toqueAreia = () => { const t = toqueJogos(), r = lugarAreia(); return { x0: Math.min(t.x0, r.x - 2), x1: t.x1, y0: t.y1, y1: Math.max(t.y1 + dedo44(), r.y + 15) }; };
 function toqueFolhinha() { const [x, y] = emCena(37, 67), l = dedo44(), h = Math.max(38, l), y0 = Math.round(y + 19 - h / 2); return { x0: x, y0, x1: x + Math.max(21, l), y1: y0 + h }; }
 const noToqueDiario = p => !vestido ? null : temDiario() && dentro(toqueAreia(), p.x, p.y) ? 'areia' : dentro(toqueFolhinha(), p.x, p.y) ? 'folhinha' : null;
 function pintaDiario() {
-  if (temDiario()) { const { x, y, w, h } = lugarAreia(); placa(x, y, w, h); icone(PAZINHA, x + 5, y + 2, '#e0b05a'); escreveEm('Areia', x + 15, y + 3, OSSO); if (EXEMPLO) etiqueta('Exemplo', x + w - mede('Exemplo') - 8, y + 16); }
+  if (temDiario()) { const { x, y, w, h, curto } = lugarAreia(); placa(x, y, w, h); icone(PAZINHA, x + (curto ? 2 : 4), y + 2, { '#': '#e0b05a', w: '#fbeecb' }); if (!curto) escreveEm('Areia', x + 15, y + 3, OSSO); if (EXEMPLO) etiqueta('Exemplo', x + w - mede('Exemplo') - 8, y + 16); }
   if (balaoFora) { if (relogio - balaoFora.desde > 3200 || v.fala) { balaoFora = null; sujo = true; } else { const k = quadroAgora(), [x, y] = emCena(Math.round((k.x0 + k.x1) / 2), k.y0); balao(balaoFora.s, x, y - 1, 118); } }
 }
 function botoesDiario() { const f = $('bdiario'), a = $('bareia'); poeEmCima(f, toqueFolhinha()); f.setAttribute('aria-label', `Folhinha: diário ${genero('do', 'da')} ${NOMES[id]}. ${!temDiario() ? '' : feito() ? 'Hoje está anotado' : 'Hoje falta anotar'}`); a.hidden = !temDiario(); if (!a.hidden) { poeEmCima(a, toqueAreia()); a.setAttribute('aria-label', 'Areia: marcar xixi ou cocô'); } }
@@ -116,10 +201,10 @@ function botoesDiario() { const f = $('bdiario'), a = $('bareia'); poeEmCima(f, 
  
 const topoDe = () => livro.pilha.at(-1);
 function abreLivro(qual) {
-  if (livro || loja || biblio || escolha || visita || monte || !jogo) return; if (dono !== null) { dono = null; jogo.solta(); } som.pausa(relogio - t0); leGaveta(); balaoFora = null;
+  if (livro || loja || biblio || escolha || visita || monte || !jogo) return; Andar.emCasa(); if (dono !== null) { dono = null; jogo.solta(); } som.pausa(relogio - t0); leGaveta(); balaoFora = null;
   livro = { pilha: [], desde: relogio, hoje: hojeAgora(), dedo: null, indo: false, aoVoltar: null, salas: {}, feita: '', zonas: [], nomes: '', pinta: null, fala: null, desdobra: 0, ganhou: null, marcou: false, grade: null, ruins: [] };
   someBotoesCasa(); for (const b of DO_QUARTO) $(b).hidden = true; $('blivro').hidden = false; $('tela').setAttribute('aria-label', `Diário ${genero('do', 'da')} ${NOMES[id]}`);
-  if (!temDiario()) return entra1({ t: 'convite' }); if (qual === 'areia') { entra1({ t: 'painel' }); return diz('privado', true); } entra1({ t: 'cal', sel: null, rola: 0 }); const k = resumo(e, livro.hoje); if (!k.total) diz('vazio', true); else if (!k.n) diz('recomeco', true); else if (!feito()) diz('abrir', true);
+  if (!temDiario()) return entra1({ t: 'convite' }); if (qual === 'areia') { Avanco.usa('areia'); entra1({ t: 'painel' }); return diz('privado', true); } entra1({ t: 'cal', sel: null, rola: 0 }); const k = resumo(e, livro.hoje); if (!k.total) diz('vazio', true); else if (!k.n) diz('recomeco', true); else if (!feito()) diz('abrir', true);
 }
 function entra1(tela) { livro.pilha.push(tela); livro.dedo = livro.fala = null; som.cala(); try { history.pushState({ livro: livro.pilha.length }, ''); } catch { } antes = ''; sujo = true; }
 function volta(n = 1, depois = null) { if (!livro || livro.indo) return; const l = livro, fica = Math.max(0, l.pilha.length - n); l.indo = true; l.aoVoltar = depois; history.go(fica - l.pilha.length); setTimeout(() => { if (livro === l && l.indo) corta(fica); }, 600); }
@@ -132,7 +217,7 @@ function fechaLivro() {
   $('tela').setAttribute('aria-label', `${NOMES[id]} no tapete do quarto, com o pote e o saco de ração`); antes = antesSala = postos = ''; sujo = true;
   if (marcou) { const s = jogo.estado(), ganhou = premiar().length; if (!s.dormindo && (ganhou || !ditas.anotou)) { ditas.anotou = true; const f = FALAS[ganhou ? daSemana(resumo(e, hojeAgora()).n) : 'anotou']; balaoFora = { s: f, desde: relogio }; som.chama(vozDe(id), f); $('lido').textContent = f + (ganhou ? ' Chegou um presente no chão.' : ''); } }
 }
-function diz(k, umaVez) { if (umaVez && ditas[k]) return; ditas[k] = true; livro.fala = { k, s: FALAS[k], desde: relogio, soou: false }; sujo = true; }
+function diz(k, umaVez) { if (umaVez && ditas[k]) return; ditas[k] = true; const f = FALAS[k]; livro.fala = { k, s: Array.isArray(f) ? regras.emVez('diario_' + k, f) : f, desde: relogio, soou: false }; if (Array.isArray(f)) salva(regras.e); sujo = true; }
  
 function recebe(n) { if (!n || EXEMPLO) return; casa.e.total += n; guardaCasa(); livro.ganhou = { n, desde: relogio }; }
 function premiar() { const n = premia(e, livro ? livro.hoje : hojeAgora()); if (!n) return []; guarda(); if (EXEMPLO) return Array(n).fill(null); const l = [...Array(n)].map(() => casa.traz()); guardaCasa(); return l; }
@@ -140,7 +225,7 @@ const respostas = dia => ({ ...limpaRespostas(e.dias[dia]), ...(e.rascunho[dia] 
 function abreForm(dia) { entra1({ t: 'anotar', dia, r: respostas(dia) }); }
 const rascunha = f => { e.rascunho[f.dia] = { ...f.r }; if (!Object.keys(f.r).length) delete e.rascunho[f.dia]; guarda(); };
 function guardar(f) {
-  const era = resumo(e, livro.hoje), pago = guardaDia(e, f.dia, f.r, livro.hoje); if (pago === null) return; const ficou = guarda(), pres = premiar(), k = resumo(e, livro.hoje), novo = f.dia; recebe(pago);
+  const era = resumo(e, livro.hoje), pago = guardaDia(e, f.dia, f.r, livro.hoje); if (pago === null) return; const ficou = guarda(), pres = premiar(), k = resumo(e, livro.hoje), novo = f.dia; recebe(pago); if (!EXEMPLO) Avanco.aviso('diario', { r: { ...f.r } });
   $('lido').textContent = ficou ? `Guardado. ${k.n} ${k.n === 1 ? 'dia seguido' : 'dias seguidos'}, ${k.total} no total.` : 'Este aparelho não deixou guardar.'; for (const t of livro.pilha) if (t.t === 'cal' || t.t === 'dia') t.rola = 0;
   if (pres.length) { livro.pilha[livro.pilha.length - 1] = { t: 'sete', desde: relogio, vaga: pres[0], n: Math.floor(k.n / DIARIO.presente) * DIARIO.presente }; livro.pinta = null; antes = ''; sujo = true; return diz(daSemana(k.n)); }
   volta(livro.pilha.length - 1, () => { livro.pinta = { dia: novo, desde: relogio }; if (!ficou) livro.fala = { s: 'Este aparelho não deixou guardar.', desde: relogio, soou: true }; else diz(novo === livro.hoje && k.folgas.has(novo - 1) && k.n > 1 ? 'folga' : k.n === 1 && era.total > 0 && !itensSo(novo) ? 'recomeco' : 'guardar'); });
@@ -171,6 +256,7 @@ const cabeEm = (s, w) => { if (mede(s) > w && livro) livro.ruins.push(`nao cabe:
 const zona = (nome, x, y, w, h, rotulo, sim) => { const k = { nome, rotulo: rotulo || nome, sim, x0: x, y0: y, x1: x + w, y1: y + h }, c = livro.corte; if (c) { k.real = [y, y + h]; const a = Math.max(y, c.y0), b = Math.min(y + h, c.y1); if (b - a < 6) k.fora = true; else { k.y0 = a; k.y1 = b; k.parte = b - a < h; } } livro.zonas.push(k); };
 const grande = (s, x, y, cor, k = 2) => { q.save(); q.translate(x, y); q.scale(k, k); escreveEm(s, 0, 0, cor); q.restore(); return mede(s) * k; };
 const botao = (s, x, y, w, h, nome, forte = true, rotulo = s) => { const p = livro.dedo && livro.dedo.onde === nome; R(VINHO, x, y + h, w, 1); R(forte ? ESC : AZUL, x, y, w, h); R(forte ? p ? AZUL : VERDE : p ? FUNDO2 : FUNDO1, x + 1, y + 1, w - 2, h - 2); noMeio(cabeEm(s, w - 4), x + w / 2, y + (h - 7 >> 1), forte ? CLARO : ESC); if (nome) zona(nome, x, y, w, h, rotulo); };
+const barraNoPe = (s, y, nome) => { const p = livro.dedo && livro.dedo.onde === nome; R(ESC, 0, y, W, H - y); R(p ? AZUL : VERDE, 0, y + 1, W, H - y - 1); R(p ? VERDE : '#5f8f85', 0, y + 1, W, 1); noMeio(s, W / 2, y + (H - y - 6 >> 1), CLARO); zona(nome, 0, y, W, H - y, s); };
 const moldura = (x, y, w, h, n = 1) => { R(RUBRO, x, y, w, n); R(RUBRO, x, y + h - n, w, n); R(RUBRO, x, y, n, h); R(RUBRO, x + w - n, y, n, h); };
 const escolhe = (s, x, y, w, h, sim, nome, rotulo = s) => { R(sim ? RUBRO : AZUL, x, y, w, h); R(sim || livro.dedo && livro.dedo.onde === nome ? CLARO : '#f1ebd9', x + 1, y + 1, w - 2, h - 2); if (sim) moldura(x, y, w, h, 2); if (s) noMeio(cabeEm(s, w - 2), x + w / 2, y + (h - 7 >> 1), ESC); zona(nome, x, y, w, h, rotulo, !!sim); };
 function papel(x, y, w, h, m) { redondo('#223532', x, y, w, h); redondo('#4f8076', x + 1, y + 1, w - 2, h - 2); R(FOLHA, x + 2, y + 2, w - 4, h - 5); R('#d9c9a4', x + 2, y + h - 3, w - 4, 1); if (m) { R('#e9dfc6', m - 4, y + 2, 8, h - 5); R('#d3c4a0', m, y + 2, 1, h - 5); } else for (let i = Math.max(0, x) + 6; i < x + w - 8; i += 12) { R('#a48d6a', i, y + 3, 2, 1); R('#7f8a88', i, y - 2, 2, 5); R('#d3d5cb', i, y - 2, 1, 4); } }
@@ -181,7 +267,7 @@ function alto(somSim = true, tagSim = true) {
 }
  
 function balao(s, cx, y1, max, umaLinha, ponta = cx) {
-  const fr = s.match(/[^.?!]+[.?!]/g).flatMap(f => quebra(f.trim(), max)), ls = umaLinha ? [cabeEm(s, max)] : fr.length < 3 ? fr : quebra(s, max), w = Math.max(...ls.map(mede)) + (umaLinha ? 8 : 12), h = ls.length * 11 + 6, x = Math.max(3, Math.min(W - 3 - w, Math.round(cx - w / 2))), y = Math.round(y1 - h); cx = Math.max(x + 7, Math.min(x + w - 7, Math.round(ponta))); redondo(AZUL, x, y, w, h); redondo(creme(), x + 1, y + 1, w - 2, h - 2); R(VINHO, x + 2, y + h, w - 4, 1);
+  const fr = s.match(/[^.?!]+[.?!]/g).flatMap(f => quebra(f.trim(), max)), ls = umaLinha && mede(s) <= max ? [s] : fr.length < 3 && !fr.some(curtaSo) ? fr : quebra(s, max), w = Math.max(...ls.map(mede)) + (umaLinha && ls.length === 1 ? 8 : 12), h = ls.length * 11 + 6, x = Math.max(3, Math.min(W - 3 - w, Math.round(cx - w / 2))), y = Math.round(y1 - h); cx = Math.max(x + 7, Math.min(x + w - 7, Math.round(ponta))); redondo(AZUL, x, y, w, h); redondo(creme(), x + 1, y + 1, w - 2, h - 2); R(VINHO, x + 2, y + h, w - 4, 1);
   [[5, 3], [3, 2], [1, 1]].forEach(([n], i) => { R(AZUL, cx - 1 - (n >> 1) - 1, y + h - 1 + i, n + 2, 1); R(creme(), cx - 1 - (n >> 1), y + h - 1 + i, n, 1); }); R(AZUL, cx - 1, y + h + 2, 1, 1); ls.forEach((l, i) => noMeio(l, x + w / 2, y + 4 + i * 11, ESC));
 }
 
@@ -191,8 +277,7 @@ const area = () => { const cheio = !lado && W <= 160; if (cheio) return { cheio,
 
  
 function grade(x, y, util, k, T) {
-  const P = 6, hoje = livro.hoje, cols = Math.min(53, Math.floor((util - 20) / P)), prim = domingo(Math.min(k.primeiro ?? hoje, hoje - (podeMudar(hoje - 1, hoje) && T.sel === hoje - 1 ? 1 : 0))), total = semana(hoje) - semana(prim) + 1, max = Math.max(0, total - cols); T.rola = Math.max(0, Math.min(max, T.rola)); const dom = total <= cols ? prim : domingo(hoje) - 7 * (cols - 1 + T.rola), gx = x + 21; const comeco = Math.min(k.primeiro ?? hoje, hoje); const meses = []; let livre = -99, mesAntes = -1; 
-  for (let c = 0; c < cols; c++) { const p = dataDe(c ? dom + c * 7 + 6 : Math.max(dom, Math.min(dom + 6, comeco))); if (p.m !== mesAntes) { const X0 = gx + c * P, X = Math.min(X0, gx + cols * P + 2 - mede(MESES[p.m])); mesAntes = p.m; if (X >= livre && X0 - X < 9) { meses.push(MESES[p.m]); escreveEm(MESES[p.m], X, y, MUDO); livre = X + mede(MESES[p.m]) + 3; } } }
+  const P = 6, hoje = livro.hoje, cols = Math.min(53, Math.floor((util - 20) / P)), prim = domingo(Math.min(k.primeiro ?? hoje, hoje - (podeMudar(hoje - 1, hoje) && T.sel === hoje - 1 ? 1 : 0))), total = semana(hoje) - semana(prim) + 1, max = Math.max(0, total - cols); T.rola = Math.max(0, Math.min(max, T.rola)); const dom = total <= cols ? prim : domingo(hoje) - 7 * (cols - 1 + T.rola), gx = x + 21; const comeco = Math.min(k.primeiro ?? hoje, hoje); const meses = nomesDosMeses({ dom, cols, comeco, esq: x, x: gx, passo: P, ate: gx + cols * P + 2, nomes: MESES, mede }).map(n => { escreveEm(n.s, n.X, y, MUDO); return n.s; });
   y += 11; for (const s of [1, 3, 5]) escreveEm(SEMANA[s], x, y + s * P - 1, MUDO); const pinta0 = livro.pinta;
   for (let c = 0; c < cols; c++) for (let s = 0; s < 7; s++) {
     const n = dom + c * 7 + s, X = gx + c * P, Y = y + s * P, v = e.dias[n], tem = itensDe(v) > 0, cor = tem ? v.jeito ? JEITOS[v.jeito][2] : SEM_JEITO : null; if (n > hoje) { R('#efe7d2', X, Y, 5, 5); continue; } R(NADA, X, Y, 5, 5);
@@ -208,15 +293,14 @@ function placar(x, y, util, k) {
   if (!lado) { const x2 = x + util - mede(anot) - 3; grande(n, x, y, VINHO); escreveEm(dias, x, y + 17, ESC); grande(String(k.total), x2, y, VINHO); escreveEm(anot, x2, y + 17, ESC); if (recomeca) escreveEm(maior, x, y + 28, MUDO); return y + (recomeca ? 36 : 25); }
   let X = x; for (const [a, s] of [[n, dias], [String(k.total), anot]]) { const l = grande(a, X, y, VINHO); escreveEm(s, X + l + 4, y + 4, ESC); X += l + 4 + mede(s) + 18; } if (recomeca && X + mede(maior) < x + util - 84) escreveEm(maior, X, y + 4, MUDO); return y + 18;
 }
-const nomeDe = (j, c, x0, x1, y, cor) => { const J = Object.keys(JEITOS), i = J.indexOf(j), n = k => doJeito(J[k]); escreveEm(n(i), c === 0 ? x0 : c === 2 ? x1 - mede(n(i)) : Math.round((x0 + mede(n(i - 1)) + x1 - mede(n(i + 1)) - mede(n(i))) / 2), y, cor); }; 
 function legenda(x, y, util) { 
   const J = Object.keys(JEITOS), quadro = (j, X, Y, l, h) => { R(ESC, X, Y, l, h); R(JEITOS[j][2], X + 1, Y + 1, l - 2, h - 2); R(FUNDO1, X + 3, Y + 3, l - 6, h - 6); poeCara(j, X + 3, Y + 3, l - 6, h - 6); };
   if (lado) { const l = Math.min(54, Math.floor((util + 2) / 6) - 2), vao = Math.floor((util - 6 * l) / 5); J.forEach((j, i) => { const X = x + i * (l + Math.min(3, vao)); quadro(j, X, y, l, 30); noMeio(cabeEm(doJeito(j), l + 1), X + l / 2, y + 33, ESC); }); return y + 42; }
-  const sobra = util - 122; J.forEach((j, i) => { const c = i % 3, l = c === 1 ? 46 : 35, X = x + [0, 38 + (sobra >> 1), 87 + sobra][c], Y = y + (i / 3 | 0) * 42; quadro(j, X, Y, l, 31); nomeDe(j, c, x - 1, x + util + 1, Y + 33, ESC); }); return y + 83;
+  molduras(x, util, 35).forEach(([X, l, tx], i) => { const j = J[i], cor = JEITOS[j][2], Y = y + (i / 3 | 0) * 42; R(ESC, X, Y, l, 41); R(cor, X + 1, Y + 1, l - 2, 39); R(FUNDO1, X + 2, Y + 2, l - 4, 26); poeCara(j, X + 2, Y + 2, l - 4, 26); escreveEm(doJeito(j), tx, Y + 30, Contas.letraSobre(cor, [ESC, '#ffffff'])); }); return y + 83;
 }
  
 function textoDia(n) {
-  const v = e.dias[n], k = resumo(e, livro.hoje), t = [porExtenso(n)]; if (!itensDe(v)) { if (n === livro.hoje) t.push('Por anotar'); else if (k.folgas.has(n)) t.push('Folga da semana', 'Não quebrou', 'a sequência'); else t.push('Sem anotar'); } else { if (v.jeito) t.push(doJeito(v.jeito)); for (const [s, c] of LINHAS) if (v[c]) t.push(v[c] === 'nada' ? `${s}: não fez` : `${s} ${v[c]}`); if (temIda(v)) t.push(contaEscrita(v)); }
+  const v = e.dias[n], k = resumo(e, livro.hoje), t = [porExtenso(n)]; if (!itensDe(v)) { if (n === livro.hoje) t.push('Por anotar'); else if (k.folgas.has(n)) t.push('Dia de folga', 'Não quebrou', 'a sequência'); else t.push('Sem anotar'); } else { if (v.jeito) t.push(doJeito(v.jeito)); for (const [s, c] of LINHAS) if (v[c]) t.push(v[c] === 'nada' ? `${s}: não fez` : `${s} ${v[c]}`); if (temIda(v)) t.push(contaEscrita(v)); }
   if (conta(v, 't')) t.push('Tentou na areia'); if (v && v.aprontou && v.aprontou !== 'santo') t.push(CURTO[v.aprontou]); return t;
 }
 function caixaDia(n) { 
@@ -233,7 +317,7 @@ function telaCal(T) {
     const s = lado ? ['Um quadradinho por dia.', 'O primeiro é o de hoje.'] : quebra('Um quadradinho por dia. O primeiro é o de hoje.', util), alt = 14 + 9 + 64 + s.length * 11 + (lado ? 8 : l + 10); papel(a.x, y, a.w, alt); let Y = y + 8; escreveEm(cabeEm(`O diário ${genero('do', 'da')} ${NOMES[id]}`, util), X, Y, VINHO); Y = grade(X, Y + 14, util, k, T) + 1; s.forEach((c, i) => escreveEm(c, X, Y + i * 11, ESC)); Y += s.length * 11; if (lado) { botao('Anotar hoje', X + util - 98, Y - 19, 90, 17, medir.perto ? null : anota); if (medir.perto) zona(anota, X + util - 98, Y - 19, 90, l, 'Anotar hoje'); } else botao('Anotar hoje', X, Y + 1, util, l, anota); return falaDele(lado ? 150 : 118, y + alt);
   }
   const topo = lado ? 9 : curto ? 5 : 7, vao = lado ? 5 : curto ? 3 : 4, corpo = topo + (lado ? 18 : k.n < 7 && k.maior > k.n ? 36 : 25) + vao + 58, leg = lado || !sel && !livro.fala, inteira = 87 + (curto ? 0 : 1), alt = corpo + (lado ? 49 : !leg ? 4 : livro.desdobra && !quieto ? 4 + Math.round((inteira - 4) * Math.min(1, (relogio - livro.desdobra) / 240)) : inteira); papel(a.x, y, a.w, alt); let Y = placar(X, y + topo, util, k) + vao; Y = grade(X, Y, util, k, T); if (leg) recorta(0, y, W, alt - 3, () => legenda(X, y + corpo + (lado ? 2 : 1), util)); 
-  if (falta) { if (lado) { const Y1 = y + topo + 16; botao('Anotar hoje', X + util - 82, Y1 - 17, 74, 17, medir.perto ? null : anota); if (medir.perto) zona(anota, X + util - 82, Y1 - l, 74, l, 'Anotar hoje'); } else { const w = a.cheio ? util : 122; botao('Anotar hoje', a.cheio ? X : Math.round((W - w) / 2), H - 5 - l, w, l, anota); } }
+  if (falta) { if (lado) { const Y1 = y + topo + 16; botao('Anotar hoje', X + util - 82, Y1 - 17, 74, 17, medir.perto ? null : anota); if (medir.perto) zona(anota, X + util - 82, Y1 - l, 74, l, 'Anotar hoje'); } else { const w = a.cheio ? util : 122, k = gato.quadros['sentado-111'], pe = oy + k.y + k.linhas.length + 1; if (H - 5 - l >= pe + 1) botao('Anotar hoje', a.cheio ? X : Math.round((W - w) / 2), H - 5 - l, w, l, anota); else barraNoPe('Anotar hoje', Math.min(pe, H - l), anota); } } 
   if (sel) caixaDia(sel); else falaDele(lado ? 150 : 118, y + alt);
 }
  
@@ -244,25 +328,25 @@ function rodape(x, y, w, h, T) {
   if (n) botao('Guardar', x + w - 74, y + 3, 74, h, 'guardar'); else { R('#d9d2be', x + w - 74, y + 3, 74, h); noMeio('Guardar', x + w - 37, y + 3 + (h - 7 >> 1), '#8d8f86'); }
 }
 function idasNoForm(x, y, w, h, v, largo) { R(RUBRO, x, y, w, h); R(CLARO, x + 2, y + 2, w - 4, h - 4); if (largo) return noMeio('Hoje: ' + contaEscrita(v), x + w / 2, y + (h - 7 >> 1), ESC); const t = y + (h - 9 >> 1), p = n => n > 9 ? '9+' : String(n); icone(GOTA, x + 3, t, COR_ICO); escreveEm(p(conta(v, 'x')), x + 11, t + 1, ESC); icone(MONTE, x + 19, t, COR_ICO); escreveEm(p(conta(v, 'c')), x + 29, t + 1, ESC); }
+const molduras = (x, w, lado) => Contas.trincas(Object.keys(JEITOS).map(j => mede(doJeito(j))), x, w, lado);
 function telaAnotar(T) {
-  fundo(); veu(.4); const duas = lado && W >= 370; alto(!!lado, !!lado); if (medir.perto === 1) return anotarDePerto(T); if (duas) return anotarLargo(T); const a = area(), w = a.cheio ? W - 6 : 146, x = a.cheio ? 3 : Math.round((W - w) / 2), y0 = seg() + (H < 262 ? 19 : 21), l0 = Math.max(15, L()), g = Math.max(17, L()), sobra = H - 4 - y0 - (4 + 11 + 2 * 34 + 2 + 9 + 4 * l0 + 1 + l0 + 3 + l0 + 3 + 3 + g + 3), duasLinhas = sobra >= 13, F = 24 + Math.max(0, Math.min(5, sobra - 13 >> 1)), l = l0 + Math.max(0, Math.min(2, Math.floor((sobra - 13 - 2 * (F - 24)) / 6))), r = T.r;
-  abas(a.cheio ? 56 : x + 60, T); papel(a.cheio ? -3 : x - 4, y0, a.cheio ? W + 6 : w + 8, H - y0 - (a.cheio ? 3 : 4)); let y = y0 + (H < 262 ? 4 : 5), olho = null; const per = genero('Como ele estava?', 'Como ela estava?'); if (livro.fala); else if (escreveEm(per, x + 1, y, VINHO), duasLinhas) escreveEm(porExtenso(T.dia), x + 1, y + 12, MUDO); else if (mede(per) + mede(porExtenso(T.dia)) + 6 < w) escreveEm(porExtenso(T.dia), x + w - 1 - mede(porExtenso(T.dia)), y, MUDO); y += duasLinhas ? 24 : 11;
-  const l1 = Math.floor((w - 2) * .29), lg = w - 2 - 2 * l1; Object.keys(JEITOS).forEach((j, i) => { const c = i % 3, cw = c === 1 ? lg : l1, X = x + [0, l1 + 1, l1 + lg + 2][c], Y = y + (i / 3 | 0) * (F + 10), sim = r.jeito === j; R(sim ? RUBRO : AZUL, X, Y, cw, F); R(FUNDO1, X + 1, Y + 1, cw - 2, F - 2); poeCara(j, X + 2, Y + 1, cw - 4, F - 2); if (sim) { moldura(X, Y, cw, F, 1); olho = [X + cw / 2, Y]; } nomeDe(j, c, x, x + w, Y + F + 1, sim ? VINHO : ESC); zona('r:jeito:' + j, X, Y, cw, F + 10, doJeito(j), sim); });
+  fundo(); veu(.4); const duas = lado && W >= 370; alto(!!lado, !!lado); if (medir.perto === 1) return anotarDePerto(T); if (duas) return anotarLargo(T); const a = area(), w = a.cheio ? W - 6 : 146, x = a.cheio ? 3 : Math.round((W - w) / 2), y0 = seg() + (H < 262 ? 19 : 21), l0 = Math.max(15, L()), g = Math.max(17, L()), sobra = H - 4 - y0 - (4 + 11 + 2 * 34 + 2 + 9 + 4 * l0 + 1 + l0 + 3 + l0 + 3 + 3 + g + 3), duasLinhas = sobra >= 13, F0 = 24 + Math.max(0, Math.min(5, sobra - 13 >> 1)), l = l0 + Math.max(0, Math.min(2, Math.floor((sobra - 13 - 2 * (F0 - 24)) / 6))), l1 = Math.floor((w - 2) * .29), justo = molduras(x, w, l1)[0][0] < x, quadros = justo ? molduras(x - 2, w + 4, l1) : molduras(x, w, l1), F = F0 + (justo ? Math.max(0, Math.min(4, sobra - 13 - 2 * (F0 - 24) - 6 * (l - l0) >> 1)) : 0), r = T.r; 
+  abas(a.cheio ? 56 : x + 60, T); papel(a.cheio ? -3 : x - 4, y0, a.cheio ? W + 6 : w + 8, H - y0 - (a.cheio ? 3 : 4)); let y = y0 + (H < 262 ? 4 : 5), olho = null; const per = genero('Como ele estava?', 'Como ela estava?'); if (livro.fala); else if (escreveEm(per, x + 1, y, VINHO), duasLinhas) escreveEm(porExtenso(T.dia), x + 1, y + 12, MUDO); else if (mede(per) + mede(porExtenso(T.dia)) + 6 < w) escreveEm(porExtenso(T.dia), x + w - 1 - mede(porExtenso(T.dia)), y, MUDO); y += duasLinhas ? 24 - (F > F0) : 11;
+  Object.keys(JEITOS).forEach((j, i) => { const c = i % 3, [X, cw, tx] = quadros[i], Y = y + (i / 3 | 0) * (F + 10), sim = r.jeito === j; R(ESC, X, Y, cw, F + 11); R(sim ? VINHO : AZUL, X + 1, Y + 1, cw - 2, F + 9); R(FUNDO1, X + 1, Y + 1, cw - 2, F - 2); poeCara(j, X + 2, Y + 1, cw - 4, F - 2); if (sim) olho = [X + cw / 2, Y]; escreveEm(doJeito(j), tx, Y + F, CLARO); zona('r:jeito:' + j, c ? X : x - 3, Y, c === 1 ? cw - 1 : c ? x + w + 3 - X : X + cw + 2 - x, F + 10, doJeito(j), sim); }); if (olho) { const i = Object.keys(JEITOS).indexOf(r.jeito); moldura(quadros[i][0], olho[1], quadros[i][1], F + 11, 1); }
   y += 2 * (F + 10) + 2; const cw = Math.floor((w - 4) / 3), cx = i => x + i * (cw + 2), v = comIdas(T); LINHAS.forEach(([n, k], i) => { noMeio(n, cx(i) + cw / 2, y, VINHO); OPCOES.forEach((o, j) => escolhe(o, cx(i), y + 9 + j * l, cw, l, r[k] === o, `r:${k}:${o}`, `${n}: ${o}`)); });
   y += 9 + 4 * l + 1; botao('Tudo igual', cx(0), y, 2 * cw + 2, l, 'igual'); if (temIda(v)) idasNoForm(cx(2), y, cw, l, v); else escolhe('não fez', cx(2), y, cw, l, r.areia === 'nada', 'r:areia:nada', 'Areia: não fez');
   y += l + 3; escolhe(!r.aprontou ? 'Aprontou?' : r.aprontou === 'santo' ? 'Aprontou: nada' : maiuscula(APRONTOS[r.aprontou]), x, y, w, l, !!r.aprontou, 'lista', 'Aprontou? ' + (r.aprontou ? APRONTOS[r.aprontou] : '')); y += l + 3; rodape(x, H - 7 - g - 3, w, g, T); if (H - 10 - g < y) livro.ruins.push('form passou do fim ' + (y - H + 10 + g)); if (livro.fala && olho) balao(livro.fala.s, olho[0], olho[1] - 3, 119, true); else if (livro.fala) balao(livro.fala.s, W / 2, y0 + 20, 119, true); if (livro.fala) livro.fala.visto = true;
 }
  
 function anotarDePerto(T) {
-  const r = T.r, v = comIdas(T), l = L(), w = Math.min(386, W - 8), x = Math.round((W - w) / 2), y0 = seg() + l + 2, yb = H - 11 - l, xe = x + 8, wd = w - 22, J = { y0: y0 + 3, y1: yb }, V = J.y1 - J.y0, f = Math.max(40, Math.min(70, Math.round(V - 34 - l * 1.8))), alt = 34 + f + 5 * (l + 3) + 14 + 2 * (l + 2) + 3, sobra = Math.max(0, alt - V); T.rola = Math.max(0, Math.min(sobra, T.rola || 0)); livro.form = { janela: J, sobra };
+  const r = T.r, v = comIdas(T), l = L(), w = Math.min(386, W - 8), x = Math.round((W - w) / 2), y0 = seg() + l + 2, yb = H - 11 - l, xe = x + 8, wd = w - 22, J = { y0: y0 + 3, y1: yb }, V = J.y1 - J.y0, f = Math.max(40, Math.min(70, Math.round(V - 34 - l * 1.8))), alt = 34 + f + 4 * (l + 3) + 3 + 14 + 2 * (l + 2) + 3, sobra = Math.max(0, alt - V); T.rola = Math.max(0, Math.min(sobra, T.rola || 0)); livro.form = { janela: J, sobra };
   papel(x, y0, w, H - y0 - 4); q.save(); q.beginPath(); q.rect(x + 2, J.y0, w - 4, V); q.clip(); livro.corte = J; let y = J.y0 + 3 - T.rola, olho = null; const data = porExtenso(T.dia); escreveEm(genero('Como ele estava?', 'Como ela estava?'), xe, y, VINHO); escreveEm(data, xe + wd - mede(data), y, MUDO); y += 13;
   const fw = Math.floor((wd - 10) / 6); Object.keys(JEITOS).forEach((j, i) => { const X = xe + i * (fw + 2), sim = r.jeito === j; R(sim ? RUBRO : AZUL, X, y, fw, f); R(FUNDO1, X + 1, y + 1, fw - 2, f - 2); poeRosto(j, X + 1, y + 1, fw - 2, f - 2); if (sim) { moldura(X, y, fw, f, 2); olho = X + (fw >> 1); } noMeio(cabeEm(doJeito(j), fw + 2), X + fw / 2, y + f + 3, sim ? VINHO : ESC); zona('r:jeito:' + j, X, y, fw, f + 12, doJeito(j), sim); }); y += f + 17;
   const lw = 44, bw = Math.floor((wd - lw - 6) / 4); LINHAS.forEach(([n, k]) => { escreveEm(n, xe, y + (l - 7 >> 1), VINHO); OPCOES.forEach((o, j) => escolhe(o, xe + lw + j * (bw + 2), y, bw, l, r[k] === o, `r:${k}:${o}`, `${n}: ${o}`)); y += l + 3; });
-  if (temIda(v)) idasNoForm(xe + lw, y, 4 * bw + 6, l, v, true); else escolhe('não fez nada', xe + lw, y, 4 * bw + 6, l, r.areia === 'nada', 'r:areia:nada', 'Areia: não fez nada'); y += l + 3; 
-  botao('Tudo igual', xe, y, wd, l, 'igual'); y += l + 6;
+  if (temIda(v)) idasNoForm(xe + lw, y, 4 * bw + 6, l, v, true); else escolhe('não fez nada', xe + lw, y, 4 * bw + 6, l, r.areia === 'nada', 'r:areia:nada', 'Areia: não fez nada'); y += l + 6; 
   escreveEm('Aprontou?', xe, y, VINHO); y += 11; for (const f1 of [['derrubou', 'vomitou', 'santo'], ['miou', 'nadinha', 'teclado', 'roubou']]) { const folga = (wd - 2 * (f1.length - 1) - f1.reduce((s, k) => s + mede(APRONTOS[k]), 0)) / f1.length; let X = xe; f1.forEach((k, i) => { const c = i === f1.length - 1 ? xe + wd - X : Math.round(mede(APRONTOS[k]) + folga); escolhe(APRONTOS[k], X, y, c, l, r.aprontou === k, 'r:aprontou:' + k, 'Aprontou: ' + APRONTOS[k]); X += c + 2; }); y += l + 2; }
   livro.corte = null; q.restore(); pintaRolo({ x, w, janela: J, sobra }, FOLHA, T.rola);
-  ['ontem', 'hoje'].forEach((s, i) => escolhe(maiuscula(s), xe + i * 48, yb + 3, 46, l, T.dia === livro.hoje - 1 + i, 'quando:' + s)); R(FRACO, x + 3, yb, w - 6, 1); rodape(xe + 106, yb, wd - 106, l, T);
+  ['ontem', 'hoje'].forEach((s, i) => escolhe(maiuscula(s), xe + i * 48, yb + 3, 46, l, T.dia === livro.hoje - 1 + i, 'quando:' + s)); R(FRACO, x + 3, yb, w - 6, 1); rodape(xe + 106, yb, wd - 106, l, T); botao('Tudo igual', xe + wd - 154, yb + 3, 76, l, 'igual'); 
   if (livro.fala) { const g = mede(livro.fala.s) + 8 >> 1, c = olho || W >> 1; balao(livro.fala.s, Math.max(50 + g, Math.min(W - 78 - g, c)), y0 - 2, 300, true, c); livro.fala.visto = true; }
 }
  
@@ -328,5 +412,5 @@ const naZona = p => { const k = livro.zonas.find(r => !r.fora && dentro(r, p.x, 
 function apertaLivro(ev, p) { if (livro.dedo || livro.indo) return; const o = naZona(p), T = topoDe(); livro.dedo = { id: ev.pointerId, onde: o, x: p.x, y: p.y, rola: T.rola || 0, andou: false }; sujo = true; }
 function arrastaLivro(ev) { const o = livro.dedo; if (!o || ev.pointerId !== o.id) return; const p = pontos(ev); if (livro.form && topoDe().t === 'anotar') { if (Math.abs(p.y - o.y) * z / d > 8 && !o.andou) { o.andou = true; o.onde = null; o.y = p.y; } if (o.andou) { topoDe().rola = Math.max(0, Math.min(livro.form.sobra, o.rola + Math.round(o.y - p.y))); sujo = true; } return; } if (topoDe().t !== 'anotar' && Math.hypot(p.x - o.x, p.y - o.y) * z / d > 10) o.andou = true; if (o.onde === 'grade' && o.andou) { topoDe().rola = Math.max(0, Math.min(livro.grade.max, o.rola + Math.round((p.x - o.x) / 6))); sujo = true; } }
 function soltaLivro(ev) { const o = livro.dedo; if (!o || ev.pointerId !== o.id) return; livro.dedo = null; sujo = true; const p = pontos(ev); if (ev.type === 'pointerup' && !o.andou && o.onde && naZona(p) === o.onde) fazLivro(o.onde, p); }
-return { vesteDiario, doDiario, pintaDiario, noToqueDiario, toqueFolhinha, botoesDiario, abreLivro, passoLivro, apertaLivro, arrastaLivro, soltaLivro, rolaForm, popLivro, voltaDoLivro, zeraDiario, sustoDe };
+return { temDiario, lugarAreia, toqueAreia, vesteDiario, doDiario, pintaDiario, noToqueDiario, toqueFolhinha, botoesDiario, abreLivro, passoLivro, apertaLivro, arrastaLivro, soltaLivro, rolaForm, popLivro, voltaDoLivro, zeraDiario, sustoDe, carinhaDaParede };
 })();

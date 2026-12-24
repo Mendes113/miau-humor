@@ -17,7 +17,7 @@ function acende(C, folha, hora, xMin = -1e9, xMax = 1e9) {
   const nomes = C.mats.map(m => m[0]), base = C.mats.map(m => m[1] ? hx(m[1]) : null), pega = C.mats.map(m => m[2]); nomes.forEach((n, i) => { if (/^luz\d/.test(n)) propria[n] = aceso ? hx(+n.slice(3) % 3 === 1 ? '#ffc27a' : '#ffe3a0') : apag('#d9c79f'); });
   const prop = nomes.map(n => propria[n] || null), [lx, ly] = C.lampada, [lr, lg, lb, lf] = L.lava, lav = [lr, lg, lb], tab = new Map(), chao = C.chao;
  
-  const nivel = (x, y) => { const v = y < chao ? curva(Math.hypot((x - lx) / 1.12, y - ly), [[0, 5], [15, 5], [34, 3], [64, 3], [118, 0]]) : curva(Math.hypot((x - (lx + 64) / 2) / 2.3, y - 233), [[0, C.poca], [21, 3], [C.poca > 3 ? 62 : 46, 0]]); return Math.floor(v + (B4[(y & 3) * 4 + (x & 3)] + .5) / 16); };
+  const nivel = (x, y) => { const v = y < chao ? curva(Math.hypot((x - lx) / 1.12, y - ly), [[0, 5], [15, 5], [34, 3], [64, 3], [118, 0]]) : curva(Math.hypot((x - (lx + 64) / 2) / 2.3, y - chao - 17), [[0, C.poca], [21, 3], [C.poca > 3 ? 62 : 46, 0]]); return Math.floor(v + (B4[(y & 3) * 4 + (x & 3)] + .5) / 16); };
   const dentro = (q, x, y) => { let d = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if (q[i][1] > y !== q[j][1] > y && x < (q[j][0] - q[i][0]) * (y - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) d = !d; return d; }, sois = C.sol[hora] || [];
   const cor = (m, n, s) => { const id = m * 16 + n * 2 + s; let c = tab.get(id); if (!c) tab.set(id, c = base[m].map((v, i) => cap(v * (L.amb[i] + (s ? L.sol[i] * C.forca : 0) + ABAJUR[i] * NIVEL[n] * forca) * (1 - lf) + lav[i] * lf))); return c; };
   for (const k in C.camadas) {
@@ -35,28 +35,28 @@ function acende(C, folha, hora, xMin = -1e9, xMax = 1e9) {
 const RAMPA = { 
   rajado: { corpo: 'smlh', rabo: 'smlh', anel: 'k', passo: 6.5, ponta: 6, mao: 'mlhh', risca: 'd', dedo: 'd', g: 5 }, laranja: { corpo: 'smlh', rabo: 'smlh', anel: 'f', passo: 6, ponta: 0, mao: 'lhhw', risca: 'f', dedo: 's', g: 6 },
   preto: { corpo: 'smlh', rabo: 'smlh', mao: 'mlwh', dedo: 'k', g: 5 }, siames: { corpo: 'zmlh', rabo: 'uvfx', mao: 'uvfx', dedo: 'k', g: 4.4 },
-  tricolor: { corpo: 'cwhh', rabo: 'kpjj', raiz: 'fmll', mao: 'cwhh', dedo: 's', g: 4.6 }, cinza: { corpo: 'smlh', rabo: 'smlh', pontaclara: 1, mao: 'mlwh', dedo: 'd', g: 8 },
+  tricolor: { corpo: 'cwhh', rabo: 'kpjj', raiz: 'fmll', mao: 'cwhh', dedo: 's', g: 4.6 }, cinza: { corpo: 'smlh', rabo: 'smlh', fecha: 9, mao: 'mlwh', dedo: 'd', g: 8 },
 };
 const curvaDe = (p, n = 16) => { p = [p[0], ...p, p.at(-1)]; const r = []; for (let i = 0; i + 3 < p.length; i++) { const [a, b, c, d] = p.slice(i, i + 4); for (let j = 0; j < n; j++) { const t = j / n; r.push([0, 1].map(k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3))); } } r.push(p.at(-1)); return r; };
 class Folha { constructor() { this.m = new Map(); } poe(x, y, l) { this.m.set(x + ',' + y, [x, y, l]); } tem(x, y) { return this.m.has(x + ',' + y); } }
-function cano(F, pts, g0, g1, cor) { 
+function cano(F, pts, g0, g1, cor, fecha = 0) { 
   const c = curvaDe(pts), ac = [0]; for (let i = 1; i < c.length; i++) ac.push(ac[i - 1] + Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1])); const T = ac.at(-1), xs = c.map(p => p[0]), ys = c.map(p => p[1]), G = Math.max(g0, g1);
   for (let y = Math.floor(Math.min(...ys) - G); y <= Math.max(...ys) + G; y++) for (let x = Math.floor(Math.min(...xs) - G); x <= Math.max(...xs) + G; x++) {
-    let b = 1e9, k = 0; for (let i = 0; i < c.length; i++) { const d = (c[i][0] - x) ** 2 + (c[i][1] - y) ** 2; if (d < b) { b = d; k = i; } } const r = (g0 + (g1 - g0) * ac[k] / T) / 2; if (b > r * r) continue;
+    let b = 1e9, k = 0; for (let i = 0; i < c.length; i++) { const d = (c[i][0] - x) ** 2 + (c[i][1] - y) ** 2; if (d < b) { b = d; k = i; } } const r = (g0 + (g1 - g0) * ac[k] / T) / 2 * (ac[k] < fecha ? 1 - .24 * (1 - ac[k] / fecha) ** 2 : 1); if (b > r * r) continue;
     const a = c[Math.max(0, k - 1)], e = c[Math.min(c.length - 1, k + 1)], tx = e[0] - a[0], ty = e[1] - a[1], n = Math.hypot(tx, ty) || 1, lado = Math.abs(ty) > Math.abs(tx) ? (x - c[k][0]) : -(y - c[k][1]); F.poe(x, y, cor(ac[k], lado / r, T, n));
   }
 }
 const medida = r => { const q = r.linhas, olho = []; q.forEach((l, i) => { if (/[yg]/.test(l)) olho.push(i); }); let a = 99, b = 0; for (let i = 0; i <= olho[0]; i++) for (let j = 0; j < q[i].length; j++) if (q[i][j] !== '.') { a = Math.min(a, j); b = Math.max(b, j); } return [a, b, olho[0], olho.at(-1)]; };
 const pedacos = {
  
-  rabo(G, d, { pts, g = 1 }) { const R = RAMPA[d], F = new Folha(), l = r => v => v < -.45 ? r[0] : v > .62 ? r[3] : v > .1 ? r[2] : r[1], claro = l(R.rabo), raiz = l(R.raiz || R.rabo); cano(F, pts, R.g * g * .92, R.g * g, (t, v) => R.anel && (t < R.ponta || (t - R.ponta) % R.passo > R.passo * .58) ? R.anel : R.raiz && t > 15 ? raiz(v) : R.pontaclara && t < 9 ? (v < -.4 ? 'l' : 'c') : claro(v)); return F; },
+  rabo(G, d, { pts, g = 1 }) { const R = RAMPA[d], F = new Folha(), l = r => v => v < -.45 ? r[0] : v > .62 ? r[3] : v > .1 ? r[2] : r[1], claro = l(R.rabo), raiz = l(R.raiz || R.rabo); cano(F, pts, R.g * g * .92, R.g * g, (t, v) => R.anel && (t < R.ponta || (t - R.ponta) % R.passo > R.passo * .58) ? R.anel : R.raiz && t > 15 ? raiz(v) : claro(v), R.fecha); return F; },
  
   cabeca(G, d, { x, y, ate = 'olhos', olho: base, quadro = 'sentado-111' }) {
     const r = G.quadros['sentado-111'], v = G.quadros[quadro], F = new Folha(), [a, b, o0, o1] = medida(r), fim = ate === 'olhos' ? o1 + 3 : ate === 'orelhas' ? o0 - 1 : CABECA[d], X = Math.round(x - (a + b) / 2) + v.x - r.x, Y = (base === undefined ? y - fim : base - o1) + v.y - r.y, dx = v.x - r.x, dy = v.y - r.y;
     v.linhas.forEach((l, i) => { if (i + dy < fim) for (let j = Math.max(0, a - 3 - dx); j <= Math.min(l.length - 1, b + 3 - dx); j++) if (l[j] !== '.') F.poe(X + j, Y + i, l[j]); }); return F;
   },
  
-  corpo(G, d, { x, y, quadro = 'sentado-111' }) { const r = G.quadros['sentado-111'], v = G.quadros[quadro], F = new Folha(), [a, b] = medida(r), X = Math.round(x - (a + b) / 2) + v.x - r.x, Y = y - r.linhas.length + 1 + v.y - r.y; v.linhas.forEach((l, i) => [...l].forEach((c, j) => { if (c !== '.' && (i < CABECA[d] || j >= a - 6)) F.poe(X + j, Y + i, c); })); return F; },
+  corpo(G, d, { x, y, beira = 1e9, quadro = 'sentado-111' }) { const r = G.quadros['sentado-111'], v = G.quadros[quadro], F = new Folha(), [a, b] = medida(r), X = Math.min(Math.round(x - (a + b) / 2), beira + 1 - Math.max(...r.linhas.map(l => l.replace(/\.+$/, '').length))) + v.x - r.x, Y = y - r.linhas.length + 1 + v.y - r.y; v.linhas.forEach((l, i) => [...l].forEach((c, j) => { if (c !== '.' && (i < CABECA[d] || j >= a - 6)) F.poe(X + j, Y + i, c); })); return F; },
  
   bola(G, d, { x, y, rx, ry, quina = 2, branco, olho = 0 }) {
     const R = RAMPA[d], F = new Folha(), dentro = (a, b) => Math.abs(a / (rx + .3)) ** quina + Math.abs(b / (ry + .3)) ** quina, chato = ry < 6;

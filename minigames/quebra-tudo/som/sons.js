@@ -70,9 +70,9 @@ const Sons = (() => {
       set jeito(j) { if (j === jeito) return; jeito = j; for (const n in voltas) if (voltas[n].ligada && !SO_UM.includes(n)) { eu.volta(n, false); eu.volta(n, true, { volume: voltas[n].volume, gato: voltas[n].gato }); } },
       canal(nome, sim, ja) { for (const g of DE[nome] || []) if (ja) g.gain.value = sim ? 1 : 0; else g.gain.setTargetAtTime(sim ? 1 : 0, ctx.currentTime, .03); },
       saida, pista, carrega: (nomes = [...GRUPO.fala, ...GRUPO.outros], j = jeito) => Promise.all(nomes.map(n => usa(arquivo(n, j)))),
-      toca(nome, { em = ctx.currentTime, volume = 1, atraso = .4, gato = 'rajado' } = {}) { 
+      toca(nome, { em = ctx.currentTime, volume = 1, atraso = .4, gato = 'rajado', rate = 1 } = {}) { 
         let tocando = null, desistiu = false;
-        const feito = usa(arquivo(nome, jeito)).then(b => { const t = Math.max(em, ctx.currentTime); if (!desistiu && t - em < atraso) tocando = solta(b, t, { de: inicio(b), volume, para: BOCA.includes(nome) ? cVoz : cSons, rate: ['miado', 'resmungo', 'bocejo'].includes(nome) ? corpo(gato) : 1 }); }).catch(avisa);
+        const feito = usa(arquivo(nome, jeito)).then(b => { const t = Math.max(em, ctx.currentTime); if (!desistiu && t - em < atraso) tocando = solta(b, t, { de: inicio(b), volume, para: BOCA.includes(nome) ? cVoz : cSons, rate: ['miado', 'resmungo', 'bocejo'].includes(nome) ? corpo(gato) : rate }); }).catch(avisa);
         return { feito, para(t) { desistiu = true; tocando?.para(t); } };
       },
  

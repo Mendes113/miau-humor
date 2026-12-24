@@ -20,7 +20,7 @@ try { const k = sessionStorage.getItem('jogo-quarto'); sessionStorage.removeItem
 addEventListener('pageshow', ev => { if (ev.persisted) location.reload(); }); </script>
 <link rel="preload" href="pagina.js" as="script">
 <script src="../guardar.js" defer></script>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
 <title>Miau Humor</title>
 <link rel="icon" type="image/png" href="icones/32.png?v=2">
 <link rel="apple-touch-icon" href="icones/180.png?v=2">
@@ -37,53 +37,74 @@ canvas{position:fixed;top:0;left:0;display:block;image-rendering:pixelated;touch
 button{position:fixed;margin:0;padding:0;border:0;background:none;pointer-events:none;border-radius:0}
 button:focus:not(:focus-visible){outline:0}
 button:focus-visible{outline:2px solid #fbeecb}
-#topo{position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);pointer-events:none}
-#folga{position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#topo{position:fixed;top:0;left:0;width:0;height:var(--margem-top, env(safe-area-inset-top,0px));pointer-events:none}
+#folga{position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding:0 var(--margem-right, env(safe-area-inset-right,0px)) var(--margem-bottom, env(safe-area-inset-bottom,0px)) var(--margem-left, env(safe-area-inset-left,0px))}
 #bnome,#bpessoa{position:fixed;margin:0;padding:0;border:0;border-radius:0;outline:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;touch-action:manipulation}
 #bnome::selection,#bpessoa::selection{background:transparent}
 #lido{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* o que so ha no quarto: num comodo, nem o teclado para ali */
+.fora :is(#bfora,#bpote,#bquadro,#bmaleta,#bdiario,#bdisco,#bjanela,#babajur,#bbolinha,#bplanta,#bsofa,#bpresente0,#bpresente1){display:none}
 #abrindo{position:fixed;inset:-99px;z-index:98;display:flex;align-items:center;justify-content:center;background:#14101a}#abrindo path+path{animation:ponto 1.2s steps(1) infinite}@keyframes ponto{50%{opacity:.15}}@media (prefers-reduced-motion:reduce){#abrindo path+path{animation:none}}
 </style>
 <div id="abrindo" role="status" aria-label="Carregando"><svg viewBox="0 0 65 9" width="195" height="27" shape-rendering="crispEdges" fill="#fbeecb" aria-hidden="true"><path d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3zM7 2h3v1h-3zM10 3h1v1h-1zM7 4h4v1h-4zM6 5h1v1h-1zM10 5h1v1h-1zM7 6h4v1h-4zM12 2h1v1h-1zM14 2h2v1h-2zM12 3h2v1h-2zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM17 2h1v1h-1zM19 2h2v1h-2zM17 3h2v1h-2zM17 4h1v1h-1zM17 5h1v1h-1zM17 6h1v1h-1zM23 2h3v1h-3zM22 3h1v1h-1zM26 3h1v1h-1zM22 4h5v1h-5zM22 5h1v1h-1zM23 6h4v1h-4zM29 2h4v1h-4zM28 3h1v1h-1zM32 3h1v1h-1zM28 4h1v1h-1zM32 4h1v1h-1zM28 5h1v1h-1zM32 5h1v1h-1zM29 6h4v1h-4zM32 7h1v1h-1zM29 8h3v1h-3zM35 2h3v1h-3zM38 3h1v1h-1zM35 4h4v1h-4zM34 5h1v1h-1zM38 5h1v1h-1zM35 6h4v1h-4zM40 2h4v1h-4zM40 3h1v1h-1zM44 3h1v1h-1zM40 4h1v1h-1zM44 4h1v1h-1zM40 5h1v1h-1zM44 5h1v1h-1zM40 6h1v1h-1zM44 6h1v1h-1zM50 0h1v1h-1zM50 1h1v1h-1zM47 2h4v1h-4zM46 3h1v1h-1zM50 3h1v1h-1zM46 4h1v1h-1zM50 4h1v1h-1zM46 5h1v1h-1zM50 5h1v1h-1zM47 6h4v1h-4zM53 2h3v1h-3zM52 3h1v1h-1zM56 3h1v1h-1zM52 4h1v1h-1zM56 4h1v1h-1zM52 5h1v1h-1zM56 5h1v1h-1zM53 6h3v1h-3z"/><path d="M58 6h1v1h-1z" style="animation-delay:0s"/><path d="M61 6h1v1h-1z" style="animation-delay:0.3s"/><path d="M64 6h1v1h-1z" style="animation-delay:0.6s"/></svg></div>
 <script>(() => { const a = document.getElementById('abrindo'); try { if (sessionStorage.getItem('jogo-passagem')) a.firstChild.remove(); } catch { } const v = () => window.pronto ? a.remove() : requestAnimationFrame(v); v(); })();</script>
 <canvas id="tela" role="img" aria-label="O gato no tapete do quarto, com o pote, o saco de ração e o sachê"></canvas>
 <button id="bgato" aria-label="Fazer carinho no gato"></button><button id="bpote" aria-label="Encher o pote"></button><button id="bsache" hidden></button>
-<button id="bsom" aria-label="Som e ajustes"></button><button id="bquadro" aria-label="Abrir o álbum"></button><button id="bjogos" aria-label="Jogos" hidden></button><button id="bronrom" hidden></button><button id="bpegar" hidden></button><button id="bpresente0" hidden></button><button id="bpresente1" hidden></button><div id="bescolha" hidden></div><div id="bbiblio" hidden></div><button id="bmaleta" aria-label="Abrir a maleta da veterinária" hidden></button><div id="bloja" hidden></div><div id="bvisita" hidden></div><button id="bdisco" hidden></button><button id="bdiario" hidden></button><button id="bareia" hidden></button><div id="blivro" hidden></div><div id="balbum" hidden></div><div id="barco" hidden></div><div id="bmonte" hidden></div><input id="bnome" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Nome do gato" hidden><input id="bpessoa" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Seu nome" hidden>
+<button id="bsom" aria-label="Som e ajustes"></button><button id="bquadro" aria-label="Abrir o álbum"></button><button id="bjogos" aria-label="Jogos" hidden></button><button id="bronrom" hidden></button><button id="bpegar" hidden></button><button id="bpresente0" hidden></button><button id="bpresente1" hidden></button><div id="bandar"></div><div id="bescolha" hidden></div><div id="bbiblio" hidden></div><button id="bmaleta" aria-label="Abrir a maleta da veterinária" hidden></button><div id="bloja" hidden></div><div id="bvisita" hidden></div><button id="bdisco" hidden></button><button id="bavanco" hidden></button><div id="bfora"></div><button id="bdia" hidden></button><button id="bpedidos" hidden></button><button id="bchama" hidden></button><button id="bjanela" hidden></button><button id="babajur" aria-label="Abajur" hidden></button><button id="bbolinha" aria-label="Bolinha" hidden></button><button id="bplanta" aria-label="Planta" hidden></button><button id="bsofa" aria-label="Sofá" hidden></button><div id="bavtela" hidden></div><button id="bdiario" hidden></button><button id="bareia" hidden></button><div id="blivro" hidden></div><div id="balbum" hidden></div><div id="barco" hidden></div><div id="bmonte" hidden></div><input id="bnome" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Nome do gato" hidden><input id="bpessoa" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Seu nome" hidden>
 <p id="lido" aria-live="polite"></p><i id="topo"></i><i id="folga"></i>
 
-<script src="sala.js" onerror="deNovo()" defer></script>
-<script src="pecas.js?v=2" onerror="deNovo()" defer></script>
-<script src="cabecas.js" onerror="deNovo()" defer></script>
-<script src="../som/sons.js?v=4" onerror="deNovo()" defer></script>
+<script src="sala.js?v=4" onerror="deNovo()" defer></script>
+<script src="pecas.js?v=3" onerror="deNovo()" defer></script>
+<script src="cabecas.js?v=2" onerror="deNovo()" defer></script>
+<script src="../som/sons.js?v=5" onerror="deNovo()" defer></script>
 <script src="../som/aparelho.js?v=1" onerror="deNovo()" defer></script>
-<script src="som.js?v=8" onerror="deNovo()" defer></script>
-<script src="cena.js?v=7" onerror="deNovo()" defer></script>
-<script src="regras.js?v=10" onerror="deNovo()" defer></script>
-<script src="jogo.js?v=11" onerror="deNovo()" defer></script>
-<script src="atual.js?v=1" onerror="deNovo()" defer></script>
-<script src="capas.js?v=5" onerror="deNovo()" defer></script>
+<script src="som.js?v=9" onerror="deNovo()" defer></script>
+<script src="cena.js?v=16" onerror="deNovo()" defer></script>
+<script src="regras.js?v=15" onerror="deNovo()" defer></script>
+<script src="jogo.js?v=19" onerror="deNovo()" defer></script>
+<script src="atual.js?v=9" onerror="deNovo()" defer></script>
+<script src="capas.js?v=8" onerror="deNovo()" defer></script>
 <script src="../minigames/cade/capa.js?v=1" onerror="deNovo()" defer></script>
 <script src="jogos.js?v=3" onerror="deNovo()" defer></script>
-<script src="ronrom.js?v=5" onerror="deNovo()" defer></script>
+<script src="ronrom.js?v=6" onerror="deNovo()" defer></script>
 <script src="../vet/dados.js?v=5" onerror="deNovo()" defer></script>
 <script src="../vet/pecas.js?v=4" onerror="deNovo()" defer></script>
 <script src="vet.js?v=5" onerror="deNovo()" defer></script>
-<script src="quarto.js?v=12" onerror="deNovo()" defer></script>
-<script src="pecas-casa.js?v=2" onerror="deNovo()" defer></script>
-<script src="casa.js?v=4" onerror="deNovo()" defer></script>
-<script src="sache.js?v=1" onerror="deNovo()" defer></script>
+<script src="quarto.js?v=24" onerror="deNovo()" defer></script>
+<script src="pecas-casa.js?v=4" onerror="deNovo()" defer></script>
+<script src="../casa/uso/uso.js?v=1" onerror="deNovo()" defer></script>
+<script src="casa.js?v=16" onerror="deNovo()" defer></script>
+<script src="sache.js?v=2" onerror="deNovo()" defer></script>
 <script src="pidao.js?v=1" onerror="deNovo()" defer></script>
-<script src="diario-contas.js?v=1" onerror="deNovo()" defer></script>
+<script src="diario-contas.js?v=3" onerror="deNovo()" defer></script>
 <script src="diario-susto.js?v=1" onerror="deNovo()" defer></script>
-<script src="diario.js?v=7" onerror="deNovo()" defer></script>
+<script src="diario.js?v=21" onerror="deNovo()" defer></script>
 <script src="flagras-contas.js?v=1" onerror="deNovo()" defer></script>
-<script src="flagras.js?v=3" onerror="deNovo()" defer></script>
-<script src="maleta.js?v=6" onerror="deNovo()" defer></script>
+<script src="flagras.js?v=17" onerror="deNovo()" defer></script>
+<script src="maleta.js?v=10" onerror="deNovo()" defer></script>
 <script src="nome.js?v=2" onerror="deNovo()" defer></script>
-<script src="logo.js?v=1" onerror="deNovo()" defer></script>
-<script src="lista.js?v=2" onerror="deNovo()" defer></script>
-<script src="arco.js?v=6" onerror="deNovo()" defer></script>
-<script src="copia.js?v=1" onerror="deNovo()" defer></script>
-<script src="meu.js?v=4" onerror="deNovo()" defer></script>
+<script src="logo.js?v=2" onerror="deNovo()" defer></script>
+<script src="lista.js?v=5" onerror="deNovo()" defer></script>
+<script src="arco.js?v=25" onerror="deNovo()" defer></script>
+<script src="../minigames/fases.js?v=6" onerror="deNovo()" defer></script>
+<script src="../avanco/regras/niveis.js?v=3" onerror="deNovo()" defer></script>
+<script src="../avanco/regras/confianca.js?v=3" onerror="deNovo()" defer></script>
+<script src="../avanco/regras/comodos.js?v=2" onerror="deNovo()" defer></script>
+<script src="../avanco/regras/pedidos.js?v=4" onerror="deNovo()" defer></script>
+<script>if (window.Fases && !Fases.passouDe) Object.defineProperty(window, 'PorBaixo', { get() { }, set() { } }); </script>
+<script src="../avanco/regras/por-baixo.js?v=1" onerror="deNovo()" defer></script>
+<script src="../avanco/regras/pote-de-fora.js?v=3" onerror="deNovo()" defer></script>
+<script src="../avanco/regras/fase-do-dia.js?v=4" onerror="deNovo()" defer></script>
+<script src="../avanco/regras/gavetas.js?v=3" onerror="deNovo()" defer></script>
+<script src="../avanco/regras/partida.js?v=1" onerror="deNovo()" defer></script>
+<script src="avanco.js?v=4" onerror="deNovo()" defer></script>
+<script src="../avanco/regras/falas.js?v=2" onerror="deNovo()" defer></script>
+<script src="../avanco/painel/pecas.js?v=9" onerror="deNovo()" defer></script>
+<script src="../avanco/painel/hud.js?v=6" onerror="deNovo()" defer></script>
+<script src="../avanco/painel/cena30.js?v=6" onerror="deNovo()" defer></script>
+<script src="avanco-tela.js?v=31" onerror="deNovo()" defer></script>
+<script src="andar.js?v=19" onerror="deNovo()" defer></script>
+<script src="copia.js?v=2" onerror="deNovo()" defer></script>
+<script src="meu.js?v=13" onerror="deNovo()" defer></script>
 <script src="pagina.js" onerror="deNovo()" defer></script>
 </html>

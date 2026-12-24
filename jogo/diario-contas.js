@@ -43,6 +43,20 @@ function desfaz(e, dia) { const v = e.dias[dia]; if (!v || !v.idas || !v.idas.le
  
 function deve(e, hoje) { const s = resumo(e, hoje); return s.n ? Math.max(0, Math.floor(s.n / DIARIO.presente) - e.premios.filter(p => p >= s.inicio && p <= hoje + 1).length) : 0; }
 function premia(e, hoje) { const n = deve(e, hoje), fim = itensDe(e.dias[hoje]) ? hoje : hoje - 1; for (let i = 0; i < n; i++) { let k = fim; while (e.premios.includes(k)) k--; e.premios.push(k); } return n; }
-const api = { DIARIO, RESPOSTAS, CAMPOS, diaDe, minutoDe, dataDe, semana, domingo, conta, temIda, itensDe, vale, leDiario, limpaRespostas, hojeDe, sequencia, resumo, podeMudar, guardaDia, marca, desfaz, deve, premia, vazio };
+ 
+ 
+function nomesDosMeses({ dom, cols, comeco, esq, x, passo, ate, nomes, mede }) {
+  const l = []; for (let c = 0; c < cols; c++) { const m = dataDe(c ? dom + c * 7 + 6 : Math.max(dom, Math.min(dom + 6, comeco))).m; if (!l.length || m !== l.at(-1).m) l.push({ m, X0: x + c * passo }); }
+  const s = []; let livre = -Infinity; l.forEach(({ m, X0 }, i) => { const w = mede(nomes[m]), fim = i + 1 < l.length ? l[i + 1].X0 : ate, passou = livre - (fim - Math.ceil(w / 2)); if (i === 1 && passou > 0) { const X1 = Math.max(esq, s[0].X - passou); livre -= s[0].X - X1; s[0].X = X1; } const X = Math.min(Math.max(X0, livre), ate - w); if (X < livre || X >= fim || X0 - X > w / 2) return; s.push({ m, s: nomes[m], X }); livre = X + w + 3; });
+  return s;
+}
+ 
+function trincas(nomes, x, w, lado) {
+  const linhas = [0, 3].map(i => nomes.slice(i, i + 3)), pede = l => l.map((n, c) => c === 1 ? n + 4 : Math.max(lado, n + 4)), sai = Math.max(0, ...linhas.map(l => Math.ceil((pede(l).reduce((s, n) => s + n, 0) - 2 - w) / 2))), tudo = w + 2 * sai, x0 = x - sai;
+  return linhas.flatMap(l => { const [a, , b] = pede(l); return [[x0, a], [x0 + a - 1, tudo - a - b + 2], [x0 + tudo - b, b]].map(([X, cw], c) => [X, cw, X + (cw - l[c] >> 1)]); });
+}
+const luz = cor => { const [r, g, b] = [1, 3, 5].map(i => parseInt(cor.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; }, contraste = (a, b) => { const [m, n] = [luz(a), luz(b)].sort((p, q) => q - p); return (m + .05) / (n + .05); };
+const letraSobre = (fundo, letras) => letras.reduce((a, b) => contraste(b, fundo) > contraste(a, fundo) ? b : a); 
+const api = { trincas, contraste, letraSobre, nomesDosMeses, DIARIO, RESPOSTAS, CAMPOS, diaDe, minutoDe, dataDe, semana, domingo, conta, temIda, itensDe, vale, leDiario, limpaRespostas, hojeDe, sequencia, resumo, podeMudar, guardaDia, marca, desfaz, deve, premia, vazio };
 if (typeof module !== 'undefined') module.exports = api; else raiz.Contas = api;
 })(this);

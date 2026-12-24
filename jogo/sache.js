@@ -20,6 +20,12 @@ window.poeCarasDoSache = G => {
   const abre = l => { for (let y = 0; y < 24; y++) { const r = l[y], era = [...r], eh = c => c === 'y' || c === 'g'; for (let x = 1; x < r.length - 1; x++) if (era[x] === 'k') { let a = x, b = x; while (era[a - 1] === 'k') a--; while (era[b + 1] === 'k') b++; if (b - a < 2 && eh(era[a - 1]) && eh(era[b + 1])) { if (eh(era[a - 2])) r[a - 1] = 'k'; if (eh(era[b + 2])) r[b + 1] = 'k'; } } } };
   Q['repara-1'] = muda('sentado-111', abre); Q['repara-2'] = muda('sentado-211', abre);
  
+  const olhos = (l, lado) => { const eh = c => c === 'y' || c === 'g', L = l.map(r => [...r]), ache = []; for (let y = 0; y < 24; y++) for (let x = 1; x < L[y].length - 1; x++) if (L[y][x] === 'k' && L[y][x - 1] !== 'k') { let b = x; while (L[y][b + 1] === 'k') b++; if (b - x < 2 && eh(L[y][x - 1]) && eh(L[y][b + 1])) ache.push([y, x, b]); }
+    if (lado === 'e') for (const [y, a, b] of ache) { l[y][a - 1] = 'k'; l[y][b] = L[y][b + 1]; }
+    else for (const [y, a, b] of ache) { if (!ache.some(([j, c]) => j === y + 1 && Math.abs(c - a) < 3)) for (let x = a; x <= b; x++) l[y][x] = L[y][a - 1]; if (!ache.some(([j, c]) => j === y - 1 && Math.abs(c - a) < 3)) for (let x = a; x <= b; x++) if (eh(L[y - 1][x])) l[y - 1][x] = 'k'; } };
+  const queixo = (() => { const l = Q['sentado-111'].linhas; let y = 0; for (let j = 0; j < 27; j++) { const n = [...l[j]].filter(c => c === 'n').length; if (n && n < 9) y = j; } return y + 6; })();
+  for (const [n, de] of [[1, 'sentado-111'], [2, 'sentado-211']]) for (const lado of ['e', 'c']) { const k = muda(de, l => olhos(l, lado)), l = k.linhas, junta = (a, b) => Array.isArray(a) ? [...a, ...b] : a + b, P = Array.isArray(l[0]) ? ['.'] : '.'; Q[`mira-${lado}-${n}`] = lado === 'e' ? { ...k, x: k.x - 1, linhas: l.map((r, y) => y <= queixo ? junta(r, P) : junta(P, r)) } : { ...k, y: k.y - 1, linhas: [...l.slice(0, queixo + 1), l[queixo], ...l.slice(queixo + 1)] }; }
+ 
   const nariz = (() => { const l = Q['sentado-131'].linhas; let y = 0, xs = []; for (let j = 0; j < 27; j++) { const v = [...l[j]].flatMap((c, x) => c === 'n' ? [x] : []); if (v.length && v.length < 9) { y = j; xs = v; } } return [Math.round(xs.reduce((a, b) => a + b, 0) / xs.length), y]; })(), [cx, cy] = nariz;
   [[[-1, 2], [0, 2], [1, 2], [-1, 3], [0, 3], [1, 3]], [[-3, 1], [-2, 1], [-3, 2], [-2, 2], [-1, 2]], [[3, 1], [2, 1], [3, 2], [2, 2], [1, 2]]].forEach((p, i) => Q['lambe-' + (i + 1)] = muda('sentado-131', l => { for (const [x, y] of p) l[cy + y][cx + x] = 't'; }));
 };

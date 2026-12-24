@@ -1,4 +1,4 @@
-const MEU = 'jogo-gato-meu', LETRAS_NOME = 12, VERSAO_MONTE = '?v=4';
+const MEU = 'jogo-gato-meu', LETRAS_NOME = 12, VERSAO_MONTE = '?v=13';
  
 const EXEMPLOS_MEU = {
   frajola: { v: 1, desenho: 'preto', cor: 'preto', branco: 3, olhos: 'amarelo', idoso: true, ela: true, nome: 'Dona Frajola' },
@@ -20,7 +20,7 @@ function usaMeu(r) { meu = r; if (r) { NOMES.meu = r.nome; ELA.meu = r.ela; SO_D
 const vozDaReceita = r => r.desenho !== 'rajado' ? r.desenho : r.idoso ? 'rajado-velho' : 'rajado-novo', vozDe = n => n === 'meu' && meu ? vozDaReceita(meu) : n;
  
 const pegando = {}, pega = src => pegando[src] ||= new Promise((ok, no) => { let n = 0; const tenta = () => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); if (++n < 3) return setTimeout(tenta, 500 * 2 ** n); delete pegando[src]; no(Error('nao chegou ' + src)); }; document.head.append(s); }; tenta(); });
-const pegaDesenho = n => Promise.all([pega('monte/cores.js' + VERSAO_MONTE), window.GATOS && GATOS[n] ? null : pega(`gatos/${n}.js`), pega(`monte/${n}.js` + VERSAO_MONTE)]);
+const pegaDesenho = n => Promise.all([pega('monte/cores.js' + VERSAO_MONTE), window.GATOS && GATOS[n] ? null : pega(`gatos/${n}.js` + VERSAO_MONTE), pega(`monte/${n}.js` + VERSAO_MONTE)]);
 async function fazMeu() { const r = meu; await pegaDesenho(r.desenho); if (meu !== r) return false; if (!CORES[r.desenho].some(c => c.id === r.cor)) { usaMeu(null); return false; } if (!GATOS.meu) GATOS.meu = monta(r, GATOS, MONTE_DADOS); return true; } 
 function carregaMeu() { if (!meu) return abreEscolha(); fazMeu().then(foi => { if (foi) abre('meu'); else if (escolha) { escolha.qual = null; escolha.indo = false; sujo = true; } else abreEscolha(); }, deNovo); }
 async function abreMontagem(modo) {

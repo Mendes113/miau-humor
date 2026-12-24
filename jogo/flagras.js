@@ -1,5 +1,6 @@
-const CH_FLAGRAS = 'jogo-flagras', PASTA_F = 'flagras/', V_FLAGRAS = '?v=1';
+const CH_FLAGRAS = 'jogo-flagras', PASTA_F = 'flagras/', V_FLAGRAS = '?v=3';
 const NOME_F = { passaro: 'Passarinho', sol: 'Ao sol', saco: 'Ração', parede: 'A parede', caixa: 'Caixa', lingua: 'Língua' }, DICA_F = { passaro: 'De manhã, perto da janela', sol: 'À tarde, onde bate sol', saco: 'Qualquer hora, perto da ração', parede: 'De madrugada, sem motivo', caixa: 'De noite, numa caixa', lingua: 'No meio do banho. É raro' };
+const DICA2_F = { passaro: ['De manhã,', 'na janela'], sol: ['À tarde,', 'no sol'], saco: ['Perto da', 'ração'], parede: ['Madrugada,', 'à toa'], caixa: ['De noite,', 'na caixa'], lingua: ['No banho.', 'É raro'] }, HORA_F = { passaro: 8, sol: 14, saco: 11, parede: 3, caixa: 21, lingua: 16 };
 const FALA_F = { passaro: 'A gente só estava conversando.', sol: 'Isso é ioga.', saco: 'Mmf. Comferimdo a validade.', parede: 'Você também viu, né?', caixa: 'Eu não estou aqui.', lingua: 'O que foi?' };
  
 const ONDE_F = {
@@ -21,7 +22,7 @@ function testaF() {
 }
  
 function esperaFlagra(n) {
-  if (decidido) return false; testaF(); leF(); let k = testeF || null; const fora = history.state && (history.state.jogos || history.state.livro || history.state.vet || history.state.ronrom || history.state.album || history.state.arco); testeF = '';
+  if (decidido) return false; testaF(); leF(); let k = testeF || null; const fora = history.state && (history.state.jogos || history.state.livro || history.state.vet || history.state.ronrom || history.state.album || history.state.arco || history.state.avanco); testeF = '';
   if (!k && !GRAVAR && !chegouAgora && !fora) { k = Flagras.visita(estadoF, { dia: diaF(), hora: horaAgora(), agora: agoraMesmo(), chuva: chuvaF(), espera: antesDoFlagra(), sorte }); guardaF(); } decidido = { k, n };
   if (!k || temArquivoF(n)) return false; const D = decidido; arquivoF(n).catch(() => { D.k = null; }).then(() => { if (decidido === D) abre(n); }); return true;
 }
@@ -34,29 +35,49 @@ const corDoF = () => ({ D: gato.cor.k, O: gato.cor.h, A: '#8f8078', C: '#cdc2b2'
  
 function lugarDoF(k, pecas) {
   const tem = p => pecas.includes(p), f = (dx, dy, ...frente) => ({ dx, dy, frente });
-  if (k === 'passaro') return tem('rede') ? f(3, 6, 'redefrente') : f(0, 0); if (k === 'sol') return tem('caixa') ? f(-28, -9) : f(0, 0); if (k === 'saco') return f(0, 0, 'flsacofrente');
-  if (k === 'parede') return tem('arranhador') ? f(1, -56) : tem('caminha') ? f(21, 3, 'caminhafrente') : tem('caixa') ? f(19, 0) : f(0, 0); if (k === 'caixa') return tem('caixa') ? f(-29, -4, 'caixafrente') : f(-18, 0, 'flcaixafrente');
-  return tem('caixa') ? f(-35, -4, 'caixafrente') : tem('caminha') ? f(22, -8, 'caminhafrente') : f(0, 0);
+  if (k === 'passaro') return tem('rede') ? f(3, 6, 'redefrente') : f(0, 0); if (k === 'sol') return ['caixa', 'caminha', 'casinha', 'fonte'].some(tem) ? f(-11, 2) : f(0, 0); if (k === 'saco') return f(0, 0, 'flsacofrente');
+  if (k === 'parede') return tem('arranhador') ? f(9, -72) : tem('caminha') ? f(-6, 30, 'caminhafrente') : tem('caixa') ? tem('casinha') ? f(8, 12) : f(19, 0) : f(0, 0); if (k === 'caixa') return tem('caixa') ? f(-29, -4, 'caixafrente') : f(-18, 0, 'flcaixafrente');
+  return tem('caixa') ? f(-35, -4, 'caixafrente') : tem('caminha') ? f(-5, 19, 'caminhafrente') : f(0, 0);
 }
 const claroF = () => { const c = corDoF(), l = c.m === undefined ? '#888888' : gato.id === 'tricolor' ? c.w : c.m; return [1, 3, 5].reduce((s, i, j) => s + parseInt(l.slice(i, i + 2), 16) * [.3, .59, .11][j], 0) > 165; };
  
-function salaDoF(k, pecas) {
-  const S = { ...SALA, camadas: { ...SALA.camadas } }, C = COISAS_FLAGRA.pecas, S0 = lugarDoF(k, pecas), vazio = { x: -15, y: 281, linhas: ['.'] }; if (k === 'passaro') S.camadas.caneca = vazio; if (k === 'saco') for (const c of ['pote', 'potefrente', 'racao1', 'racao2']) S.camadas[c] = { ...SALA.camadas[c], x: SALA.camadas[c].x - 47, y: SALA.camadas[c].y + 15 };
-  const dx = k === 'caixa' ? -18 : 0, minhas = Object.fromEntries(Object.entries(C).map(([n, p]) => [n, { ...p, x: p.x + dx }])), chao = { ...RONROM.chao, ...minhas }, sala = Cena(S, { cor: corDoF(), quadros: gato.quadros }, { base: { ...RONROM.base, ...COISAS_FLAGRA.base }, pecas: { ...RONROM.pecas, ...minhas }, chao, sache: RONROM.sache });
+ 
+function guardaNaCena(k, pecas, L, saco) {
+  const lista = [], visto = {}; if (k !== 'sol' && k !== 'saco') return { lista, solto: () => false };
+  const Gs = ['b1r1o1', 'b1r2o1', 'b1r3o1', 'b3r1o1', 'p1'].map(m => { const G = gato.quadros[quadroDoF(k, m)]; return { x: G.x + L.dx, y: G.y + L.dy, linhas: G.linhas }; }), tem = v => v && v !== '.' && v !== '-', atras = k === 'saco' ? Gs[0].y + Gs[0].linhas.length - 8 : 205;
+  const toca = (p, Q, dx = 0, dy = 0) => p.linhas.some((l, y) => { const g = Q.linhas[p.y + dy + y - Q.y]; if (!g) return false; for (let x = 0; x < l.length; x++) if (tem(l[x]) && tem(g[p.x + dx + x - Q.x])) return true; return false; });
+  const embaixo = (p, dx = 0, dy = 0) => !!p && p.y + dy + p.linhas.length - 1 > atras && Gs.some(G => toca(p, G, dx, dy)); lista.push(...pecas.filter(n => k === 'saco' && n === 'fonte' || embaixo(RONROM.pecas[n]) || embaixo(RONROM.pecas[n + 'frente'])));
+  return { lista, solto(p) { const q = p.id + '@' + p.x + ',' + p.y, c = RONROM.chao[p.id]; if (!(q in visto)) { visto[q] = embaixo(c, p.x, p.y) || k === 'saco' && !!c && toca(c, saco, p.x, p.y); if (visto[q]) lista.push(p.id); } return visto[q]; } };
+}
+ 
+function atrasDoPano(minhas) {
+  const r = {}; for (const [n, p] of Object.entries(minhas)) if (/^fl(passaro|coruja)/.test(n)) for (let ce = 0; SALA.camadas['cortE' + ce]; ce++) { const c = SALA.camadas['cortE' + ce], tapa = (x, y) => { const v = (c.linhas[y - c.y] || [])[x + M - c.x]; return v && v !== '.' && v !== '-'; }; r[n + '|' + ce] = { ...p, linhas: p.linhas.map((l, y) => [...l].map((v, x) => tapa(p.x + x, p.y + y) ? '.' : v)) }; }
+  return r;
+}
+ 
+ 
+function salaDoF(k, pecas, naFoto) {
+  const S = { ...SALA, camadas: { ...SALA.camadas } }, C = COISAS_FLAGRA.pecas, era = lugarDoF(k, pecas), S0 = naFoto ? { ...era, dx: 0, dy: -4 } : era, vazio = { x: -15, y: 281, linhas: ['.'] }; if (k === 'passaro') S.camadas.caneca = vazio; if (k === 'saco') for (const c of ['pote', 'potefrente', 'racao1', 'racao2']) S.camadas[c] = { ...SALA.camadas[c], x: SALA.camadas[c].x - 47, y: SALA.camadas[c].y + 15 };
+  const dx = k === 'caixa' ? -18 : 0, minhas = Object.fromEntries(Object.entries(C).map(([n, p]) => [n, { ...p, x: p.x + dx }])), chao = { ...RONROM.chao, ...minhas, ...(k === 'passaro' ? atrasDoPano(minhas) : null) }, sala = Cena(S, { cor: corDoF(), quadros: gato.quadros }, { ...RONROM, base: { ...RONROM.base, ...COISAS_FLAGRA.base }, pecas: { ...RONROM.pecas, ...minhas, ...(naFoto ? Object.fromEntries(['caminha', 'caminhafrente'].map(n => [n, { ...RONROM.pecas[n], x: RONROM.pecas[n].x + S0.dx - era.dx, y: RONROM.pecas[n].y + S0.dy - era.dy }])) : null) }, chao });
   const traz = (h, t) => k === 'passaro' ? [`${Flagras.naHora('passaro', h) || h > 6 && h < 19 ? 'flpassaro' : 'flcoruja'}${t < 0 ? 1 : (u => u < 1.1 ? 2 : u > 2.6 && u < 2.75 || u > 2.9 && u < 3.05 ? 3 : 1)(t % 5.3)}`] : k === 'saco' ? ['flsaco', t >= 0 && t % 3.2 > 1.7 && Math.floor(t * 4) % 2 ? 'flsacofrente1' : 'flsacofrente'] : k === 'caixa' && !pecas.includes('caixa') ? ['flcaixa', 'flcaixafrente'] : [];
-  const livre = mascaraF(S), luz = { feita: '', dados: null };
+  const livre = mascaraF(S), luz = { feita: '', dados: null }, { lista: guarda, solto } = guardaNaCena(k, pecas, S0, minhas.flsaco);
   return {
-    L: S0, funda: k === 'caixa' ? fundaF(S0, pecas.includes('caixa') ? RONROM.pecas.caixafrente : minhas.flcaixafrente) : 0, 
+    L: S0, guarda, funda: k === 'caixa' ? fundaF(S0, pecas.includes('caixa') ? RONROM.pecas.caixafrente : minhas.flcaixafrente) : 0, 
     estado(o, quadro, t) {
-      const L = { ...S0, dy: S0.dy + (o.desce || 0) }, tras = traz(o.hora, t), fr = L.frente.map(n => n === 'flsacofrente' && tras.includes('flsacofrente1') ? 'flsacofrente1' : n), e = sala.estado({ ...o, quadro, pecas: [...o.pecas, 'flsaco', 'flsaco1', 'flcaixa', ...fr.map(n => n.replace('frente', ''))], presentes: [...tras.map(id => ({ id, x: 0, y: 0 })), ...o.presentes], saco: k === 'saco' ? { qual: 'nenhum', x: 0, y: 0 } : { qual: 'saco', x: 0, y: 0 }, lugar: (k === 'parede' || k === 'lingua') && !L.dx && !L.dy ? null : { ...L, frente: fr } });
+      const L = { ...S0, dy: S0.dy + (o.desce || 0) }, tras = traz(o.hora, t), fr = L.frente.map(n => n === 'flsacofrente' && tras.includes('flsacofrente1') ? 'flsacofrente1' : n), e = sala.estado({ ...o, quadro, pecas: [...o.pecas.filter(n => !guarda.includes(n)), 'flsaco', 'flsaco1', 'flcaixa', ...fr.map(n => n.replace('frente', ''))], presentes: [...tras.map(id => ({ id, x: 0, y: 0 })), ...o.presentes.filter(p => !solto(p))], saco: k === 'saco' ? { qual: 'nenhum', x: 0, y: 0 } : { qual: 'saco', x: 0, y: 0 }, lugar: (k === 'parede' || k === 'lingua') && !L.dx && !L.dy && !L.frente.length ? null : { ...L, frente: fr } });
+      if (k === 'passaro') e.presentes = e.presentes.map(p => chao[p.id + '|' + e.ce] ? { ...p, id: p.id + '|' + e.ce } : p); 
       e.quadroF = quadro; e.lugarF = L; return e;
     },
     pinta(e) {
       const a = sala.pinta(e), L = e.lugarF, G = gato.quadros[e.quadroF], gx = G.x + L.dx + M, gy = G.y + L.dy, noGato = i => { const y = (i / SW | 0) - gy, x = i % SW - gx; return y >= 0 && y < G.linhas.length && x >= 0 && x < G.linhas[0].length && G.linhas[y][x] !== '.'; }, vezes = (i, r, g, b) => { a[i * 4] *= r; a[i * 4 + 1] *= g; a[i * 4 + 2] *= b; };
       if (k === 'passaro' && claroF()) for (const i of livre.ceu) if (!noGato(i) && !naCoisa(i, e, chao)) vezes(i, .84, .89, .94);
-      if (k === 'parede') sombraNaParede(e, L, livre.parede, noGato, vezes);
+      if (k === 'parede') sombraNaParede(e, L, livre, noGato, vezes, a);
       if (k === 'sol') { 
-        const forca = e.L.expo > .6 ? .16 : .3; for (const i of livre.chao) { const y = i / SW | 0, x = i % SW - M - L.dx; if (y < 217 || y > 265) continue; const u = x + (y - 217) * .5; if (forca > .2 ? u < 34 || u > 116 || Math.abs(u - 75) < 1.5 : ((x - 62) / 46) ** 2 + ((y - 240) / 22) ** 2 > 1) continue; if (noGato(i) || naCoisa(i, e, chao)) continue; a[i * 4] += (255 - a[i * 4]) * forca; a[i * 4 + 1] += (226 - a[i * 4 + 1]) * forca; a[i * 4 + 2] += (140 - a[i * 4 + 2]) * forca * .6; }
+        const corpo = (i, sobe) => { const y = (i / SW | 0) - gy - sobe, x = i % SW - gx + sobe; return y >= 13 && y < G.linhas.length && x >= 0 && x < G.linhas[0].length && G.linhas[y][x] !== '.'; };
+        for (const i of livre.chao) if (!noGato(i) && !naCoisa(i, e, chao)) { if (corpo(i, 1)) vezes(i, .58, .56, .62); else if (corpo(i, 2) || corpo(i, 3)) vezes(i, .78, .76, .8); }
+      }
+      if (k === 'sol') { 
+        const forca = e.L.expo > .6 ? .16 : .3; for (const i of livre.chao) { const y = i / SW | 0, x = i % SW - M - L.dx; if (y < 201 || y > 265) continue; const u = x + (y - 201) * .5; if (forca > .2 ? u < 34 || u > 116 || Math.abs(u - 75) < 1.5 : ((x - 62) / 46) ** 2 + ((y - 240) / 22) ** 2 > 1) continue; if (noGato(i) || naCoisa(i, e, chao)) continue; a[i * 4] += (255 - a[i * 4]) * forca; a[i * 4 + 1] += (226 - a[i * 4 + 1]) * forca; a[i * 4 + 2] += (140 - a[i * 4 + 2]) * forca * .6; }
       }
       return a;
     },
@@ -67,13 +88,19 @@ const naCoisa = (i, e, chao) => { const y = i / SW | 0, x = i % SW - M; for (con
 function fundaF(L, frente) { const G = gato.quadros[quadroDoF('caixa', 'p1')], col = 62 + L.dx - frente.x, vazio = c => !c || c === '.' || c === '-'; return Math.max(0, frente.y + frente.linhas.findIndex(l => !vazio(l[col])) - 5 - (G.y + L.dy + G.linhas.findIndex(l => /[^.]/.test(l)))); }
  
 function mascaraF(S) {
-  const tapa = new Uint8Array(SW * SH), planta = new Uint8Array(SW * SH), r = { parede: [], chao: [], ceu: [] }; for (const n of ['cortE0', 'cortD0', 'varao', 'cordao', 'prateleira', 'pendente', 'areca', 'poltrona', 'manta', 'movel', 'livros', 'toca0', 'abajur', 'bola', 'caneca', 'pote', 'saco']) { const c = S.camadas[n]; if (c) c.linhas.forEach((l, y) => { for (let x = 0; x < l.length; x++) if (l[x] !== '.' && l[x] !== '-') (n === 'areca' ? planta : tapa)[(c.y + y) * SW + c.x + x] = 1; }); }
-  S.camadas.fundo.linhas.forEach((l, y) => { for (let x = 0; x < l.length; x++) { const i = y * SW + x, m = S.letras[l[x]] || ''; if (tapa[i]) continue; if (/^(ceu|cid|astro|jan)/.test(m)) r.ceu.push(i); else if (y >= 216) { if (!planta[i]) r.chao.push(i); } else if (y < 210 && !/^(cx|mold|qua|luz|cup)/.test(m)) r.parede.push(i); } }); return r;
+  const tapa = new Uint8Array(SW * SH), planta = new Uint8Array(SW * SH), r = { parede: [], cortina: [], chao: [], ceu: [] }; for (const n of ['cortE0', 'cortD0', 'varao', 'cordao', 'prateleira', 'pendente', 'areca', 'poltrona', 'manta', 'movel', 'livros', 'toca0', 'abajur', 'bola', 'caneca', 'pote', 'saco']) { const c = S.camadas[n]; if (c) c.linhas.forEach((l, y) => { for (let x = 0; x < l.length; x++) if (l[x] !== '.' && l[x] !== '-') (n === 'areca' ? planta : tapa)[(c.y + y) * SW + c.x + x] = n === 'cortE0' ? 2 : 1; }); } r.planta = planta;
+  S.camadas.fundo.linhas.forEach((l, y) => { for (let x = 0; x < l.length; x++) { const i = y * SW + x, m = S.letras[l[x]] || ''; if (tapa[i] === 2) r.cortina.push(i); if (tapa[i]) continue; if (/^(ceu|cid|astro|jan)/.test(m)) r.ceu.push(i); else if (y >= 200) { if (!planta[i]) r.chao.push(i); } else if (y < 194 && !/^(cx|mold|qua|luz|cup)/.test(m)) r.parede.push(i); } }); return r;
 }
  
-function sombraNaParede(e, L, parede, noGato, vezes) {
-  const G = gato.quadros[e.quadroF], base = 222 - G.y, meio = 69 - G.x, alto = base - G.linhas.findIndex(l => /[^.]/.test(l)), cranio = alto - 9, alta = L.dy < -20, s = alta ? 1.12 : 1.5, sx = alta ? 45 : 74 + L.dx * .6, sy = alta ? 167 : 211, f = e.L.expo > .6 ? .5 : .74;
-  for (const i of parede) { const y = i / SW | 0, x = i % SW - M; if (y < 104 || x > 108) continue; let v = (sy - y) / s; if (v < 0) continue; if (v > cranio) v = cranio + (v - cranio) / 1.75; const u = (x - sx) / s; if (Math.abs(u) > 22) continue; const l = G.linhas[Math.round(base - v)], c = l && l[Math.round(meio + u)]; if (!c || c === '.' || v < 5 && u < -14 || noGato(i)) continue; vezes(i, f, f, f + .06); }
+ 
+const sombraLonge = L => L.dy < -20 && ['cinza', 'laranja'].includes(desenhoF(id));
+function sombraNaParede(e, L, livre, noGato, vezes, a) {
+  const G = gato.quadros[e.quadroF], longe = sombraLonge(L), base = 222 - G.y, meio = 69 - G.x, alto = base - G.linhas.findIndex(l => /[^.]/.test(l)), cranio = alto - 9, alta = L.dy < -20, s = alta ? 1 : 1.22, sx = longe ? 43 : alta ? 47 : 74 + L.dx * .6, sy = alta ? 165 : 195, f = e.L.expo > .6 ? .5 : .74;
+  const A = alta && RONROM.pecas.arranhador, noPoste = (x, y) => { const l = A && A.linhas[Math.round(222 + L.dy + (y - sy) / s) - A.y], c = l && l[Math.round(69 + L.dx + (x - sx) / s) - A.x]; return !!c && c !== '.' && c !== '-'; }, dentro = [], escurece = i => { if (!noGato(i) && !naCoisa(i, e, {})) dentro.push(i); };
+  for (const i of alta ? [...livre.parede, ...livre.cortina] : livre.parede) { const y = i / SW | 0, x = i % SW - M; if (y < 104 || x > 108) continue; let v = (sy - y) / s; if (v < 0) { if (noPoste(x, y)) escurece(i); continue; } if (v > cranio) v = cranio + (v - cranio) / 1.75; const u = (x - sx) / s; if (Math.abs(u) > 22) continue; const l = G.linhas[Math.round(base - v)], c = l && l[Math.round(meio + u)]; if (!c || c === '.' || v < 5 && u < -14) continue; escurece(i); }
+ 
+  const lin = {}; for (const i of dentro) if (!livre.planta[i]) { const l = lin[(i / SW | 0) >> 3] ||= [0, 0, 0, 0]; for (let c = 0; c < 3; c++) l[c] += a[i * 4 + c]; l[3]++; }
+  for (const i of dentro) { const l = livre.planta[i] && lin[(i / SW | 0) >> 3]; if (l) for (let c = 0; c < 3; c++) a[i * 4 + c] += (l[c] / l[3] - a[i * 4 + c]) * (longe ? 1 : .8); vezes(i, f, f, f + .06); }
 }
  
 function comecaFlagra() {
@@ -98,11 +125,13 @@ function vFlagra(dt) {
   const t = quieto || F.fase === 'foto' ? -1 : k === 'saco' && F.fase !== 'vendo' ? -1 : u / 1000; if (quieto && k === 'caixa' && F.fase === 'espanto') desce = F.sala.funda; return { quadro: quadroDoF(k, m), tF: t, desce, pote: regras.e.pote, saco: { qual: 'saco', x: 0, y: 0 }, graos: [], fala: F.fala && { ...F.fala, fica: k === 'passaro' }, lugar: F.sala.L, peso: k === 'passaro' && prontas().includes('rede') ? 1 : 0 };
 }
  
-const estadoDoF = (o, v) => flagra.sala.estado({ ...o, ...(flagra.k === 'passaro' ? { passaro: null, sem: [...(o.sem || []), 'livros', 'caneca'] } : flagra.k === 'saco' ? { pecas: o.pecas.filter(p => p !== 'fonte') } : {}), pote: v.pote, graos: [], peso: v.peso, desce: v.desce }, v.quadro, v.tF);
+const estadoDoF = (o, v) => flagra.sala.estado({ ...o, ...(flagra.k === 'passaro' ? { passaro: null, sem: [...(o.sem || []), 'livros', 'caneca'] } : {}), pote: v.pote, graos: [], peso: v.peso, desce: v.desce }, v.quadro, v.tF);
 function acabaFlagra() { 
-  const F = flagra; flagra = null; Flagras.acabou(estadoF); guardaF(); veuF = quieto ? -1e9 : relogio; antes = antesSala = postos = ''; $('bgato').setAttribute('aria-label', ELA[id] ? 'Fazer carinho na gata' : 'Fazer carinho no gato'); sujo = true; vestePendente(); v = jogo.passo(relogio - t0, agoraMesmo()); if (!quieto) v.quadro = 'sentado-131'; return v;
+  const F = flagra; flagra = null; Flagras.acabou(estadoF); guardaF(); const guardou = F.sala.guarda.length > 0; veuF = quieto && !guardou ? -1e9 : relogio; veuCheio = guardou; antes = antesSala = postos = ''; $('bgato').setAttribute('aria-label', ELA[id] ? 'Fazer carinho na gata' : 'Fazer carinho no gato'); sujo = true; vestePendente(); v = Andar.passo(relogio, agoraMesmo(), 0); if (!quieto) v.quadro = 'sentado-131'; return v;
 }
-let veuF = -1e9;
+ 
+let veuF = -1e9, veuCheio = false;
+const veuDe = () => { const F = flagra, u = relogio - veuF, d = F && F.fase === 'sai' && F.sala.guarda.length && !quieto ? F.t - F.desde : -1; if (d >= 0) return d < 70 ? .4 : d < 140 ? .75 : 1; if (u < 0) return 0; return veuCheio ? u < 110 ? 1 : quieto ? 0 : u < 190 ? .75 : u < 270 ? .4 : 0 : u < 90 ? .45 : u < 180 ? .22 : 0; };
  
 function vesteCarasF() { 
   const F = gato.rosto, S = sustoDe(), ls = F.camadas['boca-fechada'], y0 = ls.findIndex(l => /[^.]/.test(l)), xs = [...ls[y0 + 2]].flatMap((c, x) => c === '.' ? [] : [x]), cx = Math.round((xs[0] + xs.at(-1)) / 2), com = faz => Object.fromEntries(['boca-fechada', 'boca-2-meio', 'boca-2-aberta'].filter(b => rosto[b]).map(b => { const c = novo(rosto[b].width, rosto[b].height), p = c.getContext('2d'); p.drawImage(rosto[b], 0, 0); faz((cor, x, y, w, h) => { p.fillStyle = cor; p.fillRect(cx + x, y0 + y, w, h); }); return [b, c]; }));
@@ -119,10 +148,10 @@ function pulaFalaF() { const f = flagra.fala; if (!f || f.fase === 'desce') retu
  
 function visorF() { const { visor: [a, b, c, e] } = ONDE_F[flagra.k], { dx, dy } = flagra.sala.L, x = ox + M; return { x0: Math.max(1, a + dx + x), y0: b + dy + oy, x1: Math.min(W - 3, c + dx + x), y1: Math.min(H - 3, e + dy + oy) }; }
 function pintaFlagra() {
-  const u = relogio - veuF; if (u >= 0 && u < 180) { q.globalAlpha = u < 90 ? .45 : .22; R(ESC, 0, 0, W, H); q.globalAlpha = 1; } if (!flagra) return; const F = flagra;
+  const veu = veuDe(); if (veu) { q.globalAlpha = veu; R(ESC, 0, 0, W, H); q.globalAlpha = 1; } if (!flagra) return; const F = flagra;
   if (F.fase === 'vendo' && !nomeNaTela()) { const r = visorF(), aperta = F.dedo ? 3 : 0, canto = (x, y, sx, sy) => { for (const [cor, e] of [[ESC, 1], [CLARO, 0]]) { q.globalAlpha = e ? .8 : 1; R(cor, (sx > 0 ? x : x - 5) + e, y + e, 6, 1); R(cor, x + e, (sy > 0 ? y : y - 5) + e, 1, 6); } q.globalAlpha = 1; }; canto(r.x0 + aperta, r.y0 + aperta, 1, 1); canto(r.x1 - aperta, r.y0 + aperta, -1, 1); canto(r.x0 + aperta, r.y1 - aperta, 1, -1); canto(r.x1 - aperta, r.y1 - aperta, -1, -1); }
 }
-const chaveFlagra = () => [flagra && flagra.fase, flagra && !!flagra.dedo, relogio - veuF < 200 && relogio, flagra && flagra.foto && Math.min(260, Math.floor((relogio - flagra.foto.desde) / 20)), flagra && flagra.foto && flagra.foto.dedo && flagra.foto.dedo.onde].join();
+const chaveFlagra = () => [flagra && flagra.fase, flagra && !!flagra.dedo, relogio - veuF < 300 && relogio, veuDe(), flagra && flagra.foto && Math.min(260, Math.floor((relogio - flagra.foto.desde) / 20)), flagra && flagra.foto && flagra.foto.dedo && flagra.foto.dedo.onde].join();
  
 function tocaFlagra(ev, p) {
   const F = flagra; if (nomeNaTela()) return true; if (F.fase === 'fala') { if (naFala(p)) pulaFalaF(); return true; } if (F.fase !== 'vendo') return true; const r = visorF(); if (dentro({ x0: r.x0 - 2, y0: r.y0 - 2, x1: r.x1 + 3, y1: r.y1 + 3 }, p.x, p.y)) { F.dedo = { id: ev.pointerId }; sujo = true; return true; }
@@ -131,14 +160,17 @@ function tocaFlagra(ev, p) {
 function soltaFlagra(ev) { const F = flagra; if (!F || !F.dedo || ev.pointerId !== F.dedo.id) return false; F.dedo = null; sujo = true; if (ev.type === 'pointerup') { const p = pontos(ev), r = visorF(); if (dentro({ x0: r.x0 - 8, y0: r.y0 - 8, x1: r.x1 + 8, y1: r.y1 + 8 }, p.x, p.y)) tiraFoto(); } return true; }
  
 function tiraFoto() {
-  const F = flagra; if (!F || F.fase !== 'vendo') return; const { dx, dy } = F.sala.L, [x, y, w, h] = ONDE_F[F.k].foto, X = Math.max(0, Math.min(SW - w, x + dx + M)), Y = Math.max(0, Math.min(SH - h, y + dy)), c = novo(w, h); c.getContext('2d').drawImage(quarto, X, Y, w, h, 0, 0, w, h);
-  const era = estadoF.fotos[F.k], hora = horaAgora(); F.h = hora; if (!era) { Flagras.fotografou(estadoF, F.k, diaF(), hora); guardaF(); pedeQuadro(); } F.fase = 'foto'; F.desde = F.t; F.foto = { c, era, dia: diaF(), desde: relogio, dedo: null }; if (Sons.ligado && !GRAVAR) Sons.toca('lampada', { volume: .7 });
+  const F = flagra; if (!F || F.fase !== 'vendo') return; const { dx, dy } = F.sala.L, [x, y, w, h] = ONDE_F[F.k].foto, X = Math.max(0, Math.min(SW - w, x + dx + M - (F.k === 'parede' && dy < -20 ? 14 : 0))), Y = Math.max(0, Math.min(SH - h, y + dy)), hora = horaAgora(); let c;
+  if (F.k === 'parede' && F.sala.L.frente.includes('caminhafrente')) { const { cores, chuva, abajur } = daCasa(); c = recorteF({ ...revela(F.k, hora, { pecas: ['caminha'], cores, chuva, abajur }), dy: 0 }, ONDE_F[F.k].foto); }
+  else { c = novo(w, h); c.getContext('2d').drawImage(quarto, X, Y, w, h, 0, 0, w, h); }
+  const era = estadoF.fotos[F.k]; F.h = hora; if (!era) { Flagras.fotografou(estadoF, F.k, diaF(), hora); guardaF(); pedeQuadro(); Avanco.aviso('flagra', { qual: F.k, nova: true }); } F.fase = 'foto'; F.desde = F.t; F.foto = { c, era, dia: diaF(), desde: relogio, dedo: null }; if (Sons.ligado && !GRAVAR) Sons.toca('lampada', { volume: .7 });
   $('lido').textContent = `Foto: ${NOME_F[F.k]}, ${dataF(diaF())}`; botoesFoto(); sujo = true;
 }
 const opcoesF = () => flagra.foto.era ? ['trocar', 'deixar'] : ['guardar'], TEXTO_F = { trocar: 'Trocar a foto', deixar: 'Ficar com a antiga', guardar: 'Guardar' };
 function botoesFoto() { const c = $('balbum'); c.hidden = false; someBotoesCasa(); for (const b of DO_QUARTO) $(b).hidden = true; c.replaceChildren(...opcoesF().map(k => { const b = document.createElement('button'); b.dataset.k = k; b.setAttribute('aria-label', TEXTO_F[k]); b.onclick = () => fechaFoto(k); return b; })); }
 function fechaFoto(k) {
-  const F = flagra; if (!F || !F.foto) return; if (k === 'trocar') { Flagras.fotografou(estadoF, F.k, F.foto.dia, F.h); guardaF(); pedeQuadro(); } F.foto = null; F.fase = 'espanto'; F.desde = F.t; $('balbum').hidden = true; $('balbum').replaceChildren(); for (const b of DO_QUARTO) $(b).hidden = false; antes = postos = ''; sujo = true;
+  const F = flagra; if (!F || !F.foto) return; if (k === 'trocar') { Flagras.fotografou(estadoF, F.k, F.foto.dia, F.h); guardaF(); pedeQuadro(); } if (F.foto.era) { Flagras.acabou(estadoF); guardaF(); Avanco.aviso('flagra', { qual: F.k, nova: false }); } 
+  F.foto = null; F.fase = 'espanto'; F.desde = F.t; $('balbum').hidden = true; $('balbum').replaceChildren(); for (const b of DO_QUARTO) $(b).hidden = false; antes = postos = ''; sujo = true;
 }
  
 function arrumaFoto(c, ops) {
@@ -153,7 +185,7 @@ function pintaFoto() {
 function folhaFoto(c, nome, dia, a, sobe = 0) { papelF(a.x, a.y + sobe, a.w, a.h); q.drawImage(c, a.x + 4, a.y + 4 + sobe); escreveEm(nome, a.x + 5, a.y + c.height + 10 + sobe, ESC); escreveEm(dataF(dia), a.x + 5, a.y + c.height + 21 + sobe, '#a4553f'); }
  
 const gatoDaFoto = () => id === 'meu' ? JSON.stringify(meu) : id;
-function revela(k, h) { const S = salaDoF(k, []), e = S.estado({ hora: h, t: 0, quieto: true, pote: 1, pecas: [], presentes: [] }, quadroDoF(k, 'b1r1o1'), -1), c = novo(SW, SH), p = c.getContext('2d'), i = p.createImageData(SW, SH); i.data.set(S.pinta(e)); p.putImageData(i, 0, 0); return { c, dx: S.L.dx, dy: S.L.dy, G: gato.quadros[e.quadroF], noite: e.L.expo > .6 }; }
+function revela(k, h, mais) { const S = salaDoF(k, mais ? mais.pecas : [], !!mais), e = S.estado({ hora: h, t: 0, quieto: true, pote: 1, pecas: [], presentes: [], ...mais }, quadroDoF(k, 'b1r1o1'), -1), c = novo(SW, SH), p = c.getContext('2d'), i = p.createImageData(SW, SH); i.data.set(S.pinta(e)); p.putImageData(i, 0, 0); return { c, dx: S.L.dx, dy: S.L.dy, G: gato.quadros[e.quadroF], noite: e.L.expo > .6 }; }
 const recorteF = ({ c, dx, dy }, [x, y, w, h]) => { const r = novo(w, h); r.getContext('2d').drawImage(c, Math.max(0, Math.min(SW - w, x + dx + M)), Math.max(0, Math.min(SH - h, y + dy)), w, h, 0, 0, w, h); return r; };
  
 function pedeQuadro() { querQuadro = true; const k = leF().ultima, quem = gatoDaFoto(); if (!k) { querQuadro = null; return; } if (quadroF && quadroF.de === k + quem) { querQuadro = null; return; } const n = id; arquivoF(n).then(() => { if (id === n) vestePendente(); }, () => { querQuadro = false; }); }
@@ -170,9 +202,9 @@ function poeQuadroF(a, e) {
 }
  
 function abreAlbum(jaEsta) {
-  if (album || biblio || escolha || loja || visita || livro || monte || !jogo || flagra && flagra.fase !== 'vendo') return; if (dono !== null) { dono = null; jogo.solta(); } regras.e.visto = agoraMesmo(); salva(regras.e); som.pausa(relogio - t0); try { if (!jaEsta) history.pushState({ album: 1 }, ''); } catch { }
-  album = { desde: relogio, dedo: null, indo: null, fotos: {}, grande: null }; const A = album; someBotoesCasa(); for (const b of DO_QUARTO) $(b).hidden = true; $('tela').setAttribute('aria-label', `Álbum: ${quantasFotos()} de 6 fotos`); botoesAlbum(); antes = ''; sujo = true;
-  if (quantasFotos()) arquivoF(id).then(() => { if (album === A) A.fila = Object.keys(estadoF.fotos); }, () => { });
+  if (album || biblio || escolha || loja || visita || livro || monte || !jogo || flagra && flagra.fase !== 'vendo') return; Andar.emCasa(); if (dono !== null) { dono = null; jogo.solta(); } regras.e.visto = agoraMesmo(); salva(regras.e); som.pausa(relogio - t0); try { if (!jaEsta) history.pushState({ album: 1 }, ''); } catch { }
+  album = { desde: relogio, dedo: null, indo: null, fotos: {}, grande: null }; const A = album; someBotoesCasa(); for (const b of DO_QUARTO) $(b).hidden = true; $('tela').setAttribute('aria-label', `Álbum: ${quantasFotos()} de 6 fotos`); Avanco.aviso('tela', { qual: 'album' }); botoesAlbum(); antes = ''; sujo = true;
+  arquivoF(id).then(() => { if (album === A) A.fila = [...Object.keys(estadoF.fotos), ...Flagras.ORDEM.filter(k => !estadoF.fotos[k])]; }, () => { }); 
 }
 function botoesAlbum() { const c = $('balbum'), A = album; c.hidden = false; c.replaceChildren(...(A.grande ? ['fecha'] : [...Flagras.ORDEM, 'gato', 'volta']).map(k => { const b = document.createElement('button'), f = estadoF.fotos[k]; b.dataset.k = k; b.setAttribute('aria-label', k === 'fecha' ? 'Fechar a foto' : k === 'gato' ? 'Trocar de gato' : k === 'volta' ? 'Voltar ao quarto' : f ? `${NOME_F[k]}, ${dataF(f.dia)}. Ver a foto` : `Falta: ${DICA_F[k]}`); b.onclick = () => fazAlbum(k); return b; })); }
 function fechaAlbum() {
@@ -195,14 +227,27 @@ const modalF = () => !!album || !!(flagra && flagra.foto), donoF = () => album |
 function apertaAlbum(ev, p) { const o = donoF(); if (o.dedo || o.indo || !album && relogio - o.desde < 350) return; if (album && dentro(toqueSom(), p.x, p.y) && !album.grande) return trocaSom(); o.dedo = { id: ev.pointerId, onde: noAlbum(p), x: p.x, y: p.y }; sujo = true; }
  
 function soltaAlbum(ev) { const o = donoF(); if (!o.dedo || ev.pointerId !== o.dedo.id) return; const { onde, x, y } = o.dedo, p = pontos(ev), andou = album && !album.grande && Math.hypot(p.x - x, p.y - y) * z / d > 10; o.dedo = null; sujo = true; if (ev.type !== 'pointerup' || andou || !onde || noAlbum(p) !== onde) return; if (album) fazAlbum(onde); else fechaFoto(onde); }
+ 
+function fotoAberta(k) {
+  const f = album.fotos[k], de = W + 'x' + H; if (f.de === de) return f.foto; const seg = Math.ceil($('topo').offsetHeight * d / z), [x, y, w, h] = ONDE_F[k].foto, dw = W - 14, dh = H - seg - 42, dobra = 2 * w <= dw && 2 * h <= dh; f.de = de;
+  if (dobra) { const c = recorteF(f.r, ONDE_F[k].foto), g = novo(2 * w, 2 * h), p = g.getContext('2d'); p.imageSmoothingEnabled = false; p.drawImage(c, 0, 0, 2 * w, 2 * h); return f.foto = g; }
+  const w1 = Math.max(w, Math.min(dw, w + 48)), h1 = Math.max(h, Math.min(dh, h + 48)); return f.foto = recorteF(f.r, [x - (w1 - w >> 1), y - (h1 - h >> 1), w1, h1]);
+}
+ 
+const TOM_F = [[128, 96, 72], [156, 120, 90], [180, 143, 108]];
+function marcaF(k) {
+  const r = revela(k, HORA_F[k]), [x0, y0] = ONDE_F[k].cartao, c = recorteF(r, [x0, y0, 54, 42]), p = c.getContext('2d'), m = p.getImageData(0, 0, 54, 42), G = r.G, le = (x, y) => (G.linhas[y - G.y] || '')[x - G.x] || '.', X0 = Math.max(0, Math.min(SW - 54, x0 + r.dx + M)) - r.dx - M, Y0 = Math.max(0, Math.min(SH - 42, y0 + r.dy)) - r.dy, lum = []; for (let i = 0; i < 54 * 42; i++) lum.push(m.data[i * 4] * .3 + m.data[i * 4 + 1] * .59 + m.data[i * 4 + 2] * .11); const hx = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), cs = {}, claro = l => cs[l] ??= (([r, g, b]) => { const v = r * .3 + g * .59 + b * .11; return v < meia * .72 ? 0 : v > meia * 1.3 ? 2 : 1; })(hx(gato.cor[l] || '#808080')), conta = {}; for (const l of G.linhas) for (const v of l) if (v !== '.') conta[v] = (conta[v] || 0) + 1; const todos = Object.values(conta).reduce((a, b) => a + b, 0), meia = Object.entries(conta).reduce((a, [l, n]) => { const [r, g, b] = hx(gato.cor[l] || '#808080'); return a + (r * .3 + g * .59 + b * .11) * n / todos; }, 0); const o = [...lum].sort((a, b) => a - b), t1 = o[700], t2 = o[1560];
+  for (let y = 0; y < 42; y++) for (let x = 0; x < 54; x++) { const i = y * 54 + x, X = X0 + x, Y = Y0 + y, nele = le(X, Y) !== '.', beira = nele && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => le(X + a, Y + b) === '.'), v = nele ? beira ? [201, 163, 116] : TOM_F[claro(le(X, Y))] : lum[i] < t1 ? [62, 41, 37] : lum[i] < t2 ? [71, 49, 43] : [82, 58, 50]; for (let j = 0; j < 3; j++) m.data[i * 4 + j] = v[j]; }
+  p.putImageData(m, 0, 0); return c;
+}
 function passoAlbum(t) {
-  const A = album; if (A.fila && A.fila.length) { const k = A.fila.shift(), r = revela(k, estadoF.fotos[k].h); A.fotos[k] = { cartao: recorteF(r, [...ONDE_F[k].cartao, 54, 42]), foto: recorteF(r, ONDE_F[k].foto) }; sujo = true; } oy = oyBase; if (!sujo && antes === 'album' + caladoAgora() + dedo) return; antes = 'album' + caladoAgora() + dedo; sujo = false;
+  const A = album; if (A.fila && A.fila.length && !estadoF.fotos[A.fila[0]]) { const k = A.fila.shift(); (A.marcas ||= {})[k] = marcaF(k); sujo = true; } else if (A.fila && A.fila.length) { const k = A.fila.shift(), r = revela(k, estadoF.fotos[k].h); A.fotos[k] = { cartao: recorteF(r, [...ONDE_F[k].cartao, 54, 42]), r }; sujo = true; } oy = oyBase; if (!sujo && antes === 'album' + caladoAgora() + dedo) return; antes = 'album' + caladoAgora() + dedo; sujo = false;
   const a = arrumaAlbum(), preso = A.indo || A.dedo && A.dedo.onde; R('#5b4038', 0, 0, W, H); q.fillStyle = '#614539'; for (let y = 0; y < H; y += 4) for (let x = y / 4 % 2 * 2; x < W; x += 4) q.fillRect(x, y, 1, 1); if (W < 200) { R('#4a322d', 0, 0, 4, H); R('#d8b073', 4, 0, 1, H); }
   escreveEm('Álbum', a.x0 + 2, a.y0 + 8, CLARO); { const s = quantasFotos() + ' de 6'; escreveEm(s, Math.min(a.x0 + a.larg - 2, lugarSom().x - 5) - mede(s), a.y0 + 8, '#d8b073'); }
   for (const k of Flagras.ORDEM) { const { x, y, w, h } = a.casas[k], f = estadoF.fotos[k], fh = Math.min(42, h - 28); if (f) { papelF(x, y, w, h); R('#d9d0b8', x + 2, y + 2, 54, fh); if (A.fotos[k]) q.drawImage(A.fotos[k].cartao, 0, 42 - fh >> 1, 54, fh, x + 2, y + 2, 54, fh); escreveEm(NOME_F[k], x + 3, y + fh + 6, ESC); escreveEm(dataF(f.dia, true), x + 3, y + fh + 17, '#a4553f'); continue; }
-    R('#523831', x, y, w, h); for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + w - 1, y, -1, 1], [x, y + h - 1, 1, -1], [x + w - 1, y + h - 1, -1, -1]]) for (let j = 0; j < 7; j++) R('#d8b073', sx > 0 ? cx : cx - 6 + j, cy + sy * j, 7 - j, 1); const l = DICA_F[k].split(' ').reduce((ls, p) => { const u = ls.length ? ls.at(-1) + ' ' + p : p; return ls.length && mede(u) <= w - 8 ? [...ls.slice(0, -1), u] : [...ls, p]; }, []); l.forEach((s, j) => noMeio(s, x + w / 2, y + 2 + Math.round((h - l.length * 11) / 2) + j * 11, '#e6cfa6')); }
+    R('#523831', x, y, w, h); const mk = A.marcas && A.marcas[k]; if (mk) q.drawImage(mk, 0, 42 - fh >> 1, 54, fh, x + 2, y + 2, 54, fh); for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + w - 1, y, -1, 1], [x, y + h - 1, 1, -1], [x + w - 1, y + h - 1, -1, -1]]) for (let j = 0; j < 7; j++) R('#d8b073', sx > 0 ? cx : cx - 6 + j, cy + sy * j, 7 - j, 1); if (mk) { DICA2_F[k].forEach((s, j) => noMeio(s, x + w / 2, y + fh + 5 + j * 11, '#e6cfa6')); continue; } const l = DICA_F[k].split(' ').reduce((ls, p) => { const u = ls.length ? ls.at(-1) + ' ' + p : p; return ls.length && mede(u) <= w - 8 ? [...ls.slice(0, -1), u] : [...ls, p]; }, []); l.forEach((s, j) => noMeio(s, x + w / 2, y + 2 + Math.round((h - l.length * 11) / 2) + j * 11, '#e6cfa6')); }
   botaoF('Trocar de gato', a.b.gato, preso === 'gato', false); botaoF('Voltar ao quarto', a.b.volta, preso === 'volta' || preso === 'quarto'); if (!A.grande) iconeSom();
-  if (A.grande) { const c = A.fotos[A.grande].foto, m = arrumaFoto(c, []); q.globalAlpha = .6; R(ESC, 0, 0, W, H); q.globalAlpha = 1; folhaFoto(c, NOME_F[A.grande], estadoF.fotos[A.grande].dia, m); }
+  if (A.grande) { const c = fotoAberta(A.grande), m = arrumaFoto(c, []); q.globalAlpha = .6; R(ESC, 0, 0, W, H); q.globalAlpha = 1; folhaFoto(c, NOME_F[A.grande], estadoF.fotos[A.grande].dia, m); }
   if (dedo) { q.globalAlpha = dedo[2] ? .85 : .4; q.fillStyle = '#fff'; q.beginPath(); q.arc(dedo[0], dedo[1], dedo[2] ? 5 : 6, 0, 7); q.fill(); q.globalAlpha = 1; } mostra(); poeBotaoSom(); const Z = A.grande ? { fecha: { x0: 0, y0: 0, x1: W, y1: H } } : a.zonas; for (const b of $('balbum').children) poeEmCima(b, Z[b.dataset.k]);
 }
 function zeraFlagras() { tira(CH_FLAGRAS); estadoF = null; futuroF = false; quadroF = null; }
