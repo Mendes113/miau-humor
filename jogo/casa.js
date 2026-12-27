@@ -14,7 +14,7 @@ const DISCOS = [
 const DISCO = 'jogo-disco'; let disco = null;
  
 function preparaCasa() {
-  if (busca.has('chuva')) chuvaPedida = busca.get('chuva') !== '0';
+  if (busca.has('chuva')) chuvaPedida = busca.get('chuva') !== '0'; Detalhes.prepara();
   const g = le(DISCO); disco = g === '' ? null : DISCOS.find(x => x.id === g) || DISCOS[0]; som.disco(disco);
 }
  
@@ -45,10 +45,10 @@ function coisaEm(p) {
 }
 const acesoPelaHora = () => sala.estado({ hora: horaAgora(), chuva: chove() }).ab > .5;
 function fazCoisa(k) {
-  if (k === 'abajur') { const hora = acesoPelaHora(), quer = !(luzMao === null ? hora : luzMao); luzMao = quer === hora ? null : +quer; $('lido').textContent = quer ? 'Abajur aceso' : 'Abajur apagado'; }
+  if (k === 'abajur') { const hora = acesoPelaHora(), quer = !(luzMao === null ? hora : luzMao); luzMao = quer === hora ? null : +quer; Escuro.mao(quer); $('lido').textContent = quer ? 'Abajur aceso' : 'Abajur apagado'; }
   else if (k === 'planta' || k === 'bolinha') { mexido[k] = relogio; if (k === 'planta' && Sons.ligado) som.pano(); } else { jogo.olhaPara(k === 'sofa' ? 'e' : 'c'); if (k === 'janela') TelaAv.trocaChuva(); }
   sujo = true; const c = Avanco.A && Avanco.A.conf.e, J = jogo.estado(); if (!c || J.ato || J.pose || J.quer || J.fala !== 'nada') return; 
-  const d = new Date(agoraMesmo()), dia = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5, t = c.toques && c.toques.dia === dia && Array.isArray(c.toques.l) ? c.toques : { dia, l: [] }; if (t.l.includes(k)) return; c.toques = { dia, l: [...t.l, k] }; Avanco.A.guarda('conf'); jogo.comenta(COISAS[k].fala);
+  const d = new Date(agoraMesmo()), dia = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5, t = c.toques && c.toques.dia === dia && Array.isArray(c.toques.l) ? c.toques : { dia, l: [] }; if (t.l.includes(k)) return; c.toques = { dia, l: [...t.l, k] }; Avanco.A.guarda('conf'); if (k !== 'abajur' || !Escuro.diz(COISAS[k].fala)) jogo.comenta(COISAS[k].fala);
 }
  
 function mexidas() {
@@ -75,7 +75,7 @@ function passaro() {
  
 let previa = null; 
  
-const daCasa = () => { const fora = TelaAv.fora(); return { uso: usoDaCasa(), chuva: previa && previa.chuva || chove(), cores: deProva ? deProva.cores || {} : casa ? { ...casa.e.cores, ...(previa ? previa.cores : null) } : {}, disco: gira(), passaro: passaro(), ...fora, sem: fora.visita ? [...semNoQuarto, 'caneca'] : semNoQuarto, abajur: deProva ? null : luzMao, mexe: deProva ? null : mexidas() }; };
+const daCasa = () => { const fora = TelaAv.fora(); return { uso: usoDaCasa(), chuva: previa && previa.chuva || chove(), cores: deProva ? deProva.cores || {} : casa ? { ...casa.e.cores, ...(previa ? previa.cores : null) } : {}, disco: gira(), passaro: passaro(), ...fora, sem: fora.visita ? [...semNoQuarto, 'caneca'] : semNoQuarto, abajur: deProva ? null : luzMao, mexe: deProva ? null : mexidas(), det: Detalhes.camadas() }; };
  
 const CORES_DA_CASA = [['parede', PAREDES, 'par', 'rodE', { azul: 'azul', salvia: 'sálvia', pessego: 'pêssego' }], ['tapete', TAPETES, 'tpt', 'tptE', { barro: 'barro', noite: 'azul', musgo: 'musgo' }]].flatMap(([o, de, cor, borda, nome]) => Object.keys(de).map(c => ({ k: o + ':' + c, o, c, cor: de[c][cor], borda: de[c][borda], diz: `${o === 'parede' ? 'Parede' : 'Tapete'} ${nome[c]}` })));
 const corAtual = k => { const [o, c] = k.split(':'), t = o === 'parede' ? PAREDES : TAPETES, tem = casa.e.cores[o]; return c === (t[tem] ? tem : Object.keys(t)[0]); };
@@ -126,7 +126,7 @@ function pecasDaPassagem() {
   return { luzes: [...luzes.slice(0, 7), ...novas], facho: facho.map(p => p.map(([x, y]) => [x - 26, y])), larga: { fiolargo: folha_(-52, 2, 270, 24, [...de(f, (x, y, n) => x > 100 && x < 215 && [x, y, n]), ...fio]), degraus: folha_(140, 48, 62, 74, de(g, (x, y, n) => x < 196 ? [x - 24, y, n] : x < 230 ? [x - 32, y, n] : [x - 92, y - 2, n])) } };
 }
 function salaLarga(D, passagem) { const P = passagem ? pecasDaPassagem() : PECASCASA; return Cena({ ...D, nluz: D.luzes.length, luzes: [...D.luzes, ...P.luzes.map(([x, y]) => [x + D.M, y])], facho: P.facho }, null, { base: { ...RONROM.base, ...PECASCASA.largaBase }, pecas: P.larga, chao: {} }); }
-const paraALarga = () => { const { chuva, cores } = daCasa(); return { chuva, cores, disco: false, pecas: ['fiolargo', ...(prontas().includes('prateleira') ? ['degraus'] : [])] }; };
+const paraALarga = () => { const { chuva, cores } = daCasa(); return { chuva, cores, abajur: luzMao, det: Detalhes.camadas(true), disco: false, pecas: ['fiolargo', ...(prontas().includes('prateleira') ? ['degraus'] : [])] }; };
  
  
 window.pecasNovas = () => casa ? casa.novas() : 0;

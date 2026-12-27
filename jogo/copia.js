@@ -1,5 +1,5 @@
 (function (raiz) {
-const TIPO = 'copia-do-gato', MAX = 6e6, NOSSAS = /^(jogo-|pet-(mudo|som|vibra)$|(a-pata|quebra-tudo|na-unha|caixa-em-caixa|cade):)/, FORA = /^jogo-(quarto|passagem)$|-teste$|-exemplo$/;
+const TIPO = 'copia-do-gato', MAX = 6e6, NOSSAS = /^(jogo-|pet-(mudo|som|vibra)$|(a-pata|quebra-tudo|na-unha|caixa-em-caixa|cade):)/, FORA = /^jogo-(quarto|passagem|horas)$|-teste$|-exemplo$/;
 const nossa = k => NOSSAS.test(k) && !FORA.test(k), soma = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }, conteudo = d => JSON.stringify(Object.keys(d).sort().map(k => [k, d[k]]));
  
 const tudo = G => Object.fromEntries(G.chaves().filter(nossa).map(k => [k, G.le(k)]).filter(([, v]) => typeof v === 'string'));
@@ -16,6 +16,6 @@ function le(texto, agora = Date.now()) {
 }
  
 function troca(G, dados) { const era = tudo(G), limpa = () => { for (const k of G.chaves().filter(nossa)) G.tira(k); }, poe = d => { for (const k in d) { G.poe(k, d[k]); if (G.le(k) !== d[k]) throw Error('nao guardou ' + k); } }; try { limpa(); poe(dados); return true; } catch { try { limpa(); poe(era); } catch { } return false; } }
-const apaga = G => { for (const k of G.chaves().filter(k => nossa(k) && !k.startsWith('pet-'))) G.tira(k); };
+const apaga = G => { for (const k of G.chaves().filter(k => (nossa(k) || k === 'jogo-horas') && !k.startsWith('pet-'))) G.tira(k); }; 
 const api = { Copia: { guarda, le, troca, apaga, nossa } }; if (typeof module !== 'undefined') module.exports = api.Copia; else Object.assign(raiz, api);
 })(this);

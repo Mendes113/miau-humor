@@ -168,7 +168,8 @@ for (const n in PONTAS) for (const s in PONTAS[n]) Object.assign(PONTAS[n][s], {
 let deQuem = null, pedacoDele = null; const pontaDele = (n, s) => { if (desl || !longe() || quietoNoCanto()) return null; const b = beira(n, s); if (!b || !b.aberta || !estaEm(b.m) || !window.PedacoDele) return null; if (deQuem !== gato) { deQuem = gato; pedacoDele = PedacoDele(gato, quemE()); } const c = PONTAS[n][s]; return c.pedaco === 'corpo' && quemE().desenho === 'siames' ? { ...c, id: c.id + 'fino', recorte: [7, ...c.recorte.slice(1)] } : c; }; 
 const chaveDaPonta = () => { if (!naTelaLarga() || !longe()) return ''; const s = FILA_.indexOf(dele) - FILA_.indexOf(aqui), c = Math.abs(s) === 1 && pontaDele(aqui, s); return c ? pedacoDele.chave(c, relogio / 1000, quieto) : ''; };
  
-function passagens(n, X = 0) {
+function passagens(n, X = 0, escura = false) {
+  if (!escura && n === 'quarto' && Escuro.ultima()) return Escuro.porCima(() => passagens(n, X, true)); 
   if (naTelaLarga()) for (const s of [-1, 1]) { const b = beira(n, s); if (!b) continue; const { h, chuva } = comLuz(); if (!b.aberta) { if (X) { q.save(); q.translate(X, 0); } PassagemDaCasa.porta(q, b.x, { de: n, h, chuva, W, oy, m: emX(), pronta: TelaAv.portaPronta() === b.m }); if (X) q.restore(); continue; }
     const g = pedacoDoLado(n, s, b); q.drawImage(g.c, g.x + X, 0); const c = !X && g.fundo && pontaDele(n, s); if (!c) continue;
     const { L, ab } = PassagemDaCasa.agora(h, chuva), f = g.fundo.im, chave = [g.tam, g.k, c.id].join(); pedacoDele.poe(q, b.x, oy, c, { t: relogio / 1000, quieto, luz: { L, forca: ab * L.expo * .8, chave, atras: { id: chave, cor: (x, y) => { const j = ((y + oy) * f.width + x) * 4; return x < 0 || x >= f.width || y + oy < 0 || y + oy >= H ? null : [f.data[j], f.data[j + 1], f.data[j + 2]]; }, coberto: () => false, lado: () => 1 } } }); }

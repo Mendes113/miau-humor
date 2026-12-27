@@ -91,21 +91,23 @@ function Cena(D, GATO, MAIS = null) {
  
  
   function estado(o) {
-    const t = o.t || 0, e = { quadro: o.quadro, pote: o.pote || 0, saco: o.saco || { qual: 'saco', x: 0, y: 0 }, graos: o.graos || [], frente: !!o.frente, pecas: o.pecas || [], cai: o.cai || null, presentes: o.presentes || [], chuva: !!o.chuva, cores: o.cores || {}, sem: o.sem || [], disco: o.disco !== false, passaro: o.passaro || null, lugar: o.lugar || null, peso: o.peso || 0, sache: o.sache || null, uso: raiz.Uso && o.uso || null, brilho: raiz.Uso && o.brilho || null, molho: o.molho || 0, visita: o.visita || null, mexe: o.mexe || {} }; 
+    const t = o.t || 0, e = { quadro: o.quadro, pote: o.pote || 0, saco: o.saco || { qual: 'saco', x: 0, y: 0 }, graos: o.graos || [], frente: !!o.frente, pecas: o.pecas || [], cai: o.cai || null, presentes: o.presentes || [], chuva: !!o.chuva, cores: o.cores || {}, sem: o.sem || [], disco: o.disco !== false, passaro: o.passaro || null, lugar: o.lugar || null, peso: o.peso || 0, sache: o.sache || null, uso: raiz.Uso && o.uso || null, brilho: raiz.Uso && o.brilho || null, molho: o.molho || 0, visita: o.visita || null, mexe: o.mexe || {}, det: o.det || [] }; 
     e.pano = o.pano || null; e.ce = o.quieto ? 0 : cortina(t, false); e.cd = o.quieto ? 0 : cortina(t, true); e.toca = 0; e.gira = o.quieto || !e.disco ? 0 : Math.floor(t / .22) % 4; e.pingo = e.chuva ? o.quieto ? 7 : Math.floor(t * 12) : -1; e.agua = o.quieto || !e.pecas.includes('fonte') ? 0 : Math.floor(t / .16) % 4; e.apaga = t % 41 > 30 && t % 41 < 34.5;
-    const L = e.chuva ? molha(luzDa(o.hora)) : luzDa(o.hora), a = acesos((o.hora % 24 + 24) % 24); e.L = L; e.ab = o.abajur ?? (e.chuva ? 1 : a.abajur); e.lz = D.luzes.map((_, i) => a.luz(i, D.nluz || nl));
-    e.luz = [L.chave, e.ab, e.lz.join(''), e.cores.parede, e.cores.tapete].join(); e.sala = [e.luz, e.ce, e.cd, e.toca, e.apaga, e.quadro, e.pote, e.pecas, e.cai && [e.cai.peca, e.cai.dy], e.presentes.map(p => [p.id, p.x, p.y]), e.lugar && [e.lugar.dx, e.lugar.dy], e.peso].join(); e.sala += [!!e.visita, e.disco, e.sem, e.molho, e.mexe.areca || 0, e.mexe.bola || 0]; if (e.pano) e.sala += e.pano.id; if (e.uso) e.sala += Uso.chave(e); e.chave = e.sala + [e.brilho && [e.brilho.n, e.brilho.fase], e.sache && Object.values(e.sache).join(), e.saco.qual, e.saco.x, e.saco.y, e.graos.join(), e.gira, e.pingo, e.agua, e.passaro && Object.values(e.passaro), raiz.Visita && Visita.chave(e.visita)]; return e;
+    let L = e.chuva ? molha(luzDa(o.hora)) : luzDa(o.hora); for (const d of e.det) if (d.luz) L = d.luz(L); const a = acesos((o.hora % 24 + 24) % 24); e.L = L; e.ab = o.abajur ?? (e.chuva ? 1 : a.abajur); e.lz = D.luzes.map((_, i) => a.luz(i, D.nluz || nl));
+    e.luz = [L.chave, e.ab, e.lz.join(''), e.cores.parede, e.cores.tapete].join(); e.sala = [e.luz, e.ce, e.cd, e.toca, e.apaga, e.quadro, e.pote, e.pecas, e.cai && [e.cai.peca, e.cai.dy], e.presentes.map(p => [p.id, p.x, p.y]), e.lugar && [e.lugar.dx, e.lugar.dy], e.peso].join(); e.sala += [!!e.visita, e.disco, e.sem, e.molho, e.mexe.areca || 0, e.mexe.bola || 0]; if (e.pano) e.sala += e.pano.id; if (e.uso) e.sala += Uso.chave(e); e.sala += e.det.map(d => d.vidro ? 'vidro' : d.chave); e.chave = e.sala + [e.det.map(d => d.chave), e.brilho && [e.brilho.n, e.brilho.fase], e.sache && Object.values(e.sache).join(), e.saco.qual, e.saco.x, e.saco.y, e.graos.join(), e.gira, e.pingo, e.agua, e.passaro && Object.values(e.passaro), raiz.Visita && Visita.chave(e.visita)]; return e;
   }
   const cap = v => Math.max(0, Math.min(255, Math.round(v)));
   const saida = new Uint8ClampedArray(N * 4); let feita = '', corDe = null;
  
   function pinta(e) {
-    if (e.sala !== feita) { pintaSala(e); feita = e.sala; } saida.set(rgb); vivos(e);
+    if (e.sala !== feita) { pintaSala(e); feita = e.sala; } saida.set(rgb); detalha(e, 'ceu'); vivos(e); detalha(e, 'vidro');
     const poe = (i, m) => { const c = corDe(m, i); saida[i * 4] = c[0]; saida[i * 4 + 1] = c[1]; saida[i * 4 + 2] = c[2]; }, a = cam[e.saco.qual], { x: sx, y: sy } = e.saco;
     if (a) for (let i = 0; i < a.length; i += 2) { const p = a[i], x = p % W + sx, y = (p / W | 0) + sy; if (a[i + 1] === 1) { if (!sx && !sy) for (let c = 0; c < 3; c++) saida[p * 4 + c] *= .82; } else if (x >= 0 && x < W && y >= 0 && y < H) poe(y * W + x, a[i + 1]); }
     for (const [x, y, w] of e.graos) for (let k = 0; k < w; k++) poe(y * W + x + M + k, nomes.indexOf(k ? 'racao' : 'racaoL'));
-    if (e.sache) poeSache(e.sache, poe); if (e.brilho) Uso.brilha(saida, e, { W, M, cam, nomes, mat, solto, gato: letrasDoGato(e.quadro, e.lugar ? e.lugar.dx : 0, e.lugar ? e.lugar.dy : 0) }); return saida;
+    if (e.sache) poeSache(e.sache, poe); if (e.brilho) Uso.brilha(saida, e, { W, M, cam, nomes, mat, solto, gato: letrasDoGato(e.quadro, e.lugar ? e.lugar.dx : 0, e.lugar ? e.lugar.dy : 0) }); detalha(e, 'fim'); return saida;
   }
+ 
+  function detalha(e, fase) { for (const d of e.det) if (d[fase]) d[fase](saida, e, { W, H, M, livre, pelo: GATO ? GATO.cor : {}, soVidro: i => livre[i] === 1 && DO_VIDRO.test(nomes[mat[i]]), noCeu: i => livre[i] === 1 && /^(ceu|astro)/.test(nomes[mat[i]]), cor: (m, i) => corDe(idx[m], i), gato: () => letrasDoGato(e.quadro, e.lugar ? e.lugar.dx : 0, e.lugar ? e.lugar.dy : 0) }); }
  
   function poeSache(s, poe) {
     const um = (a, dx, dy) => { for (let i = 0; i < a.length; i += 3) { const x = a[i] + dx, y = a[i + 1] + dy; if (x >= 0 && x < W && y >= 0 && y < H) poe(y * W + x, a[i + 2]); } };
@@ -150,7 +152,7 @@ function Cena(D, GATO, MAIS = null) {
       if (c === 'caneca' && tem('prateleira') && !e.sem.includes('livros')) poeSolto(movel.mudanca, 0, 0);
       if (c === 'TOCA' && !e.disco && movel.braco) poeSolto(movel.braco, 0, 0); }
     if (e.uso) Uso.marca(e, { W, cam, nomes, idx, mat }); 
-    livre.fill(0); if (e.visita || e.chuva || e.passaro || e.disco || e.pecas.includes('fonte')) { for (let i = 0; i < N; i++) if (DO_VIDRO.test(nomes[mat[i]])) livre[i] = 1; const marca = (a, n, k) => { if (a) for (let i = 0; i < a.length; i += k) { const p = k === 3 ? a[i + 1] * W + a[i] : a[i]; if (a[i + k - 1] === mat[p]) livre[p] = n; } }; marca(cam['toca' + e.toca], 2, 2); if (e.pecas.includes('comedouro')) marca(movel.comedouro, 1, 3); if (e.pecas.includes('fonte')) marca(movel.fonte, 3, 3); }
+    livre.fill(0); if (e.det.length || e.visita || e.chuva || e.passaro || e.disco || e.pecas.includes('fonte')) { for (let i = 0; i < N; i++) if (DO_VIDRO.test(nomes[mat[i]])) livre[i] = 1; const marca = (a, n, k) => { if (a) for (let i = 0; i < a.length; i += k) { const p = k === 3 ? a[i + 1] * W + a[i] : a[i]; if (a[i + k - 1] === mat[p]) livre[p] = n; } }; marca(cam['toca' + e.toca], 2, 2); if (e.pecas.includes('comedouro')) marca(movel.comedouro, 1, 3); if (e.pecas.includes('fonte')) marca(movel.fonte, 3, 3); }
  
     const sol = new Uint8Array(N); for (const p of [L.parede, L.chao]) for (let y = Math.ceil(p[0][1]); y <= p[3][1] && y < H; y++) { const q = dentro(p, y); if (q) for (let x = Math.max(0, q[0] + M); x <= Math.min(W - 1, q[1] + M); x++) sol[y * W + x] = 1; }
  

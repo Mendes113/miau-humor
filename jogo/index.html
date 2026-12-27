@@ -50,7 +50,7 @@ button:focus-visible{outline:2px solid #fbeecb}
 <script>(() => { const a = document.getElementById('abrindo'); try { if (sessionStorage.getItem('jogo-passagem')) a.firstChild.remove(); } catch { } const v = () => window.pronto ? a.remove() : requestAnimationFrame(v); v(); })();</script>
 <canvas id="tela" role="img" aria-label="O gato no tapete do quarto, com o pote, o saco de ração e o sachê"></canvas>
 <button id="bgato" aria-label="Fazer carinho no gato"></button><button id="bpote" aria-label="Encher o pote"></button><button id="bsache" hidden></button>
-<button id="bsom" aria-label="Som e ajustes"></button><button id="bquadro" aria-label="Abrir o álbum"></button><button id="bjogos" aria-label="Jogos" hidden></button><button id="bronrom" hidden></button><button id="bpegar" hidden></button><button id="bpresente0" hidden></button><button id="bpresente1" hidden></button><div id="bandar"></div><div id="bescolha" hidden></div><div id="bbiblio" hidden></div><button id="bmaleta" aria-label="Abrir a maleta da veterinária" hidden></button><div id="bloja" hidden></div><div id="bvisita" hidden></div><button id="bdisco" hidden></button><button id="bavanco" hidden></button><div id="bfora"></div><button id="bdia" hidden></button><button id="bpedidos" hidden></button><button id="bchama" hidden></button><button id="bjanela" hidden></button><button id="babajur" aria-label="Abajur" hidden></button><button id="bbolinha" aria-label="Bolinha" hidden></button><button id="bplanta" aria-label="Planta" hidden></button><button id="bsofa" aria-label="Sofá" hidden></button><div id="bavtela" hidden></div><button id="bdiario" hidden></button><button id="bareia" hidden></button><div id="blivro" hidden></div><div id="balbum" hidden></div><div id="barco" hidden></div><div id="bmonte" hidden></div><input id="bnome" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Nome do gato" hidden><input id="bpessoa" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Seu nome" hidden>
+<button id="bsom" aria-label="Som e ajustes"></button><button id="bquadro" aria-label="Abrir o álbum"></button><button id="bjogos" aria-label="Jogos" hidden></button><button id="bronrom" hidden></button><button id="bpegar" hidden></button><button id="bpresente0" hidden></button><button id="bpresente1" hidden></button><div id="bandar"></div><button id="bvarinha" aria-label="Pegar a varinha com pena" hidden></button><div id="bescolha" hidden></div><div id="bbiblio" hidden></div><button id="bmaleta" aria-label="Abrir a maleta da veterinária" hidden></button><div id="bloja" hidden></div><div id="bvisita" hidden></div><button id="bdisco" hidden></button><button id="bavanco" hidden></button><div id="bfora"></div><button id="bdia" hidden></button><button id="bpedidos" hidden></button><button id="bchama" hidden></button><button id="bjanela" hidden></button><button id="babajur" aria-label="Abajur" hidden></button><button id="bbolinha" aria-label="Bolinha" hidden></button><button id="bplanta" aria-label="Planta" hidden></button><button id="bsofa" aria-label="Sofá" hidden></button><div id="bavtela" hidden></div><button id="bdiario" hidden></button><button id="bareia" hidden></button><div id="blivro" hidden></div><div id="balbum" hidden></div><div id="barco" hidden></div><div id="bmonte" hidden></div><input id="bnome" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Nome do gato" hidden><input id="bpessoa" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Seu nome" hidden>
 <p id="lido" aria-live="polite"></p><i id="topo"></i><i id="folga"></i>
 
 <script src="sala.js?v=4" onerror="deNovo()" defer></script>
@@ -59,9 +59,9 @@ button:focus-visible{outline:2px solid #fbeecb}
 <script src="../som/sons.js?v=5" onerror="deNovo()" defer></script>
 <script src="../som/aparelho.js?v=1" onerror="deNovo()" defer></script>
 <script src="som.js?v=9" onerror="deNovo()" defer></script>
-<script src="cena.js?v=16" onerror="deNovo()" defer></script>
+<script src="cena.js?v=18" onerror="deNovo()" defer></script>
 <script src="regras.js?v=15" onerror="deNovo()" defer></script>
-<script src="jogo.js?v=19" onerror="deNovo()" defer></script>
+<script src="jogo.js?v=21" onerror="deNovo()" defer></script>
 <script src="atual.js?v=9" onerror="deNovo()" defer></script>
 <script src="capas.js?v=8" onerror="deNovo()" defer></script>
 <script src="../minigames/cade/capa.js?v=1" onerror="deNovo()" defer></script>
@@ -70,17 +70,24 @@ button:focus-visible{outline:2px solid #fbeecb}
 <script src="../vet/dados.js?v=5" onerror="deNovo()" defer></script>
 <script src="../vet/pecas.js?v=4" onerror="deNovo()" defer></script>
 <script src="vet.js?v=5" onerror="deNovo()" defer></script>
-<script src="quarto.js?v=24" onerror="deNovo()" defer></script>
+<script src="quarto.js?v=27" onerror="deNovo()" defer></script>
 <script src="pecas-casa.js?v=4" onerror="deNovo()" defer></script>
 <script src="../casa/uso/uso.js?v=1" onerror="deNovo()" defer></script>
-<script src="casa.js?v=16" onerror="deNovo()" defer></script>
+<script src="casa.js?v=17" onerror="deNovo()" defer></script>
+<script src="detalhes.js?v=2" onerror="deNovo()" defer></script>
+<script src="escuro.js?v=1" onerror="deNovo()" defer></script>
+<script src="vidro.js?v=2" onerror="deNovo()" defer></script>
+<script src="olhares.js?v=1" onerror="deNovo()" defer></script>
+<script src="lua.js?v=1" onerror="deNovo()" defer></script>
+<script src="folhinha.js?v=1" onerror="deNovo()" defer></script>
+<script src="sempre.js?v=1" onerror="deNovo()" defer></script>
 <script src="sache.js?v=2" onerror="deNovo()" defer></script>
 <script src="pidao.js?v=1" onerror="deNovo()" defer></script>
 <script src="diario-contas.js?v=3" onerror="deNovo()" defer></script>
 <script src="diario-susto.js?v=1" onerror="deNovo()" defer></script>
-<script src="diario.js?v=21" onerror="deNovo()" defer></script>
+<script src="diario.js?v=23" onerror="deNovo()" defer></script>
 <script src="flagras-contas.js?v=1" onerror="deNovo()" defer></script>
-<script src="flagras.js?v=17" onerror="deNovo()" defer></script>
+<script src="flagras.js?v=19" onerror="deNovo()" defer></script>
 <script src="maleta.js?v=10" onerror="deNovo()" defer></script>
 <script src="nome.js?v=2" onerror="deNovo()" defer></script>
 <script src="logo.js?v=2" onerror="deNovo()" defer></script>
@@ -102,9 +109,12 @@ button:focus-visible{outline:2px solid #fbeecb}
 <script src="../avanco/painel/pecas.js?v=9" onerror="deNovo()" defer></script>
 <script src="../avanco/painel/hud.js?v=6" onerror="deNovo()" defer></script>
 <script src="../avanco/painel/cena30.js?v=6" onerror="deNovo()" defer></script>
-<script src="avanco-tela.js?v=31" onerror="deNovo()" defer></script>
-<script src="andar.js?v=19" onerror="deNovo()" defer></script>
-<script src="copia.js?v=2" onerror="deNovo()" defer></script>
+<script src="avanco-tela.js?v=33" onerror="deNovo()" defer></script>
+<script src="andar.js?v=20" onerror="deNovo()" defer></script>
+<script>const VARINHA_DE_VEZ = false; 
+const COM_VARINHA = VARINHA_DE_VEZ || window.VARINHA_LIGADA === true || new URLSearchParams(location.search).get('varinha') === '1'; 
+if (COM_VARINHA) for (const n of ['falas', 'sons', 'pena', 'cabeca', 'varinha']) document.write(`<script src='../brincar/${n}.js?v=1'><\/script>`);</script>
+<script src="copia.js?v=3" onerror="deNovo()" defer></script>
 <script src="meu.js?v=13" onerror="deNovo()" defer></script>
 <script src="pagina.js" onerror="deNovo()" defer></script>
 </html>

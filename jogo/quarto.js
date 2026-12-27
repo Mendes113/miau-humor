@@ -8,7 +8,7 @@ const desenhaMat = (p, x, y, so) => { const ha = (i, j) => !'.-'.includes((p.lin
 const recorta = (x, y, w, h, faz) => { q.save(); q.beginPath(); q.rect(x, y, w, h); q.clip(); faz(); q.restore(); };
  
 const DA_CASA = 'jogo-casa', LISTA = (busca, k, ok) => (busca.get(k) || '').split(',').filter(x => ok.includes(x));
-let casa = null, loja = null, chegando = null, ganho = null, subiu = null, voo = null, mostrado = 0, guardei = 0, daVolta = null, foraDe = 0, dedoCasa = null, dormiuFora = false; 
+let casa = null, loja = null, chegando = null, ganho = null, filaGanho = [], subiu = null, voo = null, mostrado = 0, guardei = 0, daVolta = null, foraDe = 0, dedoCasa = null, dormiuFora = false; 
 const guardaCasa = () => { if (casa) { guardei = relogio; poeEm(DA_CASA, JSON.stringify(casa.e)); } };
 const partidasDe = () => Object.fromEntries(JOGOS.map(j => { let g = null; try { g = JSON.parse(le(j.guardado)); } catch { } return [j.id, g ? g.cacadas || g.partidas || 0 : 0]; })); 
 function abreCasa(agora) {
@@ -31,18 +31,18 @@ function pagaPartidas(partidas) {
  
 function voltou(r) { if (r.fora > 1) dormiuFora = true; if (r.placa) daVolta = casa.fala(r.fora, horaAgora()); return r; }
 function passoCasa(t) {
-  if (!casa) return; if (visita && agoraMesmo() - casa.e.visto <= CASA.fora_ms) casa.e.visto = agoraMesmo(); 
+  Detalhes.passo(t); if (!casa) return; if (visita && agoraMesmo() - casa.e.visto <= CASA.fora_ms) casa.e.visto = agoraMesmo(); 
   const s = !biblio && !escolha && !visita && jogo && jogo.estado(), r = voltou(casa.passo(agoraMesmo(), { aberto: !biblio && !escolha && !visita, dormindo: !!s && s.dormindo }));
   if (r.fora !== undefined || r.ganhou || t - guardei > 10000) guardaCasa();
   if (r.placa && s && !loja && !livro && !modalF() && !TelaAv.toma()) { salva(regras.e); return abre(id); } 
   if (r.ganhou && s && s.dormindo && !Andar.longe() && !loja && !livro && !TelaAv.toma() && r.fora === undefined) subiu = { n: r.ganhou, desde: t };
   if (voo && t - voo.desde > 620) voo = null; const falta = casa.e.total - TelaAv.segura() - mostrado; if (falta && !voo) mostrado += quieto || Math.abs(falta) < 3 ? falta : Math.sign(falta) * Math.ceil(Math.abs(falta) / 9);
-  if (subiu && t - subiu.desde > 1500) subiu = null; if (ganho && t - ganho.desde > 2100) ganho = null;
+  if (subiu && t - subiu.desde > 1500) subiu = null; if (ganho && t - ganho.desde > 2100) { ganho = null; mostraGanho(t); }
   if (chegando && !loja && !livro && !biblio && !escolha && !album && !flagra && !TelaAv.toma()) { const d = t - chegando.desde; if (!chegando.som && d >= (quieto ? 0 : CAI)) { chegando.som = true; som.chega(); } if (d >= (quieto ? 0 : CAI + QUICA)) { const p = chegando.peca; chegando = null; jogo.chegou(p); } }
 }
 addEventListener('pagehide', guardaCasa); addEventListener('visibilitychange', () => { if (document.hidden) guardaCasa(); });
  
-const paraOJogo = () => Andar.paraOJogo({ lar: () => { const tem = prontas(); return tem.includes('caixa') ? 'caixa' : tem.includes('caminha') ? 'caminha' : null; }, poses: n => LUGARES[n].poses, gostou: s => { const sim = casa.carinho(s); if (sim) guardaCasa(); return sim; }, recado: () => chegando ? null : casa.e.recado ? 'caixa' : casa.e.recadoDe && FRASES['peca_' + casa.e.recadoDe] ? 'peca_' + casa.e.recadoDe : null, disse: () => { if (casa.e.recado) { casa.e.recado = false; casa.e.gostou = true; } else casa.e.recadoDe = null; guardaCasa(); }, tem: p => casa.postas().includes(p), chove: contaDaChuva, ...TelaAv.paraOJogo }); 
+const paraOJogo = () => Andar.paraOJogo({ espera: () => Detalhes.segura(), lar: () => { const tem = prontas(); return Sempre.tapete() ? null : tem.includes('caixa') ? 'caixa' : tem.includes('caminha') ? 'caminha' : null; }, poses: n => LUGARES[n].poses, gostou: s => { const sim = casa.carinho(s); if (sim) guardaCasa(); return sim; }, recado: () => chegando ? null : casa.e.recado ? 'caixa' : casa.e.recadoDe && FRASES['peca_' + casa.e.recadoDe] ? 'peca_' + casa.e.recadoDe : null, disse: () => { if (casa.e.recado) { casa.e.recado = false; casa.e.gostou = true; } else casa.e.recadoDe = null; guardaCasa(); }, tem: p => casa.postas().includes(p), chove: contaDaChuva, ...TelaAv.paraOJogo }); 
  
 const CAI = 300, QUICA = 170, prontas = () => casa ? casa.postas().filter(p => (!chegando || chegando.peca !== p) && !semNoQuarto.includes(p)) : [];
  
@@ -78,11 +78,13 @@ function pintaCasa() {
 function noToqueCasa(p) { { const k = Andar.noToque(p); if (k) return k; } if (Andar.fora()) return null; if (temPlaca() && dentro(toquePlaca(), p.x, p.y)) return 'pegar'; { const k = TelaAv.noToque(p); if (k) return k; } if (dentro(toqueRonrom(), p.x, p.y)) return 'ronrom'; if (naBola(p)) return 'bolinha'; for (const i of [0, 1]) if (casa.e.chao[i] && dentro(toquePresente(i), p.x, p.y)) return 'presente' + i; if (noToqueMaleta(p)) return 'maleta'; return noToqueDiario(p) || noToqueDaCasa(p); }
 function apertaCasa(ev, p) { if (!casa || dedoCasa) return !!dedoCasa; const onde = noToqueCasa(p); if (!onde) return false; dedoCasa = { id: ev.pointerId, onde, oy }; return true; }
 function soltaCasa(ev) { if (!dedoCasa || ev.pointerId !== dedoCasa.id) return false; const { onde, oy: era } = dedoCasa, p = pontos(ev); dedoCasa = null; if (ev.type === 'pointerup' && (onde === 'maleta' || onde === 'folhinha' ? dentro(onde === 'maleta' ? toqueMaleta() : toqueFolhinha(), p.x, p.y - era + oy) : onde === 'disco' || onde === 'passaro' || onde === 'janela' || COISAS[onde] || noToqueCasa(p) === onde)) fazCasa(onde); return true; } 
+ 
+function mostraGanho(t) { const r = filaGanho.shift(); if (!r) return; ganho = { ...r, desde: t }; $('lido').textContent = RONROM.presentes.find(k => k.id === r.id).nome + (r.novo ? '' : `. Repetido: mais ${CASA[r.semana ? 'repetido_semana' : 'repetido']}`); sujo = true; }
 function fazCasa(onde) {
   if (Andar.faz(onde)) return; tocouEm(onde);
   if (TelaAv.faz(onde)) return; if (COISAS[onde]) return fazCoisa(onde);
   if (onde === 'disco') return trocaDisco(); if (onde === 'passaro') return espanta(); if (onde === 'maleta') return abreVisita(); if (onde === 'folhinha' || onde === 'areia') return abreLivro(onde); if (onde === 'ronrom') return abreLoja(); if (onde === 'pegar') { if (!casa.e.placa) return; const p = placaVolta(); voo = { s: p.s, x: p.x + 17, y: p.y + 6, desde: relogio }; $('lido').textContent = `Mais ${casa.pega()} de ronrom`; }
-  else { const r = casa.pegaPresente(+onde.at(-1)); if (!r) return; ganho = { ...r, desde: relogio }; $('lido').textContent = RONROM.presentes.find(k => k.id === r.id).nome + (r.novo ? '' : `. Repetido: mais ${CASA[r.semana ? 'repetido_semana' : 'repetido']}`); } guardaCasa(); sujo = true;
+  else { const i = +onde.at(-1), l = [casa.pegaPresente(i), casa.pegaPresente(1 - i)].filter(Boolean); if (!l.length) return; filaGanho.push(...l); if (!ganho) mostraGanho(relogio); } guardaCasa(); sujo = true;
 }
 function botoesCasa() { 
   poeEmCima($('bronrom'), toqueRonrom()); $('bronrom').setAttribute('aria-label', `Ronrom: ${casa.e.total}${casa.dobrado() ? ', em dobro' : ''}. Abrir o quarto e os presentes`);

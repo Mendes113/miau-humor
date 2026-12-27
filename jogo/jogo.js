@@ -162,7 +162,7 @@ function Jogo({ regras, agora, quieto = false, noite = () => false, salva = () =
     if (dormindo()) acorda(acordouPote); else if (ato === 'acordando') levanta = acordouPote; else if (ato !== 'terminando') { if (f.fase !== 'nada') { f.depois = null; f.fila = null; some(); } serveRacao(); } else levanta = serveRacao;
   }
   function pensa() {
-    if (ato === 'sache') return andaSache();
+    if (ato === 'sache') return andaSache(); if ((!ato || ato === 'abrindo') && casa && casa.espera && casa.espera()) { parado = t; return; } 
     if (ato === 'olhando' && f.fase === 'nada') return serve(true); 
     if (chega && t >= chega) { chega = 0; if (sentado() && !ato) diz('carinho_chega', 'desdem'); } 
     if (ato === 'abrindo') { if (t < 900) return; const longe = e.visto && real() - e.visto > 20 * 3600e3; nada(); if (demorou === 'calado') { demorou = null; return; } if (demorou) { const k = demorou; demorou = null; return diz(k, k === 'noite' || k === 'pronto' ? 'contente' : 'normal'); } 
@@ -212,6 +212,8 @@ function Jogo({ regras, agora, quieto = false, noite = () => false, salva = () =
  
     cala() { if (ato === 'abrindo') { nada(); demorou = null; } ronrona = 0; piscaG = Math.max(piscaG, t + 900); }, chama() { if (!sentado() || ato || orelha || e.fora || t < ronrona) return false; orelha = { desde: t, ate: 900 }; parado = t; return true; },
     desperta() { if (ato === 'sono') { ato = null; f.depois = null; } if (dormindo()) acorda(null); return ato === 'acordando'; }, 
+ 
+    deitaAqui() { if (!sentado() || ato) return false; f.depois = null; cama = lar; quer = cama ? R.deita(casa.poses(cama)) : R.deita(['paozinho']); parado = t; guarda(); avisa('deita', { onde: casa && casa.onde ? casa.onde(cama) : cama || 'tapete', pose: quer }); return true; },
     dorme(p) { ato = null; cama = null; quer = corpo.pose = p; corpo.k = fita(p).length - 1; corpo.desde = t; parado = t; },
     olhaPara(lado) { if (!sentado() || ato || orelha || P || mudando >= 0) return false; mira = { lado, desde: t }; ronrona = 0; parado = t; return true; }, 
     comenta(frase, cara = 'normal', ja = false) { aparte = { frase, cara, em: t, ja }; },

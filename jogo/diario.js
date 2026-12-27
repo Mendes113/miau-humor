@@ -1,5 +1,5 @@
 let livro = null; 
-const { temDiario, lugarAreia, toqueAreia, vesteDiario, doDiario, pintaDiario, noToqueDiario, toqueFolhinha, botoesDiario, abreLivro, passoLivro, apertaLivro, arrastaLivro, soltaLivro, rolaForm, popLivro, voltaDoLivro, zeraDiario, sustoDe, carinhaDaParede } = (() => {
+const { temDiario, lugarAreia, toqueAreia, vesteDiario, doDiario, pintaDiario, noToqueDiario, toqueFolhinha, botoesDiario, abreLivro, passoLivro, apertaLivro, arrastaLivro, soltaLivro, rolaForm, popLivro, voltaDoLivro, zeraDiario, sustoDe, carinhaDaParede, folhinhaDe, diaDaFolhinha } = (() => {
 const { nomesDosMeses, DIARIO, RESPOSTAS, CAMPOS, diaDe, minutoDe, dataDe, semana, domingo, conta, temIda, itensDe, vale, leDiario, limpaRespostas, hojeDe, resumo, podeMudar, guardaDia, marca, desfaz, premia } = Contas;
  
 const FALAS = { abrir: ['Anota aí. Com capricho.', 'Escreve direito. Vai pra posteridade.', 'Começa pelo meu melhor lado.', 'Eu falo, você anota.', 'Hoje tem assunto. Eu.'],
@@ -271,7 +271,9 @@ function balao(s, cx, y1, max, umaLinha, ponta = cx) {
   [[5, 3], [3, 2], [1, 1]].forEach(([n], i) => { R(AZUL, cx - 1 - (n >> 1) - 1, y + h - 1 + i, n + 2, 1); R(creme(), cx - 1 - (n >> 1), y + h - 1 + i, n, 1); }); R(AZUL, cx - 1, y + h + 2, 1, 1); ls.forEach((l, i) => noMeio(l, x + w / 2, y + 4 + i * 11, ESC));
 }
 
-const falaDele = (max, minY = 0) => { const f = livro.fala; if (!f) return; const k = gato.quadros['sentado-111']; if (oy + k.y - 34 < minY) return; f.visto = true; balao(f.s, ox + M + k.x + k.linhas[0].length - 11, oy + k.y - 3, max); };
+ 
+function falaNoAlto(y) { const f = livro.fala, g = livro.ganhou, x0 = 50, x1 = W - 28 - (g ? mede('+' + g.n) + 21 : EXEMPLO ? mede('Exemplo') + 8 : 0), k = gato.quadros['sentado-111'], c = ox + M + k.x + k.linhas[0].length - 11, m = mede(f.s) + 8 >> 1; f.visto = true; balao(f.s, Math.max(x0 + m, Math.min(x1 - m, c)), y - 2, x1 - x0 - 8, true, c); }
+const falaDele = (max, minY = 0, topo) => { const f = livro.fala; if (!f) return; const k = gato.quadros['sentado-111']; if (oy + k.y - 34 < minY) { if (lado) falaNoAlto(topo); return; } f.visto = true; balao(f.s, ox + M + k.x + k.linhas[0].length - 11, oy + k.y - 3, max); };
 const porExtenso = n => { const { d: D, m, a, s } = dataDe(n); return a === dataDe(livro.hoje).a ? `${SEMANA[s]}, ${D} ${MESES[m]}` : `${D} ${MESES[m]} ${a}`; };
 const area = () => { const cheio = !lado && W <= 160; if (cheio) return { cheio, x: -3, w: W + 6, X: 4, util: W - 8 }; const w = Math.min(lado ? 354 : 176, W - 8), x = Math.round((W - w) / 2); return { cheio, x, w, X: x + 9, util: w - 18 + (lado ? 8 : 0) }; };
 
@@ -314,11 +316,11 @@ function caixaDia(n) {
 function telaCal(T) {
   const k = resumo(e, livro.hoje), a = area(), { X, util } = a, sel = T.t === 'dia' ? T.sel : null, tela = seg(), y = tela + 21, curto = H - tela < 270, l = Math.max(17, L()), falta = !feito() && !sel, anota = 'anota:' + livro.hoje; fundo(); alto();
   if (!k.total && !sel) {
-    const s = lado ? ['Um quadradinho por dia.', 'O primeiro é o de hoje.'] : quebra('Um quadradinho por dia. O primeiro é o de hoje.', util), alt = 14 + 9 + 64 + s.length * 11 + (lado ? 8 : l + 10); papel(a.x, y, a.w, alt); let Y = y + 8; escreveEm(cabeEm(`O diário ${genero('do', 'da')} ${NOMES[id]}`, util), X, Y, VINHO); Y = grade(X, Y + 14, util, k, T) + 1; s.forEach((c, i) => escreveEm(c, X, Y + i * 11, ESC)); Y += s.length * 11; if (lado) { botao('Anotar hoje', X + util - 98, Y - 19, 90, 17, medir.perto ? null : anota); if (medir.perto) zona(anota, X + util - 98, Y - 19, 90, l, 'Anotar hoje'); } else botao('Anotar hoje', X, Y + 1, util, l, anota); return falaDele(lado ? 150 : 118, y + alt);
+    const s = lado ? ['Um quadradinho por dia.', 'O primeiro é o de hoje.'] : quebra('Um quadradinho por dia. O primeiro é o de hoje.', util), alt = 14 + 9 + 64 + s.length * 11 + (lado ? 8 : l + 10); papel(a.x, y, a.w, alt); let Y = y + 8; escreveEm(cabeEm(`O diário ${genero('do', 'da')} ${NOMES[id]}`, util), X, Y, VINHO); Y = grade(X, Y + 14, util, k, T) + 1; s.forEach((c, i) => escreveEm(c, X, Y + i * 11, ESC)); Y += s.length * 11; if (lado) { botao('Anotar hoje', X + util - 98, Y - 19, 90, 17, medir.perto ? null : anota); if (medir.perto) zona(anota, X + util - 98, Y - 19, 90, l, 'Anotar hoje'); } else botao('Anotar hoje', X, Y + 1, util, l, anota); return falaDele(lado ? 150 : 118, y + alt, y);
   }
   const topo = lado ? 9 : curto ? 5 : 7, vao = lado ? 5 : curto ? 3 : 4, corpo = topo + (lado ? 18 : k.n < 7 && k.maior > k.n ? 36 : 25) + vao + 58, leg = lado || !sel && !livro.fala, inteira = 87 + (curto ? 0 : 1), alt = corpo + (lado ? 49 : !leg ? 4 : livro.desdobra && !quieto ? 4 + Math.round((inteira - 4) * Math.min(1, (relogio - livro.desdobra) / 240)) : inteira); papel(a.x, y, a.w, alt); let Y = placar(X, y + topo, util, k) + vao; Y = grade(X, Y, util, k, T); if (leg) recorta(0, y, W, alt - 3, () => legenda(X, y + corpo + (lado ? 2 : 1), util)); 
   if (falta) { if (lado) { const Y1 = y + topo + 16; botao('Anotar hoje', X + util - 82, Y1 - 17, 74, 17, medir.perto ? null : anota); if (medir.perto) zona(anota, X + util - 82, Y1 - l, 74, l, 'Anotar hoje'); } else { const w = a.cheio ? util : 122, k = gato.quadros['sentado-111'], pe = oy + k.y + k.linhas.length + 1; if (H - 5 - l >= pe + 1) botao('Anotar hoje', a.cheio ? X : Math.round((W - w) / 2), H - 5 - l, w, l, anota); else barraNoPe('Anotar hoje', Math.min(pe, H - l), anota); } } 
-  if (sel) caixaDia(sel); else falaDele(lado ? 150 : 118, y + alt);
+  if (sel) caixaDia(sel); else falaDele(lado ? 150 : 118, y + alt, y);
 }
  
 const abas = (x, T) => { ['ontem', 'hoje'].forEach((s, i) => { const X = x + i * 37, sim = T.dia === livro.hoje - 1 + i, t = seg(); R(ESC, X, t + 2, 36, 15); R(sim ? CLARO : '#6d5f5c', X + 1, t + 3, 34, 13); noMeio(maiuscula(s), X + 18, t + 6, sim ? ESC : OSSO); zona('quando:' + s, X, 0, 36, t + Math.max(17, L()), maiuscula(s), sim); }); };
@@ -412,5 +414,5 @@ const naZona = p => { const k = livro.zonas.find(r => !r.fora && dentro(r, p.x, 
 function apertaLivro(ev, p) { if (livro.dedo || livro.indo) return; const o = naZona(p), T = topoDe(); livro.dedo = { id: ev.pointerId, onde: o, x: p.x, y: p.y, rola: T.rola || 0, andou: false }; sujo = true; }
 function arrastaLivro(ev) { const o = livro.dedo; if (!o || ev.pointerId !== o.id) return; const p = pontos(ev); if (livro.form && topoDe().t === 'anotar') { if (Math.abs(p.y - o.y) * z / d > 8 && !o.andou) { o.andou = true; o.onde = null; o.y = p.y; } if (o.andou) { topoDe().rola = Math.max(0, Math.min(livro.form.sobra, o.rola + Math.round(o.y - p.y))); sujo = true; } return; } if (topoDe().t !== 'anotar' && Math.hypot(p.x - o.x, p.y - o.y) * z / d > 10) o.andou = true; if (o.onde === 'grade' && o.andou) { topoDe().rola = Math.max(0, Math.min(livro.grade.max, o.rola + Math.round((p.x - o.x) / 6))); sujo = true; } }
 function soltaLivro(ev) { const o = livro.dedo; if (!o || ev.pointerId !== o.id) return; livro.dedo = null; sujo = true; const p = pontos(ev); if (ev.type === 'pointerup' && !o.andou && o.onde && naZona(p) === o.onde) fazLivro(o.onde, p); }
-return { temDiario, lugarAreia, toqueAreia, vesteDiario, doDiario, pintaDiario, noToqueDiario, toqueFolhinha, botoesDiario, abreLivro, passoLivro, apertaLivro, arrastaLivro, soltaLivro, rolaForm, popLivro, voltaDoLivro, zeraDiario, sustoDe, carinhaDaParede };
+return { temDiario, lugarAreia, toqueAreia, vesteDiario, doDiario, pintaDiario, noToqueDiario, toqueFolhinha, botoesDiario, abreLivro, passoLivro, apertaLivro, arrastaLivro, soltaLivro, rolaForm, popLivro, voltaDoLivro, zeraDiario, sustoDe, carinhaDaParede, folhinhaDe: folhinha, diaDaFolhinha: hojeAgora };
 })();
