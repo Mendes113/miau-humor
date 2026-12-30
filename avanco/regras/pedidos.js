@@ -35,8 +35,8 @@ const PEDIDOS = [
   { id: 'r-presentes', tipo: 'reparar', texto: 'Confira os meus presentes. Estão lá?', diz: 'Estão. Eu contei antes.', pode: p => p.presentes > 0, quando: 'se há presente guardado', sinal: 'tela', vale: d => d.qual === 'presentes' ? 1 : 0, de: 1, sabe: 'abreLoja() em quarto.js, aba dos presentes' },
   { id: 'r-maleta', tipo: 'reparar', texto: 'Olhe a minha maleta. Só olhe.', diz: 'Olhou. Guarda no lugar.', pode: sim, sinal: 'tela', vale: d => d.qual === 'maleta' ? 1 : 0, de: 1, sabe: "abreVisita() em maleta.js, marcaLista('maleta')" },
   { id: 'r-comodo', tipo: 'reparar', texto: 'Me visite em outro cômodo.', diz: 'Achou. Aqui eu também mando.', pode: p => p.abertos.length > 1, quando: 'se há outro cômodo aberto', sinal: 'comodo', vale: d => d.id !== 'quarto' ? 1 : 0, de: 1, sabe: 'a troca de cômodo, que a frente 4 liga' },
-  { id: 'r-pisca', tipo: 'reparar', texto: 'Espere eu piscar devagar.', diz: 'Era para você. Não espalha.', pode: p => p.tem('jeito:pisca'), quando: 'do nível 7 em diante', sinal: 'pisca', vale: sim, de: 1, sabe: 'o piscar do nível 7, que a frente 4 liga' },
-  { id: 'r-nome', tipo: 'reparar', texto: 'Me chame pelo nome. Uma vez.', diz: 'Uma vez basta. Vir é outra conversa.', pode: p => p.tem('jeito:nome'), quando: 'do nível 10 em diante', sinal: 'nome', vale: sim, de: 1, sabe: 'o toque no nome do nível 10, que a frente 4 liga' },
+  { id: 'r-pisca', tipo: 'reparar', texto: 'Espere eu piscar devagar.', diz: 'Era para você. Não espalha.', pode: p => p.tem('jeito:pisca'), quando: 'do nível 10 em diante', sinal: 'pisca', vale: sim, de: 1, sabe: 'o piscar do nível 10, que a frente 4 liga' },
+  { id: 'r-nome', tipo: 'reparar', texto: 'Me chame pelo nome. Uma vez.', diz: 'Uma vez basta. Vir é outra conversa.', pode: p => p.tem('jeito:nome'), quando: 'do nível 12 em diante', sinal: 'nome', vale: sim, de: 1, sabe: 'o toque no nome do nível 12, que a frente 4 liga' },
 ];
  
 const UMA = ['j-cade', 'j-caixa', 'j-unha', 'j-quebra'], AFAGO = ['cabeca', 'peito', 'orelha', 'dobro'], DORMIR = ['r-sono', 'r-onde', 'r-acorda'], ANOTAR = ['r-diario', 'r-comi'];
@@ -45,7 +45,7 @@ const DA_LISTA = { pote: ['refeicao'], carinho: AFAGO, jogo: UMA, presente: ['r-
 const daLista = (l, c) => { if (l.acabou()) return { ja: [], logo: [] }; const n = l.capitulo(), falta = k => l.linhas(k, c).filter(x => !x.pronta && x.n < x.de).map(x => x.id), segredo = id => id === 'ultima' && !l.soFalta(id), a = falta(n); let b = []; try { b = falta(n + 1); } catch { } 
   return { ja: a.filter(id => !segredo(id)), logo: a.filter(segredo).concat(b) }; };
 const NIVEL_PEDIDOS = 5, comecaPedidos = ({ contrato, nivel }) => !!contrato || nivel >= NIVEL_PEDIDOS;
-const TIPOS = ['cuidado', 'jogo', 'reparar'], PAGA = 60, PEIXINHO = { cuidado: 1 }, diaDe = ms => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
+const TIPOS = ['cuidado', 'jogo', 'reparar'], PAGA = 60, diaDe = ms => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
 const nada = { sache: false, fome: false, diario: false, flagra: false, trilha: false, jogos: [], pecas: 0, presentes: 0, fotos: 0, abertos: ['quarto'], soCade: false, tem: () => false, lista: null };
  
 function Pedidos({ guardado = null, agora, pode = {}, sorte = Math.random } = {}) {
@@ -62,7 +62,7 @@ function Pedidos({ guardado = null, agora, pode = {}, sorte = Math.random } = {}
     TIPOS.forEach((tipo, i) => { dia[i] ||= tira(da.filter(x => x.tipo === 'reparar' && !ja.has(x.id) && !dia.some(y => y && (y === x || y.sinal === x.sinal && x.sinal !== 'tela')))) || tira(da.filter(x => x.tipo === tipo)); });
     e.hoje = dia.filter(Boolean).map(x => ({ id: x.id, n: 0, viu: [], feito: false }));
   }
-  const linha = x => { const p = acha(x.id); return { id: p.id, tipo: p.tipo, texto: p.texto, diz: p.diz, n: Math.min(p.de, Math.floor(x.n)), de: p.de, pronta: x.feito, paga: PAGA, peixinho: PEIXINHO[p.tipo] || 0, jogo: p.jogo || null }; };
+  const linha = x => { const p = acha(x.id); return { id: p.id, tipo: p.tipo, texto: p.texto, diz: p.diz, n: Math.min(p.de, Math.floor(x.n)), de: p.de, pronta: x.feito, paga: PAGA, jogo: p.jogo || null }; };
   if (Number.isFinite(agora)) vira(agora);
   return { e, hoje: (t, p) => { if (Number.isFinite(t)) vira(t, p); return e.hoje.map(linha); }, acabou: () => e.hoje.length > 0 && e.hoje.every(x => x.feito),
  

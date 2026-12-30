@@ -2,10 +2,10 @@
  
 const COMODOS = [
   { id: 'quarto', nome: 'Quarto' },
-  { id: 'cozinha', nome: 'Cozinha', nivel: 6, peixinhos: 6, ronrom: 1500 },
-  { id: 'varanda', nome: 'Varanda', nivel: 12, peixinhos: 12, ronrom: 12000 },
-  { id: 'banheiro', nome: 'Banheiro', nivel: 20, peixinhos: 18, ronrom: 24000 },
-  { id: 'lavanderia', nome: 'Lavanderia', nivel: 25, peixinhos: 24, ronrom: 28000 },
+  { id: 'cozinha', nome: 'Cozinha', nivel: 4 },
+  { id: 'varanda', nome: 'Varanda', nivel: 9 },
+  { id: 'banheiro', nome: 'Banheiro', nivel: 15 },
+  { id: 'lavanderia', nome: 'Lavanderia', nivel: 21 },
 ];
  
  
@@ -23,13 +23,11 @@ function Comodos({ guardado = null } = {}) {
   const aberto = id => id === 'quarto' || id in e.abertos, abertos = () => COMODOS.filter(c => aberto(c.id)).map(c => c.id);
   const peixinhos = (daTrilha = 0) => inteiro(daTrilha) + e.cuidado.n;
  
-  function falta(id, tem0) { const c = COMODOS.find(c => c.id === id); if (!c || aberto(id)) return null; const tem = { ...tem0, peixinhos: peixinhos(tem0 && tem0.peixinhos) }, l = k => ({ tem: Math.min(tem[k] || 0, c[k]), pede: c[k], ok: (tem[k] || 0) >= c[k] }), r = { nivel: l('nivel'), peixinhos: l('peixinhos'), ronrom: l('ronrom') }, vez = proxima() === id; return { ...r, vez, pode: vez && r.nivel.ok && r.peixinhos.ok && r.ronrom.ok }; }
+  function falta(id, tem) { const c = COMODOS.find(c => c.id === id); if (!c || aberto(id)) return null; const n = tem && tem.nivel || 0, nivel = { tem: Math.min(n, c.nivel), pede: c.nivel, ok: n >= c.nivel }, vez = proxima() === id; return { nivel, vez, pode: vez && nivel.ok }; }
   const proxima = () => { const c = COMODOS.find(c => !aberto(c.id)); return c ? c.id : null; };
   return { e, aberto, abertos, proxima, falta, peixinhos,
  
-    ganha(dia) { if (!dia || e.cuidado.dia === dia) return 0; e.cuidado = { n: e.cuidado.n + 1, dia }; return 1; },
- 
-    abre(id, tem, agora = 1) { const f = falta(id, tem || {}); if (!f || !f.pode) return null; e.abertos[id] = agora || 1; return { custa: f.ronrom.pede }; },
+    abre(id, tem, agora = 1) { const f = falta(id, tem); if (!f || !f.pode) return null; e.abertos[id] = agora || 1; return { custa: 0 }; },
     cantos: id => CANTOS.filter(c => c.comodo === id).map(c => ({ ...c, tem: c.id in e.cantos })),
  
     arruma(id, tem, agora = 1) { const c = CANTOS.find(c => c.id === id); if (!c || id in e.cantos || !aberto(c.comodo) || (c.volta || 0) > (tem && tem.voltas || 0) || !((tem && tem.ronrom || 0) >= c.ronrom)) return null; e.cantos[id] = agora || 1; return { custa: c.ronrom }; } };

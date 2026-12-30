@@ -1,6 +1,6 @@
 const Sons = (() => {
   const BASE = new URL('arquivos/', document.currentScript.src).href, CHAVE = 'pet-mudo'; 
-  const SO_UM = ['voz', 'voz-tigrinho', 'musica', 'bocejo', 'respiracao', 'bote', 'acerto', 'erro', 'poeira', 'cadarco', 'mariposa', 'petisco', 'nivel'], FOLGA = .25, CASA = .4;
+  const SO_UM = ['voz', 'voz-tigrinho', 'musica', 'bocejo', 'respiracao', 'bote', 'acerto', 'erro', 'poeira', 'cadarco', 'mariposa', 'petisco', 'nivel', 'miado-curto-2', 'miado-forte-2', 'ronronar-mimo-2'], FOLGA = .25, CASA = .4;
   const VOLTA = { ronronar: [5.6, 6.6], 'ronronar-tigrinho': [6.4, 5.93], respiracao: [8, 8], manha: [14, 14], tarde: [10, 10], noite: [10, 10], musica: [160 / 3, 160 / 3] }; 
   const GRUPO = { fala: ['voz-tigrinho', 'voz'], outros: ['ronronar-tigrinho', 'ronronar', 'miado', 'resmungo', 'bocejo', 'saco', 'racao', 'mastigar', 'respiracao', 'manha', 'tarde', 'noite', 'brisa', 'lampada', 'musica'] };
   const LETRA = .052, PONTO = .42, VIRGULA = .24, INICIO = .06; 
@@ -53,7 +53,7 @@ const Sons = (() => {
     const prontos = {}, usa = n => prontos[n] ||= baixa(n).then(b => ctx.decodeAudioData(b.slice(0))).catch(e => { delete prontos[n]; throw e; });
     const saida = ctx.createGain(), fundo = ctx.createGain(); fundo.connect(saida); saida.connect(ctx.destination);
  
-    const torneira = para => { const g = ctx.createGain(); g.connect(para); return g; }, cSons = torneira(saida), cVoz = torneira(saida), cMusica = torneira(fundo), cCorpo = torneira(fundo), pista = torneira(saida), DE = { sons: [cSons, cCorpo], voz: [cVoz], musica: [cMusica, pista] }, BOCA = ['miado', 'resmungo', 'bocejo'];
+    const torneira = para => { const g = ctx.createGain(); g.connect(para); return g; }, cSons = torneira(saida), cVoz = torneira(saida), cMusica = torneira(fundo), cCorpo = torneira(fundo), pista = torneira(saida), DE = { sons: [cSons, cCorpo], voz: [cVoz], musica: [cMusica, pista] }, BOCA = ['miado', 'resmungo', 'bocejo', 'miado-curto-2', 'miado-forte-2'];
     const curtos = new Set(), voltas = {}, avisa = e => console.warn('som:', e.message); let falando = null;
  
     const inicio = b => { if (b.inicio === undefined) { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .002) i++; b.inicio = i === d.length ? 0 : Math.max(0, i / b.sampleRate - .003); } return b.inicio; };
@@ -83,16 +83,18 @@ const Sons = (() => {
         }).catch(avisa), para(t = ctx.currentTime) { corte = t; for (const [f, s] of fila) if (f > t) s.para(t); if (falando === esta) falando = null; if (fila.length && fim > t) { fundo.gain.cancelScheduledValues(t); fundo.gain.setTargetAtTime(1, t, .3); } } };
         return falando = esta;
       },
-      volta(nome, sim, { em = ctx.currentTime, gato = 'rajado', volume = 1, entra = .5, sai = .5, arq, dura } = {}) { 
-       
+      volta(nome, sim, { em = ctx.currentTime, gato = 'rajado', volume = 1, entra = .5, sai = .5, arq, dura, antes } = {}) { 
+ 
         const v = voltas[nome] ||= { ligada: false }; if (v.ligada === sim) return; v.ligada = sim; if (sim) { v.volume = volume; v.gato = gato; }
         if (!sim) { v.apaga?.(em, sai); v.apaga = null; return; }
-        const j = jeito, qual = nome === 'ronronar' ? do_(nome, gato) : nome, vez = v.vez = {}; let s, g, fimEm = null;
-        v.apaga = (t, d) => { fimEm = [t, d]; if (g) { t = Math.max(t, ctx.currentTime); g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, d / 4); s.stop(t + d * 1.8); } };
+        const j = jeito, qual = nome === 'ronronar' ? do_(nome, gato) : nome, vez = v.vez = {}; let s, g, abre = null, fimEm = null;
+        v.apaga = (t, d) => { fimEm = [t, d]; if (g) { t = Math.max(t, ctx.currentTime); for (const [f, h] of abre ? [[s, g], abre] : [[s, g]]) { h.gain.cancelScheduledValues(t); h.gain.setTargetAtTime(0, t, d / 4); f.stop(t + d * 1.8); } } };
         const apaga = v.apaga;
-        return usa(arq || arquivo(qual, j)).then(b => {
+        return Promise.all([usa(arq || arquivo(qual, j)), antes && Promise.race([usa(antes.nome), dorme(300)]).catch(() => null)]).then(([b, c]) => {
           if (fimEm && fimEm[0] <= ctx.currentTime) return; const t = Math.max(em, ctx.currentTime); s = ctx.createBufferSource(); g = ctx.createGain(); s.buffer = b; s.loop = true; s.loopStart = FOLGA; s.loopEnd = FOLGA + (dura || VOLTA[qual][+(j === 'b')]);
-          g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(volume, t, entra / 4); s.connect(g).connect(nome === 'musica' ? cMusica : nome === 'ronronar' || nome === 'respiracao' ? cCorpo : cSons); s.start(t, FOLGA); s.onended = () => g.disconnect(); if (fimEm) apaga(...fimEm);
+          const para = nome === 'musica' ? cMusica : nome === 'ronronar' || nome === 'respiracao' ? cCorpo : cSons, t1 = t + (c ? antes.ate : 0); g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(volume, t1, (c && antes.entra || entra) / 4); s.connect(g).connect(para); s.start(t1, FOLGA);
+          if (c) { const f = ctx.createBufferSource(), h = ctx.createGain(); f.buffer = c; h.gain.setValueAtTime(antes.volume, t); f.connect(h).connect(para); f.start(t); f.onended = () => h.disconnect(); abre = [f, h]; }
+          s.onended = () => g.disconnect(); if (fimEm) apaga(...fimEm);
         }).catch(e => { avisa(e); if (v.vez === vez) v.ligada = false; });
       },
       ronrona(sim, o) { return eu.volta('ronronar', sim, { entra: .7, sai: .7, ...o }); },

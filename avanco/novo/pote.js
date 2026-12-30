@@ -1,6 +1,6 @@
 (raiz => {
 const ENCHE = [300, 700], CHEGA = 2400, CALMA = 1800, INSISTE = 800, OLHA_DE = 1000, PARADA = 9000, NOME = [2300, 4500], VOO = 520, QUANTOS = 5, NO_VIDRO = [71, 62, 108, 98];
-const TEXTO = { titulo: 'O pote de fora', vem: 'Outro gato vem comer.', casa: s => `Só quando sobrar. ${s} ficam para a casa.`, porta: s => `Só quando sobrar. ${s} ficam para a próxima porta.`, hoje: s => `Quem veio hoje: ${s}.`, vieram: s => `Já vieram: ${s}.`, enche: 'Encher' };
+const TEXTO = { titulo: 'O pote de fora', vem: 'Outro gato vem comer.', casa: s => `Só quando sobrar. ${s} ficam para a casa.`, hoje: s => `Quem veio hoje: ${s}.`, vieram: s => `Já vieram: ${s}.`, enche: 'Encher' };
 const remenda = (ls, s) => { if (!s) return ls; const r = ls.slice(); for (const p of s.split(';')) { const a = p.indexOf(','), b = p.indexOf(',', a + 1), y = +p.slice(0, a), x = +p.slice(a + 1, b), t = p.slice(b + 1); r[y] = r[y].slice(0, x) + t + r[y].slice(x + t.length); } return r; };
 raiz.PoteNaJanela = (P, D) => {
   const { pote } = D; let aberto = false, abriu = 0, encheu = null, recem = false, ms = null, calmo = 0, ult = null, dito = -1e9, pediu = -1e9, zonas = [], quieto = false, livre = false, nomes = '';
@@ -32,8 +32,8 @@ raiz.PoteNaJanela = (P, D) => {
   }
  
   const cartao = a => {
-    const t = D.tem(), pode = pote.pode(t, D.dia()), hoje = pote.e.dia === D.dia(), guarda = Math.max(POTE.fica, t.proxima || 0), vieram = Object.keys(pote.e.visitas).filter(g => !(hoje && g === pote.e.ultimo)).map(D.nome), [vx, chao] = a.emCena(NO_VIDRO[0] - 18, 128);
-    const mede_ = w => { const linhas = [...quebra(hoje ? TEXTO.hoje(D.nome(pote.e.ultimo)) : TEXTO.vem, w - 12).map(s => [s, ESC]), ...(vieram.length ? quebra(TEXTO.vieram(vieram.join(', ')), w - 12).map(s => [s, FRACA]) : []), ...(!hoje && !pode ? quebra(TEXTO[t.proxima > POTE.fica ? 'porta' : 'casa'](P.mil(guarda)), w - 12).map(s => [s, FRACA]) : [])]; return { w, linhas, h: 19 + linhas.length * 10 + (hoje ? 2 : pode ? 22 : 15), pode, hoje }; };
+    const t = D.tem(), pode = pote.pode(t, D.dia()), hoje = pote.e.dia === D.dia(), vieram = Object.keys(pote.e.visitas).filter(g => !(hoje && g === pote.e.ultimo)).map(D.nome), [vx, chao] = a.emCena(NO_VIDRO[0] - 18, 128);
+    const mede_ = w => { const linhas = [...quebra(hoje ? TEXTO.hoje(D.nome(pote.e.ultimo)) : TEXTO.vem, w - 12).map(s => [s, ESC]), ...(vieram.length ? quebra(TEXTO.vieram(vieram.join(', ')), w - 12).map(s => [s, FRACA]) : []), ...(!hoje && !pode ? quebra(TEXTO.casa(P.mil(POTE.fica)), w - 12).map(s => [s, FRACA]) : [])]; return { w, linhas, h: 19 + linhas.length * 10 + (hoje ? 2 : pode ? 22 : 15), pode, hoje }; };
     if (!a.lado) { const c = mede_(Math.min(a.W - 4, 126)); return { ...c, x: Math.round((a.W - c.w) / 2), y: Math.min(a.H - c.h - 4, chao) }; }
  
     const c = mede_(Math.min(a.lado.w, 126)), y = a.seg + a.l + 4, e = Math.min(126, vx - 78); if (y + c.h > a.fala && e >= 100) { const m = mede_(e); return { ...m, x: vx - m.w, y: a.seg + 3 }; } return { ...c, x: a.lado.x + Math.max(0, a.lado.w - c.w >> 1), y: Math.max(a.seg + 3, Math.min(y, a.fala - c.h - 2)) };

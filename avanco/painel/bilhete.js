@@ -22,7 +22,7 @@ raiz.BilheteAvanco = (P, { pata = null } = {}) => {
       if (p === dia) { P.dir('' + p.paga, x + w - 5, yy, '#7d786b'); ronrom(x + w - 16 - mede('' + p.paga), yy - 1); if (!p.pronta) zDia = { k: 'dia', s: `Fase do dia: ${p.nome}. ${p.texto} Mais ${p.paga} de ronrom. Jogar`, x0: x, y0: yy - 2, x1: x + w, y1: Math.max(yy - 2 + l, y + h), vis: [x, yy - 2, w, ls.length * 10 + 4] }; }
       if (p.de > 1 && !p.pronta && p.n) P.dir(`${p.n} de ${p.de}`, x + w - 5, yy + (ls.length - 1) * 10, '#7d786b');
       if (agora && pata && !quieto && u > 220 && u < 1300) { const vem = 1 - suave((u - 220) / 200), vai = suave((u - RISCO[1]) / 220), X = (px ?? (u < RISCO[0] + 40 ? x + 17 : x + 17 + mede(ls.at(-1)))) + (vem + vai) * (w + 30), Yp = px === null ? u < RISCO[0] + 40 ? yy + 4 : yy + 4 + (ls.length - 1) * 10 : py; agoraPata = () => recorta(x, Y, w, h, () => { q.save(); q.translate(Math.round(X), Math.round(Yp)); q.rotate(-Math.PI / 2); q.drawImage(pata, -MEIO_PATA[0], -MEIO_PATA[1]); q.restore(); }); }
-      if (agora && !fila.pago && u > (quieto ? 0 : PAGA_EM)) { fila.pago = true; fila.push({ paga: p.paga, x: x + w - 30, y: yy }, { diz: p.diz }); } if (agora && p.peixinho && u > (quieto ? 0 : PAGA_EM)) P.peixe(x + w - 14, yy + (ls.length - 1) * 10, true); yy += ls.length * 10 + vao;
+      if (agora && !fila.pago && u > (quieto ? 0 : PAGA_EM)) { fila.pago = true; fila.push({ paga: p.paga, x: x + w - 30, y: yy }, { diz: p.diz }); } yy += ls.length * 10 + vao;
     }
     if (agoraPata) { agoraPata(); agoraPata = null; } q.globalAlpha = 1; const z = P.zona(l, 'pedidos', 'Fechar o bilhete', x, Y, w, h); return u > 300 && !qual ? zDia ? [z, zDia] : [z] : [];
   }

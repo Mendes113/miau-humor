@@ -22,7 +22,7 @@ const vozDaReceita = r => r.desenho !== 'rajado' ? r.desenho : r.idoso ? 'rajado
 const pegando = {}, pega = src => pegando[src] ||= new Promise((ok, no) => { let n = 0; const tenta = () => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); if (++n < 3) return setTimeout(tenta, 500 * 2 ** n); delete pegando[src]; no(Error('nao chegou ' + src)); }; document.head.append(s); }; tenta(); });
 const pegaDesenho = n => Promise.all([pega('monte/cores.js' + VERSAO_MONTE), window.GATOS && GATOS[n] ? null : pega(`gatos/${n}.js` + VERSAO_MONTE), pega(`monte/${n}.js` + VERSAO_MONTE)]);
 async function fazMeu() { const r = meu; await pegaDesenho(r.desenho); if (meu !== r) return false; if (!CORES[r.desenho].some(c => c.id === r.cor)) { usaMeu(null); return false; } if (!GATOS.meu) GATOS.meu = monta(r, GATOS, MONTE_DADOS); return true; } 
-function carregaMeu() { if (!meu) return abreEscolha(); fazMeu().then(foi => { if (foi) abre('meu'); else if (escolha) { escolha.qual = null; escolha.indo = false; sujo = true; } else abreEscolha(); }, deNovo); }
+function carregaMeu() { if (!meu) return Avanco.podeTrocar() ? abreEscolha() : carrega('rajado'); fazMeu().then(foi => { if (foi) abre('meu'); else if (escolha) { escolha.qual = null; escolha.indo = false; sujo = true; } else abreEscolha(); }, deNovo); }
 async function abreMontagem(modo) {
   if (!escolha || escolha.indo || escolha.abrindo || monte) return; const E = escolha; E.abrindo = true;
   try { await Promise.all([pega('monte/monte.js' + VERSAO_MONTE), pega('monte/vitrine.js' + VERSAO_MONTE), pegaDesenho(modo === 'B' ? meu.desenho : 'rajado')]); if (escolha === E && !monte) abreMonte(modo); }

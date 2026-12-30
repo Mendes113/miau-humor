@@ -150,7 +150,7 @@ function Jogo({ regras, agora, quieto = false, noite = () => false, salva = () =
  
   let ato = 'abrindo', parado = 0, reclamou = false, disse = {}, brabo = -1e9, mordida = 0, mastiga = false, levanta = null, bocado = 0, gosta = false, pulou = false, chega = 0;
  
-  const mostraQuadro = () => { if (ensina && ensina.falta() && sentado() && !ato) { ensina.feito(); diz('quadro', 'normal'); } };
+  const mostraQuadro = () => { if (ensina && ensina.falta() && sentado() && !ato) { ensina.feito(); diz(ensina.fala || 'quadro', 'normal'); } };
   const nada = () => { ato = null; parado = t; };
   function serve(come) { levanta = null; reclamou = false; if (!e.pote) return nada(); if (casa && casa.aoPote && casa.aoPote()) muda(); ato = come === true || R.comFome(real()) ? 'comer' : 'cheirar'; quer = 'comer'; mordida = 0; mastiga = false; bocado = 0; }
  
@@ -233,7 +233,7 @@ function Jogo({ regras, agora, quieto = false, noite = () => false, salva = () =
     chegou(peca) { parado = t; if (ato === 'sache') return; if (ato === 'sono') { ato = null; f.depois = null; } if (dormindo() && (casa.recado() || !cama && (peca === 'caixa' || peca === 'caminha'))) acorda(casa.recado() ? null : () => diz('acordou', 'sono')); },
     estado: () => ({ lugar: lugar(), porDizer: !!aparte, ato, quer, pose: corpo.pose, k: corpo.k, fala: f.fase, cara: f.cara, frase: f.frase, saco: s.fase, pote: e.pote, sache: S ? S.fase : null, fome: S && !S.lambe && S.fase !== 'lambe' ? S.fome : Math.round(R.fome(real())), gasto: S && S.fase !== 'lambe' ? S.gasto : +R.gasto(real()).toFixed(1), fora: S && S.fase !== 'lambe' ? S.fora : e.fora, dormindo: !!dormindo() && !!chegou(), t,
  
-      sonho: t - sonhou < 900, gosta: t < ronrona && t > 420 && !corpo.pose || gosta && !orelha && !e.fora && t - mao < (gesto && gesto.alvo === 'gato' ? 1500 : 350), orelha: !!orelha, bocado: corpo.pose === 'comer' ? bocado : 0, pulou, mia: !!miando(), pidao: olhoDePidao(), comFome: R.comFome(real()), inspira: !!corpo.pose && (t - corpo.desde) / 1000 >= .4 && ((t - corpo.desde) / 1000 - .4) % 4 < .12 }),
+      sonho: t - sonhou < 900, gosta: t < ronrona && t > 420 && !corpo.pose || gosta && !orelha && !e.fora && t - mao < (gesto && gesto.alvo === 'gato' ? 1500 : 350), mao: t - mao < 1500, orelha: !!orelha, bocado: corpo.pose === 'comer' ? bocado : 0, pulou, mia: !!miando(), pidao: olhoDePidao(), comFome: R.comFome(real()), inspira: !!corpo.pose && (t - corpo.desde) / 1000 >= .4 && ((t - corpo.desde) / 1000 - .4) % 4 < .12 }),
   };
   function largou() { s.virado = true; if (e.pote === 2) { volta(); s.virado = false; jaCheio(); } else vaiVirar(); }
   function jaCheio() { if (dormindo()) acorda(acordouPote); else if (sentado() && !ato) { if (f.fase !== 'nada') some(); serveRacao(); } }

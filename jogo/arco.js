@@ -1,5 +1,5 @@
 let arco = null; 
-const { maoDaAula, abreArco, passoArco, pintaArco, chaveArco, apertaArco, soltaArco, popArco, voltaDoArco, premiosNoQuarto, vestePremios, pintaLista, ondeLista, tocaLista, abasDaLoja, sobraDaLista, zeraLista, nomePassa, listaDe, abrePapel, abreAjustes, luzDoArco, vibra, nomeNaTela, antesDoFlagra, noQuartoAgora, papelDoArco, naParede, papelAgora, pedeDaLista, maozinha, chamaDaLista, zonaDaLista, tocaPapelDaLista } = (() => {
+const { soltaAbertura, abreConvite, imagemDoNome, maoDaAula, abreArco, passoArco, pintaArco, chaveArco, apertaArco, soltaArco, popArco, voltaDoArco, premiosNoQuarto, vestePremios, pintaLista, ondeLista, tocaLista, abasDaLoja, sobraDaLista, zeraLista, nomePassa, listaDe, abrePapel, abreAjustes, luzDoArco, vibra, nomeNaTela, antesDoFlagra, noQuartoAgora, papelDoArco, naParede, papelAgora, pedeDaLista, maozinha, chamaDaLista, zonaDaLista, tocaPapelDaLista } = (() => {
 const LISTA_EM = 'jogo-lista', PAPEL = '#fbf5e6', PAUTA = '#e3d8bd', MUDO = '#7d786b', FRACO = '#c9cfc2', TINTA_RISCO = '#b0604f';
 const seg = () => Math.ceil($('topo').offsetHeight * d / z), dedo44 = () => Math.ceil(44 * d / z), ela = () => !!ELA[id], suave = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, conta3 = (a, b, u) => Math.round(a + (b - a) * suave(u));
 let lista = null, novaDeFato = false, olhar = 0, bilhetes = [], bilhete = null, passando = null, brilho = null, aula = null, agrado = 0, ultimoT = 0;
@@ -28,7 +28,7 @@ function confereLista() {
  
 const feitos = {};
 function coresDosOlhos() { if (!id || !gato || !gato.cor || !gato.cor.y) return null; const c = gato.cor, um = [c.y, c.g]; return [um, um]; } 
-const pintaNome = (cx, y, olhos, partes = 3) => pintaLogo(q, cx, y, { ...olhos, partes, cores: coresDosOlhos() }), olhosEm = (t, curto) => quieto ? { fecha: 0, olha: 0 } : olhosDoLogo(Math.max(0, t), curto);
+const pintaNome = (cx, y, olhos, partes = 3) => { pintaLogo(q, cx, y, { ...olhos, partes, cores: coresDosOlhos() }); if (COMPLEMENTO && partes > 2) linhaDoNome(COMPLEMENTO, cx, y + LOGO.h + 2); }, ALTO_NOME = LOGO.h + (COMPLEMENTO ? 13 : 0), olhosEm = (t, curto) => quieto ? { fecha: 0, olha: 0 } : olhosDoLogo(Math.max(0, t), curto);
 const meioDoQuarto = () => lado ? ox + M + 72 : Math.round(W / 2);
 
  
@@ -38,12 +38,16 @@ const CENAS_ABRE = [[900, 0], [1010, 1], [1130, 2], [1900, 3], [1970, 2], [2040,
 function pintaRabo(sai, mexe) { recorta(ox + M + SOFA, oy + 174, 40, 38, () => { q.globalAlpha = .86; for (let i = 0; i < 21; i++) { const x = ox + M + SOFA + i - sai, y = oy + 205 - Math.round(Math.max(0, i - 6) ** 1.55 * (mexe ? .27 : .18)), g = i > 19 ? 2 : i > 18 ? 4 : i > 9 ? 6 : 5; R('#17141f', x, y - (g >> 1), 1, g); } q.globalAlpha = 1; }); }
 function abreArco() { arco = { t: 'abre', desde: relogio, sala: Cena(SALA, null, RONROM), zonas: [], toca: null }; for (const b of DO_QUARTO) $(b).hidden = true; $('tela').setAttribute('aria-label', `${NOME_DO_JOGO}. Toque para começar`); comeca(); arco.zonas = [{ k: 'comeca', x0: 0, y0: 0, x1: W, y1: H }]; }
 const luzDoArco = l => { if (!arco || arco.t !== 'abre') return l; l.ab = arco.luz ? 1 : 0; l.lz = l.lz.map(() => 0); l.luz += 'abre' + l.ab; l.sala += l.luz; return l; };
+ 
+function entraNoQuarto() { if (Avanco.podeTrocar() || busca.has('escolha')) return abreEscolha(); arco = { t: 'saiu', zonas: [] }; passouNome = true; lembra('rajado'); carrega('rajado'); }
+ 
+const abreConvite = () => abreTela({ t: 'pergunta', convite: true, volta: 'agoraNao', texto: ['O seu gato já pode morar aqui.', '', 'Se ficar para depois, é no quadro da parede.'], botoes: [['montaMeu', 'Montar o meu gato', 1], ['agoraNao', 'Agora não', 0]] });
 function passoAbre(t) {
   const A = arco, u = quieto ? 1e5 : t - A.desde, luz = u >= LUZ_EM, e = A.sala.estado({ hora: 22, t: t / 1000, quieto, frente: true, pote: 0 }); oy = oyBase; escuro = 1;
   const n = e.lz.length, acesas = Math.floor((u - LUZ_EM - 350) / 60); e.ab = luz ? 1 : 0; A.luz = luz; e.lz = e.lz.map((_, i) => i < acesas ? 1 : 0); if (acesas >= n) som.quarto(horaAgora(), e, t); e.luz += 'abre' + luz + Math.min(n, acesas); e.sala += e.luz; e.chave = e.sala;
   if (e.chave !== antesSala) { antesSala = e.chave; img.data.set(A.sala.pinta(e)); pq.putImageData(img, 0, 0); sujo = true; }
   const passo = CENAS_ABRE.find(([ate]) => u < ate), olho = passo ? passo[1] : 0, foge = olho === 4 ? Math.round(36 * Math.max(0, (u - FOGE[0]) / (FOGE[1] - FOGE[0])) ** 1.7) : 0, r = u - LUZ_EM, rabo = r >= 0 && r < RABO[1] ? 1 + Math.round(22 * suave((r - RABO[0]) / (RABO[1] - RABO[0]))) : 0, mexe = r > 330 && r < 480 || r > 620 && r < 740, veu = u < LUZ_EM ? .82 : u < LUZ_EM + 90 ? .5 : u < LUZ_EM + 200 ? .2 : 0, peca = u < NOME_EM ? 0 : u < NOME_EM + 180 ? 1 : u < NOME_EM + 360 ? 2 : 3, sobe = quieto ? 0 : Math.round(5 * (1 - suave((u - NOME_EM) / 500))), pisca = u >= TOQUE_EM && (quieto || Math.floor((u - TOQUE_EM) / 650) % 3 !== 2), fim = A.saiu ? Math.min(1, (t - A.saiu) / (quieto ? 1 : 380)) : 0, olhos = olhosEm(u - NOME_EM - 360);
-  const nova = ['abre', olho, foge, rabo, mexe, veu, peca, sobe, pisca, olhos.fecha, olhos.olha, Math.ceil(fim * 5), dedo].join(); if (fim >= 1) { arco = null; botaoArco([]); antes = antesSala = ''; return abreEscolha(); } if (nova === antes && !sujo) return; antes = nova; sujo = false;
+  const nova = ['abre', olho, foge, rabo, mexe, veu, peca, sobe, pisca, olhos.fecha, olhos.olha, Math.ceil(fim * 5), dedo].join(); if (fim >= 1) { arco = null; botaoArco([]); antes = antesSala = ''; return entraNoQuarto(); } if (nova === antes && !sujo) return; antes = nova; sujo = false;
   fundo(); if (rabo) pintaRabo(rabo - 1, mexe); if (veu) { q.globalAlpha = veu; R('#0d0c18', 0, 0, W, H); q.globalAlpha = 1; } const cx = meioDoQuarto(), y = lado ? Math.max(seg() + 6, oy + 38) : Math.max(seg() + 14, oy + 30);
   if (olho) recorta(ox + M + SOFA, oy + 190, 80, 24, () => { for (const k of [0, 1]) icone(OLHOS[olho], ox + M + 44 + k * 17 - foge, oy + 198 - (foge >> 2) % 2, COR_OLHO); });
   if (peca) { q.globalAlpha = .18 * peca; R('#0d0c18', 0, 0, W, H); q.globalAlpha = 1; pintaNome(cx, y + sobe, olhos, peca); }
@@ -51,7 +55,7 @@ function passoAbre(t) {
   if (fim) { q.globalAlpha = Math.ceil(fim * 5) / 5; R('#0d0c18', 0, 0, W, H); q.globalAlpha = 1; } mostra(); botaoArco([['comeca', 'Toque para começar']]);
 }
  
-function linhaDoNome(s, cx, y, forte = true) { const x = Math.round(cx - mede(s) / 2), era = q, c = feitos['l' + s + forte] ||= (() => { const c = novo(mede(s) + 4, 14); q = c.getContext('2d'); for (const [a, b] of [[-1, 1], [0, 2], [1, 1], [0, 1]]) escreveEm(s, 2 + a, 3 + b + 1, '#7b3f38'); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) escreveEm(s, 2 + a, 3 + b, ESC); escreveEm(s, 2, 3, forte ? '#fff3cf' : '#dfa052'); if (forte) recorta(0, 7, c.width, 7, () => escreveEm(s, 2, 3, '#f3c273')); q = era; return c; })(); q.drawImage(c, x - 2, y - 3); }
+function linhaDoNome(s, cx, y, forte = true) { const x = Math.round(cx - mede(s) / 2), era = q, c = feitos['l' + s + forte] ||= (() => { const c = novo(mede(s) + 4, 14); q = c.getContext('2d'); for (const [a, b] of [[-1, 1], [0, 2], [1, 1], [0, 1]]) escreveEm(s, 2 + a, 3 + b + 1, '#3a5262'); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) escreveEm(s, 2 + a, 3 + b, ESC); escreveEm(s, 2, 3, forte ? '#f6f4e6' : '#86a2ab'); if (forte) recorta(0, 7, c.width, 7, () => escreveEm(s, 2, 3, '#b5c8c9')); q = era; return c; })(); q.drawImage(c, x - 2, y - 3); }
  
 const nomePassa = () => { passando = { desde: relogio, sai: null }; }, PASSA = { entra: 180, fica: 1050, sai: 180 };
 function pintaPassando() { const p = passando, u = relogio - p.desde, s = p.sai !== null ? relogio - p.sai : u - PASSA.entra - PASSA.fica; if (s >= PASSA.sai) { passando = null; return; } const k = quieto ? 1 : s > 0 ? 1 - s / PASSA.sai : Math.min(1, u / PASSA.entra); q.globalAlpha = Math.ceil(k * 4) / 4 * .42; R('#0d0c18', 0, 0, W, H); q.globalAlpha = Math.ceil(k * 4) / 4; pintaNome(meioDoQuarto(), (lado ? Math.max(seg() + 8, oy + 36) : lugarJogos().y + 30) + Math.round((1 - k) * 5), olhosEm(u, true)); q.globalAlpha = 1; }
@@ -143,7 +147,7 @@ function abreTela(o) {
   if (!jogo || arco) return false; if (dono !== null) { dono = null; jogo.solta(); } som.pausa(relogio - t0); arco = { desde: relogio, abriu: relogio, zonas: [], toca: null, indo: false, ...o }; someBotoesCasa(); for (const b of DO_QUARTO) $(b).hidden = true; $('bsom').hidden = true; try { history.pushState({ arco: 1 }, ''); } catch { } antes = ''; sujo = true; return true;
 }
 const vaiPara = o => { arco = { ...arco, volta: null, aviso: null, ...o, desde: relogio, zonas: [], toca: null }; antes = ''; sujo = true; };
-function fechaArco() { if (!arco) return; t0 += relogio - arco.abriu; arco = null; if (!GRAVAR) Sons.ronrona(false, {}); $('bpessoa').hidden = true; $('bpessoa').blur(); botaoArco([]); $('bsom').hidden = false; for (const b of DO_QUARTO) $(b).hidden = false; $('tela').setAttribute('aria-label', `${NOMES[id]} no tapete do quarto, com o pote e o saco de ração`); antes = antesSala = postos = ''; sujo = true; }
+function fechaArco() { if (!arco) return; const { depois, convite } = arco; if (convite) { Avanco.convidou(); rotulaQuadro(); } t0 += relogio - arco.abriu; arco = null; if (!GRAVAR) Sons.ronrona(false, {}); $('bpessoa').hidden = true; $('bpessoa').blur(); botaoArco([]); $('bsom').hidden = false; for (const b of DO_QUARTO) $(b).hidden = false; $('tela').setAttribute('aria-label', `${NOMES[id]} no tapete do quarto, com o pote e o saco de ração`); antes = antesSala = postos = ''; sujo = true; if (depois) depois(); }
 function saiArco() { if (!arco || arco.indo || arco.t === 'abre') return; const a = arco; a.indo = true; history.back(); setTimeout(() => { if (arco && arco.abriu === a.abriu) fechaArco(); }, 600); }
 function popArco(estado) { const meu_ = estado && estado.arco; if (!arco || arco.t === 'abre') { if (!meu_) return false; history.back(); return true; } if (meu_) return true; fechaArco(); return true; }
 const voltaDoArco = () => { if (!arco || arco.t === 'abre') return; if (arco.t === 'papel' && arco.modo === 'assina' && !arco.pronto) return; fazArco(arco.volta || 'fecha'); };
@@ -191,7 +195,7 @@ function avisa(s) { if (!arco) return; const a = arco; a.aviso = s; sujo = true;
 const CARTAZES = () => [['Um jogo de', QUEM_FEZ], ...(id === 'rajado' ? [] : [[NOMES[id], 'no papel principal']]), ['Tigrinho', 'no papel dele mesmo'], ['Sons gravados por', 'Joseph Sardin,', 'BigSoundBank'], ['Instrumentos', 'FreePats, Karoryfer', 'e Versilian Studios'], ['Nenhum sofá foi ferido.', 'Quase nenhum.'], [ela() ? 'Obrigada por ficar.' : 'Obrigado por ficar.']], CARTAZ = 2600;
 function passoCreditos(t) {
   const A = arco, l = CARTAZES(), n = Math.floor((t - A.desde) / CARTAZ), u = (t - A.desde) % CARTAZ; if (n >= l.length) { if (!A.indo) saiArco(); return; } const k = quieto ? 1 : Math.min(1, Math.ceil(Math.min(u, CARTAZ - u) / 60) / 5), olhos = olhosEm(t - A.desde), nova = ['creditos', n, k, olhos.fecha, olhos.olha, dedo].join(); if (nova === antes && !sujo) return; antes = nova; sujo = false; fundo(); q.globalAlpha = .68; R('#14121f', 0, 0, W, H); q.globalAlpha = 1; const cx = meioDoQuarto(), y = medir.perto ? seg() + 2 : lado ? Math.max(seg() + 8, oy + 30) : Math.max(seg() + 14, oy + 30);
-  pintaNome(cx, y, olhos); q.globalAlpha = k; l[n].forEach((s, i) => { const Y = y + (medir.perto ? 96 : 106) + i * (medir.perto ? 13 : 14); if (l[n].length > 1 && i === 0) noMeio(s, cx, Y, '#efe3cf'); else linhaDoNome(s, cx, Y); }); q.globalAlpha = 1; const w = 52, Y = H - 24 - (lado ? 6 : 8); arco.zonas = [{ k: 'proximo', s: 'Próximo', x0: 0, y0: 0, x1: W, y1: H }]; l.forEach((_, i) => R(i === n ? '#f3c273' : '#6d5f5c', Math.round(cx - l.length * 3 + i * 6), Y + 8, 3, 3)); fimDeTela();
+  pintaNome(cx, y, olhos); q.globalAlpha = k; l[n].forEach((s, i) => { const Y = y + ALTO_NOME + (medir.perto ? 6 : 14) + i * (medir.perto ? 13 : 14); if (l[n].length > 1 && i === 0) noMeio(s, cx, Y, '#efe3cf'); else linhaDoNome(s, cx, Y); }); q.globalAlpha = 1; const w = 52, Y = H - 24 - (lado ? 6 : 8); arco.zonas = [{ k: 'proximo', s: 'Próximo', x0: 0, y0: 0, x1: W, y1: H }]; l.forEach((_, i) => R(i === n ? '#dfe5dc' : '#5d6b74', Math.round(cx - l.length * 3 + i * 6), Y + 8, 3, 3)); fimDeTela();
 }
 
  
@@ -333,6 +337,7 @@ let nomesB = ''; function botaoArco(l) { const c = $('barco'), k = l.join('|'); 
 function fazArco(k) {
   const A = arco; if (!A || A.indo) return; sujo = true;
   if (k === 'comeca') { if (!quieto && relogio - A.desde < NOME_EM + 360) { A.desde = relogio - TOQUE_EM; return; } if (!A.saiu) A.saiu = relogio; return; }
+  if (k === 'agoraNao') { Avanco.convidou(); return saiArco(); } if (k === 'montaMeu') { Avanco.convidou(); A.depois = () => { abreEscolha(); abreMontagem('A'); }; return saiArco(); }
   if (k === 'fecha') return saiArco(); if (k === 'ajustes') return vaiPara({ t: 'ajustes' });
   if (k === 'segue') { if (A.modo !== 'assina') return saiArco(); lista.e.fim.viu = true; guardaLista(); if (!GRAVAR) Sons.ronrona(false, {}); return vaiPara({ t: 'creditos' }); }
  
@@ -377,5 +382,7 @@ function apertaArco(ev, p) {
 function soltaArco(ev) {
   if (pedeAjustes === ev.pointerId) { pedeAjustes = null; const p = pontos(ev); if (ev.type === 'pointerup' && dentro(toqueSom(), p.x, p.y)) abreAjustes(); return true; } if (!arco) return false; const o = arco.toca; if (!o || o.id !== ev.pointerId) return true; arco.toca = null; sujo = true; const p = pontos(ev), k = arco.zonas.find(k => dentro(k, p.x, p.y)); if (ev.type === 'pointerup' && o.k && (o.k === 'comeca' || k && k.k === o.k)) fazArco(o.k); return true;
 }
-return { zonaDaLista: () => zonaDaAula, tocaPapelDaLista, maoDaAula: () => aula && { id: aula.id, em: aula.mao, dobrado: dobrado(), lugar: zonaDaAula && zonaDaAula.vis }, maozinha, chamaDaLista, abreArco, passoArco, pintaArco, chaveArco, apertaArco, soltaArco, popArco, voltaDoArco, premiosNoQuarto, vestePremios, pintaLista, ondeLista, tocaLista, abasDaLoja, sobraDaLista, zeraLista, nomePassa, listaDe: () => abreLista(), abrePapel, abreAjustes, luzDoArco, vibra, nomeNaTela, antesDoFlagra, noQuartoAgora, papelDoArco: () => !Andar.fora() && !!(bilhete || bilhetes.length && !temPlaca() || brilho), naParede, pedeDaLista: () => daLista(abreLista(), contas()), papelAgora: () => bilhete ? lugarBilhete(bilhete) : aula && !semPapel() && aulaDaVez() ? lugarBilhete(aulaDaVez()) : null };
+ 
+const imagemDoNome = () => { const c = novo(LOGO.w, ALTO_NOME), era = q; q = c.getContext('2d'); pintaNome(LOGO.w / 2, 0, { fecha: 0, olha: 0 }); q = era; return c; };
+return { soltaAbertura: () => { if (arco && arco.t === 'saiu') arco = null; }, abreConvite, imagemDoNome, zonaDaLista: () => zonaDaAula, tocaPapelDaLista, maoDaAula: () => aula && { id: aula.id, em: aula.mao, dobrado: dobrado(), lugar: zonaDaAula && zonaDaAula.vis }, maozinha, chamaDaLista, abreArco, passoArco, pintaArco, chaveArco, apertaArco, soltaArco, popArco, voltaDoArco, premiosNoQuarto, vestePremios, pintaLista, ondeLista, tocaLista, abasDaLoja, sobraDaLista, zeraLista, nomePassa, listaDe: () => abreLista(), abrePapel, abreAjustes, luzDoArco, vibra, nomeNaTela, antesDoFlagra, noQuartoAgora, papelDoArco: () => !Andar.fora() && !!(bilhete || bilhetes.length && !temPlaca() || brilho), naParede, pedeDaLista: () => daLista(abreLista(), contas()), papelAgora: () => bilhete ? lugarBilhete(bilhete) : aula && !semPapel() && aulaDaVez() ? lugarBilhete(aulaDaVez()) : null };
 })();

@@ -1,6 +1,9 @@
 const Avanco = (() => {
 let A = null, mao = {}, dormiu = 0; const relogioDe = () => agoraMesmo();
-function abre({ zerou = false } = {}) { A = AvancoGuardado({ le, poe: busca.get('pidao') === '1' ? () => {} : poeEm, agora: relogioDe, jogos: JOGOS, zerou }); confere(); }
+function abre({ zerou = false } = {}) { A = AvancoGuardado({ le, poe: busca.get('pidao') === '1' ? () => {} : poeEm, agora: relogioDe, jogos: JOGOS, zerou }); jaEscolhia(); confere(); }
+ 
+function jaEscolhia() { if (A.conf.tem('gato')) return; const u = le(ULTIMO); if (!leMeu(le(MEU)) && !(u && u !== 'rajado') && !TODOS.some(n => n !== 'rajado' && le(CHAVE + n)) && !(A.como === 'novo' && (u || le(CHAVE + 'rajado')))) return; A.conf.livraGato(); A.guarda('conf'); }
+const NIVEL_DO_GATO = NIVEIS.find(x => x.da.includes('gato')).n, podeTrocar = () => !A || A.conf.tem('gato'), convida = () => !!A && A.conf.convida(), convidou = () => { if (A) { A.conf.convidou(); A.guarda('conf'); } };
  
 function confere() { if (!A) return; const r = A.contaJogos(); A.exigencias(listaDe().e.feitas); for (const x of r) if (x.peixinhos) cumpre('peixinho', { novos: x.peixinhos }); else for (let i = 0; i < x.vezes; i++) cumpre('partida', { jogo: x.jogo, antes: i ? x.depois : x.antes, depois: x.depois }); }
 const SOMA = { sache: () => ['cuidado', { oque: 'sache' }], refeicao: () => ['cuidado', { oque: 'refeicao' }], gostou: () => ['cuidado', { oque: 'carinho', semDiario: !temDiario() }], diario: () => ['diario'], flagra: d => ['flagra', d] };
@@ -18,5 +21,5 @@ const usou = k => { if (!A) return true; const u = A.conf.e.usou || {}; if (u[k]
 function usa(k) { if (!A || (A.conf.e.usou || {})[k]) return; A.conf.e.usou = { ...A.conf.e.usou, [k]: 1 }; A.guarda('conf'); }
  
 const mostraPeca = () => { A.conf.e.usou = { ...A.conf.e.usou, dia: diaDe(), peca: 0 }; A.guarda('conf'); }, faltaPeca = () => !!A && (A.conf.e.usou || {}).peca === 0;
-return { usou, usa, mostraPeca, faltaPeca, abre, aviso, passo, confere, tem: id => !A || A.conf.tem(id), get A() { return A; }, comPedidos(f) { cumpre = f; for (const x of fila.splice(0)) f(...x); }, exigencias(feitas) { if (A) A.exigencias(feitas); }, zera() { for (const k of Object.values(CHAVES_AVANCO)) for (const f of ['', '-v1', '-estragado']) tira(k + f); } };
+return { NIVEL_DO_GATO, podeTrocar, convida, convidou, usou, usa, mostraPeca, faltaPeca, abre, aviso, passo, confere, tem: id => !A || A.conf.tem(id), get A() { return A; }, comPedidos(f) { cumpre = f; for (const x of fila.splice(0)) f(...x); }, exigencias(feitas) { if (A) A.exigencias(feitas); }, zera() { for (const k of Object.values(CHAVES_AVANCO)) for (const f of ['', '-v1', '-estragado']) tira(k + f); } };
 })();

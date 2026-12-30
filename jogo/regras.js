@@ -17,7 +17,7 @@ const FRASES = {
   carinho_parou: ['Parou na hora. Desconfio.'], 
   nao_veio: ['Ouvi. Só não vou.', 'Lavou essa mão?'],
   sono: ['Hoje eu já dormi 16 horas. Exausto.', 'Só vou descansar o olho.', 'Tenho uma reunião. No tapete. De costas.', 'Cinco minutos. Ou quatro horas.', 'Se tocar a campainha, eu não moro aqui.', 'Vou fechar os olhos. Continua aí.'],
-  quadro: ['Enjoou de mim? Os outros estão no quadro.'],
+  quadro: ['Enjoou de mim? Os outros estão no quadro.'], quadro_cedo: ['Seu gato pode vir. No nível 5. Eu aviso.'],
   acordou: ['Eu não tava dormindo. Tava pensando.', 'Que dia é hoje? Eu já comi?'],
  
   noite: ['Trabalhei a noite toda. Dormindo.'],

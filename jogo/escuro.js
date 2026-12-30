@@ -24,7 +24,7 @@ const Escuro = (() => {
  
   return { forca, ultima: () => queda() ? u_ : 0,
  
-    porCima(faz) { folha_ ||= novo(1, 1); if (folha_.width !== W || folha_.height !== H) { folha_.width = W; folha_.height = H; } const era = q, p = folha_.getContext('2d'); p.clearRect(0, 0, W, H); q = p; faz(); q = era; p.save(); p.setTransform(1, 0, 0, 1, 0, 0); p.globalCompositeOperation = 'source-atop'; p.globalAlpha = TIRA * u_; p.fillStyle = '#06060c'; p.fillRect(0, 0, W, H); p.restore(); q.drawImage(folha_, 0, 0); },
+    porCima(faz, k = 1) { folha_ ||= novo(1, 1); if (folha_.width !== W || folha_.height !== H) { folha_.width = W; folha_.height = H; } const era = q, p = folha_.getContext('2d'); p.clearRect(0, 0, W, H); q = p; faz(); q = era; p.save(); p.setTransform(1, 0, 0, 1, 0, 0); p.globalCompositeOperation = 'source-atop'; p.globalAlpha = TIRA * u_ * k; p.fillStyle = '#06060c'; p.fillRect(0, 0, W, H); p.restore(); q.drawImage(folha_, 0, 0); },
  
     luz(e) { const u = forca(e); return u ? { ...e, luz: e.luz + 'escuro' + u, L: { ...e.L, amb: e.L.amb.map(v => v * (1 - TIRA * u)), gato: e.L.gato.map(v => v * (1 - TIRA * u)) } } : e; },
     mao(acendeu) { desde = acendeu ? null : relogio; if (acendeu) frase = null; }, diz(f) { if (luzMao !== 0 || quieto || !(noite() || escuro > .3)) return false; frase = f; return true; } };

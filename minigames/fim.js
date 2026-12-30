@@ -1,5 +1,5 @@
 (() => {
-const V = '?v=10', AV = '../../avanco/', IDS = ['a-pata', 'quebra-tudo', 'na-unha', 'caixa-em-caixa', 'cade'], JOGOS = IDS.map(id => ({ id, guardado: id + ':rajado' })), BILHETE = 'jogo-partidas', TIGRINHO = { m: '#937a58', d: '#53422f' };
+const V = '?v=11', AV = '../../avanco/', IDS = ['a-pata', 'quebra-tudo', 'na-unha', 'caixa-em-caixa', 'cade'], JOGOS = IDS.map(id => ({ id, guardado: id + ':rajado' })), BILHETE = 'jogo-partidas', TIGRINHO = { m: '#937a58', d: '#53422f' };
 const REGRAS = ['regras/niveis.js', 'regras/confianca.js', 'regras/comodos.js', 'regras/pedidos.js', 'regras/gavetas.js', 'regras/partida.js', 'painel/pecas.js'].map(a => AV + a);
 const RON = ['.o.....o.', '.oo...oo.', '.ooooooo.', 'ooooooooo', 'okkoookko', 'ooookoooo', '.ooooooo.', '..ooooo..']; 
 const le = k => { try { return localStorage.getItem(k); } catch { return null; } }, json = k => { try { return JSON.parse(le(k)); } catch { return null; } };

@@ -33,7 +33,7 @@ function AvancoGuardado({ le, poe, agora, jogos = [], zerou = false }) {
   function passa() { if (!baixo) return null; const n = baixo.passa({ dia: diaDe(agora()), comodos: comodos.abertos().length, peixinhos: trilha.peixinhos }); if (n) guarda('baixo'); return n; }
  
   function exigencias(feitas) { let n = 0; for (const id in feitas) if (feitas[id] && !conf.e.exigencias[id]) { conf.soma('exigencia', { id }, agora()); n++; } if (n) guarda('conf'); return n; }
-  function pedidos(pode, sorte) { if (!ped) { ped = Pedidos({ guardado: abre('pedidos').g, agora: agora(), pode, sorte }); const faz = ped.cumpre; ped.cumpre = (...a) => { const r = faz(...a); if (r.some(x => x.peixinho)) { atualiza(); if (comodos.ganha(ped.e.dia)) guarda('comodos'); } return r; }; guarda('pedidos'); } return ped; }
+  function pedidos(pode, sorte) { if (!ped) { ped = Pedidos({ guardado: abre('pedidos').g, agora: agora(), pode, sorte }); guarda('pedidos'); } return ped; }
   return { conf, comodos, trilha, baixo, dia, passa, soma, guarda, atualiza, contaJogos, exigencias, pedidos, peixinhos: () => comodos.peixinhos(trilha.total()), como: G.como, onde };
 }
 const api = { AvancoGuardado, CHAVES_AVANCO: CHAVES }; if (typeof module !== 'undefined') module.exports = api; else Object.assign(raiz, api);

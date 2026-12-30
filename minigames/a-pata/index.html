@@ -2,16 +2,16 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Um gato mora no seu celular. Ele tem opiniões.">
+<meta name="description" content="O gato da casa. Um gato mora no seu celular. Ele tem opiniões.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Miau Humor">
-<meta property="og:title" content="Miau Humor">
-<meta property="og:description" content="Um gato mora no seu celular. Ele tem opiniões.">
+<meta property="og:site_name" content="Tigrinho">
+<meta property="og:title" content="Tigrinho, o gato da casa">
+<meta property="og:description" content="O gato da casa. Um gato mora no seu celular. Ele tem opiniões.">
 <meta property="og:url" content="https://mendes113.github.io/miau-humor/minigames/a-pata/">
 <meta property="og:image" content="https://mendes113.github.io/miau-humor/previa.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="O logo do Miau Humor">
+<meta property="og:image:alt" content="O logo do Tigrinho">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <script src="../../guardar.js" defer></script>
@@ -33,6 +33,6 @@ button[hidden]{display:none}button:focus{outline:0}button:focus-visible{outline:
 <script>const DO_DIA = (() => { try { return localStorage.getItem('jogo-fase-do-dia') ? ['../../avanco/regras/fase-do-dia.js'] : []; } catch { return []; } })();
 async function tenta(pede, solta) { for (let i = 0; ; i++) try { return await pede(); } catch (e) { if (i === 5) { if (solta) return; setTimeout(() => location.reload(), 3000); return new Promise(() => {}); } await new Promise(r => setTimeout(r, 300 * (i + 1))); } }
  
-(async () => { for (const a of [...(/[?&]fase=/.test(location.search) ? ['../fases.js', ...DO_DIA, '../fase.js'] : []), 'dados.js', 'regras.js', '../../som/sons.js', '../../som/aparelho.js', '../../jogo/atual.js', null, '../letra.js', '../deitado.js', '../sossego.js', '../parada.js', '../fim.js', 'a-pata.js']) if (!a) window.ATUAL = await GatoAtual.pega(); else await tenta(() => new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = no; s.src = a + '?v=39'; document.body.append(s); }), DO_DIA.includes(a)); })();
+(async () => { for (const a of [...(/[?&]fase=/.test(location.search) ? ['../fases.js', ...DO_DIA, '../fase.js'] : []), 'dados.js', 'regras.js', '../../som/sons.js', '../../som/aparelho.js', '../../jogo/atual.js', null, '../letra.js', '../deitado.js', '../sossego.js', '../parada.js', '../fim.js', 'a-pata.js']) if (!a) window.ATUAL = await GatoAtual.pega(); else await tenta(() => new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = no; s.src = a + '?v=40'; document.body.append(s); }), DO_DIA.includes(a)); })();
 </script>
 </html>

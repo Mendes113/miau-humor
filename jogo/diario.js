@@ -247,7 +247,7 @@ function fazLivro(k, p) {
   if (a === 'igual') { for (const [, c] of LINHAS) T.r[c] = 'igual'; rascunha(T); return diz('igual'); } if (a === 'guardar') return guardar(T);
   if (a === 'x' || a === 'c') return marcar(a); if (a === 'tentou') { marcar('t'); return entra1({ t: 'aviso', tentou: true }); } if (a === 'desfazer') { desfaz(e, livro.hoje); guarda(); livro.marcou = itensDe(e.dias[livro.hoje]) > 0 && livro.marcou; $('lido').textContent = 'Desfeito. Hoje: ' + (contaEscrita(e.dias[livro.hoje]) || 'nada ainda') + '.'; sujo = true; return; }
   if (a === 'abrir') { const vaga = T.vaga; return volta(livro.pilha.length, () => { if (vaga !== null) fazCasa('presente' + vaga); }); }
-  if (a === 'montar') return volta(livro.pilha.length, () => { abreEscolha(); abreMontagem('A'); }); if (a === 'ir') return volta(livro.pilha.length, () => { regras.e.visto = agoraMesmo(); salva(regras.e); som.troca(null); lembra('meu'); carrega('meu'); });
+  if (a === 'montar') return volta(livro.pilha.length, () => { if (!Avanco.podeTrocar()) return TelaAv.abrePainel('ele'); abreEscolha(); abreMontagem('A'); }); if (a === 'ir') return volta(livro.pilha.length, () => { regras.e.visto = agoraMesmo(); salva(regras.e); som.troca(null); lembra('meu'); carrega('meu'); });
 }
 
  

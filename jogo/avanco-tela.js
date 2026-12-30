@@ -1,13 +1,13 @@
 const FRACA = '#77705f', PAUTA = '#d6d6c8'; 
 const TelaAv = (() => {
-const DE = '../avanco/painel/', V_AV = '?v=19', CADE = '../minigames/cade/', DOS_COMODOS = '../casa/comodos/', PRONTO = { painel: 40, quarto: 700 };
+const DE = '../avanco/painel/', V_AV = '?v=25', CADE = '../minigames/cade/', DOS_COMODOS = '../casa/comodos/', PRONTO = { painel: 40, quarto: 700 };
 let T = null, F = null, quer = null, xpDaTela = null, brilhou = -1e9, uM = null, calmo = 0, vago = 0, segura = 0, fez = [], semFoto = null;
 const seg = () => Math.ceil($('topo').offsetHeight * d / z), l44 = () => Math.ceil(44 * d / z), A = () => Avanco.A, conf = () => Avanco.A.conf, desenhoDele = () => id === 'meu' ? meu.desenho : id, brancoDele = () => id === 'meu' ? meu.branco || 0 : 0, chaveDele = () => id === 'meu' ? 'meu' + JSON.stringify(meu) : id;
 const hoje = () => { const h = new Date(agoraMesmo()); return Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()) / 864e5; };
 
  
 const emFila = l => l.reduce((p, s) => p.then(() => pega(s)), Promise.resolve());
-let chegando_ = null; const arquivos = () => chegando_ ||= emFila([...['comodos', 'cena', 'lugares', 'palco'].map(n => CADE + n + '.js?v=3'), ...['painel', 'subida', 'bilhete'].map(n => DE + n + '.js' + V_AV), '../casa/visita/visita.js?v=1', ...['porta', 'pote'].map(n => '../avanco/novo/' + n + '.js?v=2')]).catch(e => { chegando_ = null; throw e; });
+let chegando_ = null; const arquivos = () => chegando_ ||= emFila([...['comodos', 'cena', 'lugares', 'palco'].map(n => CADE + n + '.js?v=3'), ...['painel', 'subida', 'bilhete'].map(n => DE + n + '.js' + V_AV), '../casa/visita/visita.js?v=1', ...['porta', 'pote'].map(n => '../avanco/novo/' + n + '.js?v=4')]).catch(e => { chegando_ = null; throw e; });
 let rabos = null; const daCortina = () => rabos ||= emFila([...['cena', 'lugares'].map(n => CADE + n + '.js?v=3'), ...['cantos', 'luz', 'pedaco'].map(n => DOS_COMODOS + n + '.js?v=6')]).catch(e => { rabos = null; throw e; });
 const pataDele = () => new Promise(ok => { const p = GatoAtual.pelo(desenhoDele(), gato, id === 'meu' ? meu : null), i = new Image(); i.onload = () => { if (p) return ok(GatoAtual.pata(i, p, null, [0, 0, 156, 304])); const c = novo(156, 304); c.getContext('2d').drawImage(i, 0, 304, 156, 304, 0, 0, 156, 304); ok(c); }; i.onerror = () => ok(null); i.src = `../minigames/a-pata/${p ? 'molde' : 'pata'}.png`; });
 let fazendo = '', falhou = -1e9; async function prepara() { 
@@ -42,7 +42,7 @@ const paraOJogoAv = {
 function chuvaDoDia() { const c = conf().e.chuva; if (chuvaPedida === null && c && c.dia === hoje() && conf().tem('casa:chuva')) chuvaPedida = !!c.sim; }
 function trocaChuva() { if (!conf().tem('casa:chuva')) return; chuvaPedida = !chove(); conf().e.chuva = { dia: hoje(), sim: chuvaPedida }; A().guarda('conf'); $('lido').textContent = chuvaPedida ? 'Chuva' : 'Parou de chover'; sujo = true; }
 const JANELA = [62, 32, 116, 116], naJanela = p => conf().tem('casa:chuva') && !(atras && atras.rabo.naBarriga(p.qx, p.qy)) && dentro({ x0: JANELA[0], y0: JANELA[1], x1: JANELA[2], y1: JANELA[3] }, p.qx, p.qy);
-function chamaPeloNome() { if (!conf().tem('jeito:nome')) return; if (Andar.longe()) return Andar.chama(); if (atras) return sai(); if (jogo.chama()) { Avanco.aviso('nome'); $('lido').textContent = 'A orelha virou'; } }
+function chamaPeloNome() { if (!conf().tem('jeito:nome')) return; if (Andar.longe()) return Andar.chama(); if (Andar.naPortaLonge()) Andar.chama(); if (atras) return sai(); if (jogo.chama()) { Avanco.aviso('nome'); $('lido').textContent = 'A orelha virou'; } }
 
  
 let atras = null, qualCortina = null, tentou = false, dizer = 0; 
@@ -58,7 +58,7 @@ const fora = () => tem() && F.fora, naRede = () => !!(v && v.lugar && (v.lugar.f
 function donoDoPote() {
   const pote = PoteDeFora({ guardado: casa.e.pote }), minha = id, guarda = () => { casa.e.pote = pote.e; guardaCasa(); };
   return { pote, dia: hoje, sorte, guarda, paga(n) { casa.e.total -= n; guarda(); }, nome: g => NOMES[g], gatos: () => TODOS.filter(g => g !== minha), gato: g => window.GATOS && GATOS[g], busca: g => { pega(`gatos/${g}.js` + VERSAO_MONTE).catch(() => {}); }, diz: s => { if (!jogo.estado().porDizer) jogo.comenta(s); }, acorda: () => jogo.desperta(), lido: s => { $('lido').textContent = s; },
-    tem: () => { const p = CASA_ABRE.COMODOS.find(c => c.id === A().comodos.proxima()); return { nivel: conf().nivel(), ronrom: casa.e.total, completo: casa.e.pecas.length >= PECAS.length, proxima: p ? p.ronrom : 0 }; },
+    tem: () => ({ nivel: conf().nivel(), ronrom: casa.e.total, completo: casa.e.pecas.length >= PECAS.length }),
     costas: { tem: () => temArquivoF(minha), busca: () => { arquivoF(minha).catch(() => {}); }, gato, desenho: desenhoDele(), meu: minha === 'meu' ? meu : null } };
 }
  
@@ -82,10 +82,10 @@ const pendente = () => { const n = conf().nivel(), v_ = conf().e.visto; return v
 function pecaAgora() { const n = conf().nivel(), v_ = conf().e.visto; return v_ && v_ < n && !emPainel() ? { n: v_, u: 1 } : { n, u: conf().falta().u }; }
  
 let daPorta_ = { em: -1e9, id: null }; function portaPronta() {
-  if (pendente()) return null; if (relogio - daPorta_.em < 400 && relogio >= daPorta_.em) return daPorta_.id; const c = A().comodos, p = c.proxima(), f = p && c.falta(p, { nivel: conf().nivel(), peixinhos: A().trilha.total(), ronrom: casa.e.total }); return (daPorta_ = { em: relogio, id: Andar.porEntrar() || (f && f.pode ? p : null) }).id;
+  if (pendente()) return null; if (relogio - daPorta_.em < 400 && relogio >= daPorta_.em) return daPorta_.id; const c = A().comodos, p = c.proxima(), f = p && c.falta(p, { nivel: conf().nivel() }); return (daPorta_ = { em: relogio, id: Andar.porEntrar() || (f && f.pode ? p : null) }).id;
 }
 function lugar() {
-  const r = lugarRonrom(), h = hudA(), n = pecaAgora().n; const porta = !!portaPronta(); if (lado) return { x: r.x, y: r.y + 16, w: h.larg(n, false, porta), h: 13, curta: false, porta }; const x = r.x + r.w + 2, ate = emPainel() ? lugarSom().x - 2 : Math.min(...Object.values(doAlto()).filter(b => b.y < r.y + 13 && b.y + 13 > r.y).map(b => b.ate), bx + BW - 1) - 2, curta = x + h.larg(n) > ate; return { x, y: r.y, w: h.larg(n, curta, porta), h: 13, curta, porta };
+  const r = lugarRonrom(), h = hudA(), n = pecaAgora().n; const porta = portaPronta(); if (lado) return { x: r.x, y: r.y + 16, w: h.larg(n, false, porta), h: 13, curta: false, porta }; const x = r.x + r.w + 2, ate = emPainel() ? lugarSom().x - 2 : Math.min(...Object.values(doAlto()).filter(b => b.y < r.y + 13 && b.y + 13 > r.y).map(b => b.ate), bx + BW - 1) - 2, curta = x + h.larg(n) > ate; return { x, y: r.y, w: h.larg(n, curta, porta), h: 13, curta, porta };
 }
 const menor = () => { if (!casa || !Avanco.A) return 0; const r = lugarRonrom(); return r.x + r.w + 4 + hudA().larg(pecaAgora().n, true, !!portaPronta()); }; 
 function toquePeca() { const r = lugar(), l = l44(), w = Math.max(l, r.w + 2), h = Math.max(l, r.h + 4), y0 = lado ? r.y - 1 : Math.round(r.y + 6.5 - h / 2), x0 = lado ? Math.max(0, r.x - 3) : r.x - 1; return { x0, y0, x1: Math.min(x0 + w, lado ? 1e9 : Math.min(...[toqueJogos(), temDiario() ? toqueAreia() : null].map(b => b && b.y0 < y0 + h - 2 && b.y1 > y0 + 2 && b.x0 > r.x ? b.x0 : 1e9))), y1: y0 + h }; }
@@ -205,7 +205,7 @@ const ENTRA = 950; function entraPelaPorta(n, vao) {
 }
 function pintaEntrada() {
   const o = T.entra, u = quieto ? 1 : Math.min(1, (relogio - o.desde) / ENTRA), s = u * u * (3 - 2 * u), [a, b, w, h] = o.vao, x0 = Math.round(a * (1 - s)), y0 = Math.round(b * (1 - s)), x1 = Math.round(a + w + (W - a - w) * s), y1 = Math.round(b + h + (H - b - h) * s);
-  if (u < 1) { const g = 2 + Math.round(5 * s); R('#4a2a22', x0 - g - 1, y0 - g - 1, x1 - x0 + 2 * g + 2, y1 - y0 + 2 * g + 2); R('#8a5636', x0 - g, y0 - g, x1 - x0 + 2 * g, y1 - y0 + 2 * g); R('#b98048', x0 - g, y0 - g, x1 - x0 + 2 * g, 1); R('#4a2a22', x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2); }
+  if (u < 1) { const g = 2 + Math.round(5 * s), [fio, cor, luz] = o.n === 'varanda' ? ['#6f8791', '#eceade', '#f8f6ec'] : ['#4a2a22', '#8a5636', '#b98048']; R(fio, x0 - g - 1, y0 - g - 1, x1 - x0 + 2 * g + 2, y1 - y0 + 2 * g + 2); R(cor, x0 - g, y0 - g, x1 - x0 + 2 * g, y1 - y0 + 2 * g); R(luz, x0 - g, y0 - g, x1 - x0 + 2 * g, 1); R(fio, x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2); }
   q.save(); q.beginPath(); q.rect(x0, y0, x1 - x0, y1 - y0); q.clip(); Andar.daPorta(o.n); const luz = 1 - Math.min(1, u * 2.2); if (luz > 0) F.P.veu(Math.ceil(luz * 6) / 6, x0, y0, x1 - x0, y1 - y0, '#ffe3a0'); q.restore(); sujo = true;
   if (u === 1 && !o.la) { o.la = true; Andar.entrei(o.n); volta(); }
 }
@@ -230,7 +230,7 @@ const inteiros = {}; function comodoInteiro({ id: c, canto, jeito }) {
 }
 const lugarCartao = () => lado && medir.perto ? { x: 5, y: altoHud(), w: Math.min(120, ox - 6) } : { x: Math.round((lado ? ox + SW / 2 : W / 2) - 58), y: lado ? seg() + 8 : altoHud(), w: 116 };
 function abreSubida() {
-  const n = conf().nivel(), era = conf().e.visto, ate = conf().falta().u, niveis = Array.from({ length: n - era }, (_, i) => era + 1 + i); jogo.cala(); toma('subiu', { ate: n }); T.m = !era ? F.subida.monta({ veterano: n, ate }) : F.subida.monta({ niveis, de: 1, ate, aberto: c => A().comodos.aberto(c) });
+  const n = conf().nivel(), era = conf().e.visto, ate = conf().falta().u, niveis = Array.from({ length: n - era }, (_, i) => era + 1 + i); jogo.cala(); toma('subiu', { ate: n }); T.m = !era ? F.subida.monta({ veterano: n, ate }) : F.subida.monta({ niveis, de: 1, ate, aberto: c => A().comodos.aberto(c), ja: k => !!conf().e.ja[k] });
 }
  
 function cartaoQueCabe(s, m, e, L) {
@@ -242,7 +242,7 @@ function telaSubiu(dt) {
   let naTela = null; if (e.comodo) { naTela = comodoInteiro(e.comodo); antesSala = ''; } else quartoDaCena(/^pose:|^jeito:dormindo/.test(m.da) ? larAteOChao(o, ms - m.t.novo + 280) : o, f, dt); if (e.escuro) F.P.veu(e.escuro, 0, 0, W, H, '#17111c');
   if (o.coracoes > 0 || o.ronrona > 0) { const k = o.coracoes || o.ronrona, r = quadroAgora(), cx = ox + M + Math.round((r.x0 + r.x1) / 2) + 8, cy = oy + r.y0 + 14; for (let i = 0; i < 3; i++) { const u = (k / 1500 + i / 3) % 1; if (quieto ? i < 1 : k > i * 500) { const X = Math.round(cx + Math.sin((u + i) * 5) * 5 + i * 7 - 6), Y = Math.round(cy - (quieto ? 8 : u * 26)); q.globalAlpha = u > .8 ? .5 : 1; o.ronrona ? ronrom(X, Y) : icone(ICONES.paciencia, X, Y, TINTA); q.globalAlpha = 1; } } }
   hud(medidas()); pintaRonrom(); if (lado || !doAlto().jogos.tapa) { const r = lugar(); hudA().pinta(r.x, r.y, { ...e.hud, curta: r.curta, brilha: e.hud.brilha || e.jogos && e.trilha }); } { const j = lugarJogos(); if (e.jogos) redondo(OURO, j.x - 1, j.y - 1, j.w + 2, j.h + 2); botaoJogos(); }
-  const L0 = lugarCartao(); if (m.trilha && !lado) L0.y += 12; const L_ = naTela ? s.foge(m, L0, naTela, { W, H, topo: altoHud() }) || L0 : L0; const no = cartaoQueCabe(s, m, e, L_); s.cartao(no.e, L_); if (e.trilha) pintaMao(); medidasAv = { cartao: [L_.x - 1, L_.y - 1, L_.x + L_.w + 1, L_.y + s.medidas(no.m, L_.w).cheio + 1], gato: naTela }; caixaDaCena(f); voz(f, m.frase, { gosta: o.ronrona > 0 }); if (e.subiu && !T.disse) { T.disse = true; $('lido').textContent = `${m.titulo}. ${m.linhas.join('. ')}. ${m.frase}`; }
+  const L0 = lugarCartao(); if (m.trilha && !lado) L0.y += 12; const L_ = naTela ? s.foge(m, L0, naTela, { W, H, topo: altoHud() }) || L0 : L0; const no = cartaoQueCabe(s, m, e, L_); s.cartao(no.e, L_); if (e.trilha) pintaMao(); medidasAv = { cartao: [L_.x - 1, L_.y - 1, L_.x + L_.w + 1, L_.y + s.medidas(no.m, L_.w).cheio + 1], gato: naTela }; caixaDaCena(f); voz(f, m.frase, { gosta: o.ronrona > 0 }); if (e.subiu && !T.disse) { T.disse = true; $('lido').textContent = [m.titulo, ...m.linhas, m.frase].filter(Boolean).join('. '); }
   if (dedo) pintaDedo(); T.zonas = [{ k: 'toca', s: 'Continuar', x0: 0, y0: 0, x1: W, y1: H }]; mostra(); botoes_();
 }
 let medidasAv = {};
@@ -291,7 +291,8 @@ function passo(t, dt) {
   if (!noQuartoAgora()) { calmo = t; return false; } if (papel() && prende()) papelParou += dt; andaPeca(dt); andaMao(dt); if (!tem()) { if (t - falhou > 15000 || quer && t - falhou > 800) prepara(); return false; } if (quer) { if (nomeNaTela()) return false; const { aba, jaEsta, o } = quer; if (!v) return false; abrePainel(aba, jaEsta, o); return !!T && passo(t, dt); }
   andaCortina(dt); if (atras) return false; if (fora()) { const J = jogo.estado(); fora().passo(t, { livre: !flagra && !chegando && !nomeNaTela(), narede: naRede(), ocupa: !!(J.ato || J.quer || J.pose), fala: v && v.fala ? v.fala.frase : '', quieto }); } if (dizer && t > dizer) { dizer = 0; if (!Andar.fora() && !Andar.desl()) jogo.comenta('Cortina boa. Só é curta.'); } const doArco = papelDoArco() || nomeNaTela(), J = v && jogo.estado(), ocupa = doArco || Detalhes.segura() || !!flagra || !!chegando || !!ganho || !!voo || comVisita();
  
-  if (pendente() && !Andar.fora() && !Andar.longe() && !Andar.desl() && !papel() && !ocupa && J && dono === null && !dedoCasa && t > vago && (!J.ato || J.ato === 'abrindo') && J.fala === 'nada' && !J.pose && !J.quer && J.saco === 'chao') { if (t - calmo > PRONTO.quarto) { const n = conf().nivel(), v_ = conf().e.visto; if (n < 30 || pedeFoto()) { v_ < n ? abreSubida() : abreCena(); return passo(t, dt); } } } else { calmo = t; }
+  if (pendente() && !Andar.fora() && !Andar.longe() && !Andar.desl() && !papel() && !ocupa && J && dono === null && !dedoCasa && t > vago && (!J.ato || J.ato === 'abrindo') && J.fala === 'nada' && !J.pose && !J.quer && J.saco === 'chao') { if (t - calmo > PRONTO.quarto) { const n = conf().nivel(), v_ = conf().e.visto; if (n < 30 || pedeFoto()) { v_ < n ? abreSubida() : abreCena(); return passo(t, dt); } } }
+  else if (Avanco.convida() && !pendente() && !Andar.fora() && !Andar.longe() && !Andar.desl() && !papel() && !ocupa && J && dono === null && !dedoCasa && t > vago && !J.ato && J.fala === 'nada' && !J.pose && !J.quer && J.saco === 'chao') { if (t - calmo > PRONTO.quarto) { abreConvite(); return true; } } else { calmo = t; }
   andaPedidos(!ocupa && !fasesDe && !pendente() && !(Avanco.faltaPeca() && !temPlaca()) && t > vago && !!J && J.ato !== 'abrindo');
   const aula = maoDaAula(), porVir = !!dizDia || !!ped && (fez.length > 0 || ped.e.mostrou !== ped.e.dia);
   avisaPote(dt, !ocupa && !porVir && !(aula && !aula.dobrado) && !fasesDe && !pendente() && !Avanco.faltaPeca() && !temPlaca() && !papel() && !Andar.fora() && !Andar.longe() && !Andar.desl() && !prende() && !fora().aberto() && dono === null && !dedoCasa && t > vago && !!J && !J.ato && !J.quer && !J.pose && J.fala === 'nada' && !J.porDizer && J.saco === 'chao'); return false;

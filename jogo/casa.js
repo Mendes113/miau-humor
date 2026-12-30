@@ -45,6 +45,7 @@ function coisaEm(p) {
 }
 const acesoPelaHora = () => sala.estado({ hora: horaAgora(), chuva: chove() }).ab > .5;
 function fazCoisa(k) {
+  if (k === 'bolinha' && (Andar.longe() || Andar.naPortaLonge())) { mexido[k] = relogio; sujo = true; return Andar.chama(); } 
   if (k === 'abajur') { const hora = acesoPelaHora(), quer = !(luzMao === null ? hora : luzMao); luzMao = quer === hora ? null : +quer; Escuro.mao(quer); $('lido').textContent = quer ? 'Abajur aceso' : 'Abajur apagado'; }
   else if (k === 'planta' || k === 'bolinha') { mexido[k] = relogio; if (k === 'planta' && Sons.ligado) som.pano(); } else { jogo.olhaPara(k === 'sofa' ? 'e' : 'c'); if (k === 'janela') TelaAv.trocaChuva(); }
   sujo = true; const c = Avanco.A && Avanco.A.conf.e, J = jogo.estado(); if (!c || J.ato || J.pose || J.quer || J.fala !== 'nada') return; 

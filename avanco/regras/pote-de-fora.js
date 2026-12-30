@@ -7,7 +7,7 @@ function PoteDeFora({ guardado = null } = {}) {
   const g = guardado && typeof guardado === 'object' && guardado.v === 1 ? guardado : {}, vis = g.visitas && typeof g.visitas === 'object' && !Array.isArray(g.visitas) ? g.visitas : {};
   const e = { ...g, v: 1, dia: inteiro(g.dia), ultimo: typeof g.ultimo === 'string' ? g.ultimo : null, espera: typeof g.espera === 'string' ? g.espera : null, conta: typeof g.conta === 'string' ? g.conta : null, avisou: inteiro(g.avisou) ? 1 : 0, visitas: Object.fromEntries(Object.entries(vis).filter(([, n]) => inteiro(n)).map(([k, n]) => [k, inteiro(n)])) }; 
  
-  const pode = (tem, dia) => !!tem && !!dia && e.dia !== dia && tem.completo === true && inteiro(tem.nivel) >= POTE.nivel && inteiro(tem.ronrom) >= POTE.preco + Math.max(POTE.fica, inteiro(tem.proxima));
+  const pode = (tem, dia) => !!tem && !!dia && e.dia !== dia && tem.completo === true && inteiro(tem.nivel) >= POTE.nivel && inteiro(tem.ronrom) >= POTE.preco + POTE.fica;
   const menosVeio = (gatos, sorte) => { const outros = gatos.filter(k => k !== e.ultimo), l = outros.length ? outros : gatos, n = k => e.visitas[k] || 0, menos = Math.min(...l.map(n)), de = l.filter(k => n(k) === menos); return de[Math.min(de.length - 1, Math.floor(sorte() * de.length))]; }, vem = k => { e.visitas[k] = (e.visitas[k] || 0) + 1; e.ultimo = e.espera = k; };
   return { e, pode, vezes: () => Object.values(e.visitas).reduce((a, b) => a + b, 0),
  

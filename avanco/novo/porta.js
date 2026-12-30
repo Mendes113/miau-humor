@@ -15,16 +15,16 @@ raiz.PapelDaPorta = (P, { baixo, guarda = () => {} }) => {
     const im = p.getImageData(0, 0, c.width, c.height), d = im.data; let luz = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { luz += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; n++; } const fio = luz / n < 96 ? '#c9bfb6' : SOMBRA, b = P.novo(c.width, c.height), q2 = b.getContext('2d');
     q2.fillStyle = fio; for (const [x, y] of F.m.values()) for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) q2.fillRect(x - a.x + 1 + i, y - a.y + 1 + j, 1, 1); q2.drawImage(c, 0, 0); return feita = { c: b, x: a.x - 1, y: a.y - 1 };
   }
-  function desenha({ comodo, n, nome, falta, peixes = 0, cx, cy, col, lin, alto, mapa, l, quieto }, t) {
+  function desenha({ comodo, n, nome, nivel, peixes = 0, cx, cy, col, lin, alto, mapa, l, quieto }, t) {
     if (t < ult || t - ult > 600) desde = null; ult = t; if (desde === null) desde = t; const anda = porVer(n) && !quieto, u = anda ? t - desde : DURA; if (porVer(n) && u >= DURA) { baixo().viu(n); guarda(); }
  
-    const ph = alto + 1, pw = Math.round(ph * .66), y0 = Math.round(cy - (13 + ph + ALTO) / 2), Y = y0 + 13, chao = Y + ph, s = falta.peixinhos.ok ? String(falta.peixinhos.pede) : `${falta.peixinhos.tem}/${falta.peixinhos.pede}`, sw = mede(s) + 17, sx = cx - (sw >> 1);
-    P.porta(cx - (pw >> 1), Y, pw, ph, 0); redondo(ESC, sx, y0, sw, 11); P.peixe(sx + 3, y0 + 3, falta.peixinhos.ok, true); P.dir(s, sx + sw - 2, y0 + 2, falta.peixinhos.ok ? OURO : OSSO);
+    const ph = alto + 1, pw = Math.round(ph * .66), y0 = Math.round(cy - (13 + ph + ALTO) / 2), Y = y0 + 13, chao = Y + ph, s = `Nível ${nivel.pede}`, sw = mede(s) + 6, sx = cx - (sw >> 1);
+    P.porta(cx - (pw >> 1), Y, pw, ph, 0, comodo); redondo(ESC, sx, y0, sw, 11); P.dir(s, sx + sw - 2, y0 + 2, nivel.ok ? OURO : OSSO);
     const [saiu] = entre(SAIU, u), w = Math.max(14, mede(String(n)) + 6), x = cx - (w >> 1), y = chao - ALTO + saiu; R('#17111c', cx - (pw >> 1), chao - 1, pw, 1); 
     if (saiu > 0) recorta(mapa[0], chao, mapa[2], 40, () => { R(SOMBRA, x + 1, y + 1, w, ALTO); R(BORDA, x, y, w, ALTO); R(PAPEL, x + 1, y, w - 2, ALTO - 1); noMeio(String(n), cx, y + 2, peixes ? LIDO : VINHO); });
     if (anda) { const [dx, dy] = entre(PATA, u), p = pata(); recorta(...mapa, () => q.drawImage(p.c, cx + 4 + dx + p.x, chao + saiu - 4 + dy + p.y)); }
     const x0 = Math.round(cx - col / 2), x1 = Math.round(cx + col / 2), fim = Math.round(cy + lin / 2), meio = Math.min(chao - 2, fim - l);
-    return [{ k: 'porta:' + comodo, s: `${nome}, fechada: ${falta.peixinhos.tem} de ${falta.peixinhos.pede} peixinhos`, x0, y0: Math.round(cy - lin / 2), x1, y1: meio, vis: [sx, y0, sw, meio - y0] }, { k: `fase-joga:${n}:porta`, s: `Fase ${n}, passou por baixo da porta. Jogar`, x0, y0: meio, x1, y1: fim, vis: [x, chao, w, FORA + 1] }];
+    return [{ k: 'porta:' + comodo, s: `${nome}, fechada: ${nivel.ok ? 'já pode abrir' : `abre no nível ${nivel.pede}`}`, x0, y0: Math.round(cy - lin / 2), x1, y1: meio, vis: [sx, y0, sw, meio - y0] }, { k: `fase-joga:${n}:porta`, s: `Fase ${n}, passou por baixo da porta. Jogar`, x0, y0: meio, x1, y1: fim, vis: [x, chao, w, FORA + 1] }];
   }
  
   const diz = n => { if (!dita || dita.n !== n) { const l = FRASES.filter(f => !dita || f !== dita.f); dita = { n, f: l[Math.floor(Math.random() * l.length)] }; } return dita.f; };
