@@ -19,6 +19,7 @@ const unha = () => Unhas.L[modo === 'abre' && vendo || FORCADA || ficha.unha];
 let G = null; function naGrossa(f) { if (!G) return f(); const era = [q, W, H, alto, baixo, z]; q = qGrossa; ({ W, H, alto, baixo, z } = G); f(); [q, W, H, alto, baixo, z] = era; }
 let W = 130, H = 282, z = 1, d = 1, alto = 0, baixo = 0, postos = '', dobra = 230;
 function medir() {
+  if (!innerWidth || !innerHeight) return; 
   d = devicePixelRatio || 1; const w = Math.ceil(innerWidth * d), h = Math.ceil(innerHeight * d); z = Math.max(1, w / h < .8 ? Math.min(Math.floor(h / 256), Math.floor(w / 129)) : Math.floor(h / 256)); if (w / z > 170 && innerHeight >= 500) z = Math.max(1, Math.min(z, Math.floor((h - ($('topo').offsetHeight + $('base').offsetHeight) * d) / 258))); 
   W = Math.ceil(w / z); H = Math.ceil(h / z);
   tela.width = w; tela.height = h; tela.style.width = w / d + 'px'; tela.style.height = h / d + 'px'; cena.width = W; cena.height = H; alto = Math.ceil($('topo').offsetHeight * d / z); baixo = Math.ceil($('base').offsetHeight * d / z);

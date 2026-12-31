@@ -16,6 +16,7 @@ const rolaMax = () => Math.max(0, ALTURA - H), prende = v => Math.max(0, Math.mi
  
 let G = null; function naBarra(f) { if (!lupa) return f(); const era = [q, W, H, alto, baixo, z]; q = qBarra; [W, H, alto, baixo] = B1; if (G) z = G.z; f(); [q, W, H, alto, baixo, z] = era; }
 function medir() {
+  if (!innerWidth || !innerHeight) return; 
   d = window.devicePixelRatio || 1; const w = Math.round(innerWidth * d), h = Math.round(innerHeight * d); z = Math.max(1, w / h < .8 ? Math.min(Math.floor(h / 256), Math.floor(w / 129)) : Math.floor(h / 256)); if (w / z > 170 && innerHeight >= 500) z = Math.max(1, Math.min(z, Math.floor((h - ($('topo').offsetHeight + $('base').offsetHeight) * d) / 258))); 
   lupa = w / h >= .8 && innerHeight < 500; Z = lupa ? z * 2 : z; const mede1 = k => [Math.ceil(w / k), Math.ceil(h / k), Math.ceil($('topo').offsetHeight * d / k), Math.ceil($('base').offsetHeight * d / k)], meio = lupa && rolaMax() ? rola / rolaMax() : .5;
   tela.width = w; tela.height = h; tela.style.width = w / d + 'px'; tela.style.height = h / d + 'px'; [W, H, alto, baixo] = mede1(Z); G = lupa ? Deitado.mede(z, d) : null; B1 = G ? [G.W, G.H, G.alto, G.baixo] : mede1(z); cena.width = W; cena.height = H; barra.width = B1[0]; barra.height = B1[1]; vai = null; solto = 0; poeRola(meio * rolaMax()); OX = Math.round((W - 130) / 2); postos = '';
@@ -155,11 +156,11 @@ function mostra() {
   if (modo === 'procura') { if (ajuda.rastro) rastro(); if (ajuda.ronrona) rrr(); if (ajuda.clarao) clarao(); if (lupa) setas(); }
   if (modo === 'achou' || modo === 'sai') {
     if (saiu) { 
-      const u = modo === 'sai' ? 1 : Math.min(1, (tModo - PULO) / .2); q.globalAlpha = .28 * u; R('#1a0f12', 0, 0, W, H); q.globalAlpha = 1; const y1 = H - baixo - 3, pe = lupa ? y1 : y1 - 57, C = W > 170 ? 130 : W, x0 = lupa ? M - 44 : W > 170 ? M - 65 : 0, G = lupa ? x0 - 26 : x0 + F.larg + Math.round((C - F.larg) / 2) + 4; 
+      const u = modo === 'sai' ? 1 : Math.min(1, (tModo - PULO) / .2); q.globalAlpha = .28 * u; R('#1a0f12', 0, 0, W, H); q.globalAlpha = 1; const y1 = H - baixo - 3, pe = lupa ? y1 : y1 - 57, C = W > 170 ? 130 : W, x0 = lupa ? M - 44 : W > 170 ? M - 65 : 0, x0_ = (visto[0] + visto[2]) / 2 + OX, G0 = lupa ? x0 - 26 : x0 + F.larg + Math.round((C - F.larg) / 2) + 4, lado_ = G0 < x0_ && !quieto.matches && GATO.G.quadros['pulo-sobe-1-e'] && GATO.G.quadros['sentado-111-e'] ? '-e' : '', G = G0 - (lado_ && lupa ? 6 : 0); 
       const salto = modo === 'achou' && !quieto.matches ? Math.min(1, (tModo - PULO) / .26) : 1, v = modo === 'achou' ? tModo - PULO - (quieto.matches ? 0 : .26) : 9; if (salto < 1) { 
-        const x0_ = (visto[0] + visto[2]) / 2 + OX, y0_ = (visto[1] + visto[3]) / 2 + OY + 24, sX = Math.round(x0_ + (G - x0_) * salto), sY = Math.round(y0_ + (pe - y0_) * salto - 34 * Math.sin(salto * Math.PI)), s_ = inteiro(salto < .5 ? 'pulo-sobe-1' : 'pulo-desce-1'); q.drawImage(s_.c, sX + s_.x, sY + s_.y); } else {
+        const y0_ = (visto[1] + visto[3]) / 2 + OY + 24, sX = Math.round(x0_ + (G - x0_) * salto), sY = Math.round(y0_ + (pe - y0_) * salto - 34 * Math.sin(salto * Math.PI)), p_ = salto < .5 ? 'pulo-sobe-1' : 'pulo-desce-1', s_ = inteiro(p_ + lado_); q.drawImage(s_.c, sX + s_.x, sY + s_.y); } else {
       q.globalAlpha = .35; R('#1a0f12', G - 19, pe - 1, 38, 3);  q.globalAlpha = 1;
-      const k = v < .14 ? 'sentado-131' : v < .8 ? 'sentado-111' : `sentado-${1 + Math.floor(t / 1.2) % 2}${t % 3.7 < .14 ? 3 : 1}${1 + Math.floor(t / .8) % 3}`, f = inteiro(GATO.G.quadros[k] ? k : 'sentado-111'); q.drawImage(f.c, G + f.x, pe + f.y); } if (fala) caixaFala(y1, x0, C);
+      const k = v < .14 ? 'sentado-131' : v < .8 ? 'sentado-111' : `sentado-${1 + Math.floor(t / 1.2) % 2}${t % 3.7 < .14 ? 3 : 1}${1 + Math.floor(t / .8) % 3}`, f = inteiro((GATO.G.quadros[k] ? k : 'sentado-111') + lado_); q.drawImage(f.c, G + f.x, pe + f.y); } if (fala) caixaFala(y1, x0, C);
       if (P.novo && v > .5) placa(`Novo! ${Regras.quantos(ficha)} de ${TOTAL}`, M, alto + (lupa ? 16 : 30), LUZ); if (fala && fala.t > fala.fim + 300 && Math.floor(t * 1.6) % 2) q.drawImage(SEGUE, x0 + C - 11, y1 - 7);
     } else { const s = '!', y = Math.max(alto + (lupa ? 14 : 24), visto[1] + OY - 16); placa(s, Math.max(8, Math.min(W - 8, Math.round((visto[0] + visto[2]) / 2) + OX)), y, LUZ); }
   }

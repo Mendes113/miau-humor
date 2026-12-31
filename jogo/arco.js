@@ -6,7 +6,7 @@ let lista = null, novaDeFato = false, olhar = 0, bilhetes = [], bilhete = null, 
 
  
 function abreLista() { if (lista) return lista; let g = null; const cru = le(LISTA_EM); try { g = JSON.parse(cru); } catch { } novaDeFato = !cru; lista = Lista({ guardado: g }); return lista; }
-const guardaLista = () => poeEm(LISTA_EM, JSON.stringify(lista.e)), zeraLista = () => { tira(LISTA_EM); lista = null; };
+const guardaLista = () => poeEm(LISTA_EM, JSON.stringify(lista.e)), zeraLista = () => { tira(LISTA_EM); tira(RETRATO_EM); lista = null; };
 const diasDoDiario = () => { const s = new Set(); for (const g of ['rajado', 'meu']) { let o = null; try { o = JSON.parse(le('jogo-gato-diario:' + g)); } catch { } if (o && o.dias && typeof o.dias === 'object') for (const k in o.dias) if (o.dias[k] && o.dias[k].guardou) s.add(k); } return s.size; };
  
 function achadosNoCade() { const j = JOGOS.find(j => j.id === 'cade'); if (!j) return null; let g = null; try { g = JSON.parse(le(j.guardado)); } catch { } if (!g) return 0; if (typeof j.achados === 'function') return j.achados(g) || 0; const a = g.achados; return Array.isArray(a) ? a.length : Number.isFinite(a) ? a : a && typeof a === 'object' ? Object.values(a).flat().filter(Boolean).length : 0; }
@@ -139,7 +139,14 @@ function folhaDoContrato(x, y, h, { tinta = 1, linhas = 99, rosto = true } = {})
   const ly = y + h - 20, lx = x + 44, lw = w - 55; if (vez()) { R('#8a8577', lx, ly, lw, 1); noMeio(nome, lx + lw / 2, ly + 4, ESC); escreveEm(`${dt.getDate()} ${MESES[dt.getMonth()]}`, x + 10, ly - 6, MUDO); escreveEm(String(dt.getFullYear()), x + 10, ly + 4, MUDO); }
   const k = Math.min(2, 1.5 + sobra * .02), s = { x: Math.round(lx + lw / 2) - 1, y: ly - Math.round(10.6 * k) + 1 }; if (tinta) carimbo(s.x, s.y, k, tinta); return s;
 }
-const desenhaRetrato = () => { const k = gato.quadros['sentado-111'], L = k.linhas.slice(0, 34).map(l => [...l]), xs = L.slice(0, 20).flatMap(l => l.map((v, x) => v === '.' ? -1 : x)).filter(x => x >= 0), x0 = Math.max(0, Math.min(...xs) - 1), w = Math.max(...xs) + 2 - x0, c = novo(w, 34), p = c.getContext('2d'); L.forEach((l, y) => l.slice(x0, x0 + w).forEach((v, x) => { if (v !== '.') { p.fillStyle = gato.cor[v]; p.fillRect(x, y, 1, 1); } })); return c; };
+const desenhaRetrato = (G = gato) => { const k = G.quadros['sentado-111'], alto = G.novo ? 4 : 0, L = k.linhas.slice(alto, alto + 34).map(l => [...l]), xs = L.slice(0, 20).flatMap(l => l.map((v, x) => v === '.' ? -1 : x)).filter(x => x >= 0), x0 = Math.max(0, Math.min(...xs) - 1), w = Math.max(...xs) + 2 - x0, c = novo(w, 34), p = c.getContext('2d'); L.forEach((l, y) => l.slice(x0, x0 + w).forEach((v, x) => { if (v !== '.') { p.fillStyle = G.cor[v]; p.fillRect(x, y, 1, 1); } })); return c; };
+ 
+const RETRATO_EM = 'jogo-retrato', DESENHO_DO_GATO = '2', anotaRetrato = () => GatosNovos.antigo ? tira(RETRATO_EM) : poeEm(RETRATO_EM, DESENHO_DO_GATO); let refez = null;
+function refazRetrato() {
+  const f = lista.e.fim; if (!f || !f.retrato || refez === f || GatosNovos.antigo || testeMeu) return; refez = f; if (le(RETRATO_EM) === DESENHO_DO_GATO) return;
+  const quem = [id, 'meu', ...TODOS].find(n => NOMES[n] === f.nome) || (meu ? 'meu' : id); 
+  (quem === 'meu' ? fazMeu() : GatosNovos.pega(quem)).then(() => { if (!lista || lista.e.fim !== f || !GATOS[quem]) return; f.retrato = desenhaRetrato(GATOS[quem]).toDataURL('image/png'); foto = null; guardaLista(); anotaRetrato(); sujo = true; }, () => { refez = null; });
+}
 let foto = null; const retratoDele = () => { const f = lista && lista.e.fim; if (!f || !f.retrato) return desenhaRetrato(); if (!foto || foto.de !== f.retrato) { const i = new Image(); foto = { de: f.retrato, i }; i.onload = () => { sujo = true; }; i.src = f.retrato; } return foto.i.complete && foto.i.width ? foto.i : null; }; 
 function lugarPapel() { const h = altoPapel(), x = Math.round((W - LARG_PAPEL) / 2) - (lado ? 40 : 0), y = seg() + (medir.perto ? 4 : lado ? Math.max(6, Math.round((H - seg() - h) / 2)) : 6); return { x, y, h }; }
  
@@ -157,7 +164,7 @@ let braco = null, bracoDe = ''; const MEIO_PATA = [52, 114];
 function pedePata() { const quem = id === 'meu' ? JSON.stringify(meu) : id; if (bracoDe === quem) return; bracoDe = quem; braco = null; const p = GatoAtual.pelo(id === 'meu' ? meu.desenho : id, gato, id === 'meu' ? meu : null), i = new Image(); i.onload = () => { if (bracoDe !== quem) return; if (p) braco = GatoAtual.pata(i, p, null, [0, 0, 156, 304]); else { braco = novo(156, 304); braco.getContext('2d').drawImage(i, 0, 304, 156, 304, 0, 0, 156, 304); } sujo = true; }; i.onerror = () => { if (bracoDe === quem) { braco = false; } }; i.src = '../minigames/a-pata/' + (p ? 'molde' : 'pata') + '.png'; }
  
 const TEMPO = { sobe: [350, 1050], linhas: 1200, cada: 240, chega: [3700, 4500], pesa: 4720, larga: 5020, sai: 5850, fim: 6100 };
-function comecaFim() { foto = null; const f = { quando: agoraMesmo(), nome: NOMES[id], ela: ela(), pessoa: '', viu: false, tinta: tintas(), retrato: null }; f.retrato = desenhaRetrato().toDataURL('image/png'); lista.e.fim = f; guardaLista(); abrePapel('assina'); if (!GRAVAR) Sons.ronrona(true, { gato: vozDe(id) }); }
+function comecaFim() { foto = null; const f = { quando: agoraMesmo(), nome: NOMES[id], ela: ela(), pessoa: '', viu: false, tinta: tintas(), retrato: null }; f.retrato = desenhaRetrato().toDataURL('image/png'); lista.e.fim = f; guardaLista(); anotaRetrato(); abrePapel('assina'); if (!GRAVAR) Sons.ronrona(true, { gato: vozDe(id) }); }
 function passoPapel(t) {
   const A = arco, p = lugarPapel(); if (!A.pronto && braco === null) { pedePata(); if (t - A.desde > TEMPO.chega[0] - 200 && t - A.abriu < 9000) A.desde += t - (A.antes || t); } A.antes = t; const u = A.pronto ? 1e9 : t - A.desde; if (!A.pronto && u >= TEMPO.fim) { A.pronto = true; sujo = true; }
   if (!A.bateu && !A.pronto && u >= TEMPO.pesa) { A.bateu = true; som.chega(); vibra(35); }
@@ -350,6 +357,7 @@ function fazArco(k) {
 function passoArco(t) {
   const dt = Math.min(100, Math.max(0, t - ultimoT)); ultimoT = t; if (lado && (arco || emPainel()) && (medir.perto ? oy > oyBase : oy !== oyBase)) { oy = oyBase; sujo = true; } 
   if (arco) { ({ abre: passoAbre, papel: passoPapel, creditos: passoCreditos, ajustes: passoAjustes, pergunta: passoPergunta, saiu: () => { } })[arco.t](t); return true; }
+  if (casa) { abreLista(); refazRetrato(); } 
   if (visita && casa) marcaLista('maleta'); if (flagra || !noQuartoAgora() || Andar.longe() || Andar.tapa()) { olhar = 0; if (Andar.tapa()) { if (bilhete) bilhete.desde += dt; if (brilho) brilho.desde += dt; } if (biblio && casa && !abreLista().e.aulas.jogo && lista.capitulo() === 0) { lista.e.aulas.jogo = true; guardaLista(); } if (casa && (livro || biblio) && abreLista().capitulo() === 1 && !lista.e.aulas.diario3) { const l = lista.linhas(1, contasRapidas(), ela()).find(l => l.id === 'diario3'); if (!l.pronta && (l.leva === 'jogos' ? biblio : livro)) { lista.e.aulas.diario3 = true; guardaLista(); } } return false; }
   abreLista(); andaAula(dt); const J = jogo.estado(); regras.semFim = lista.soFalta('ultima'); if (regras.semFim) pedePata(); if (regras.e.pote === 2) marcaLista('pote'); if (J.fora) marcaLista('carinho');
   if (dormiuFora && !novaDeFato) { dormiuFora = false; if (lista.capitulo() === 1) marcaLista('sono'); } 

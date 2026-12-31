@@ -18,13 +18,13 @@
  
 try { const k = sessionStorage.getItem('jogo-quarto'); sessionStorage.removeItem('jogo-quarto'); if (k && window.navigation && performance.getEntriesByType('navigation')[0].type === 'navigate' && navigation.entries().some(e => e.key === k && e.index < navigation.currentEntry.index)) { const r = navigation.traverseTo(k); r.committed.catch(() => {}); r.finished.catch(() => {}); } } catch { }
 addEventListener('pageshow', ev => { if (ev.persisted) location.reload(); }); </script>
-<link rel="preload" href="pagina.js" as="script">
-<script src="../guardar.js" defer></script>
+<link rel="preload" href="pagina.js?v=28bfb391cedd3ebf" as="script">
+<script src="../guardar.js?v=7117697ca6cce0ae" defer></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
 <title>Tigrinho, o gato da casa</title>
-<link rel="icon" type="image/png" href="icones/32.png?v=3">
-<link rel="apple-touch-icon" href="icones/180.png?v=3">
-<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="icon" type="image/png" href="icones/32.png?v=4">
+<link rel="apple-touch-icon" href="icones/180.png?v=4">
+<link rel="manifest" href="manifest.webmanifest?v=4">
 <meta name="theme-color" content="#3c4a6c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -56,13 +56,17 @@ button:focus-visible{outline:2px solid #fbeecb}
 <script src="sala.js?v=4" onerror="deNovo()" defer></script>
 <script src="pecas.js?v=3" onerror="deNovo()" defer></script>
 <script src="cabecas.js?v=2" onerror="deNovo()" defer></script>
-<script src="../som/sons.js?v=7" onerror="deNovo()" defer></script>
+<script src="../som/sons.js?v=8" onerror="deNovo()" defer></script>
 <script src="../som/aparelho.js?v=1" onerror="deNovo()" defer></script>
-<script src="som.js?v=11" onerror="deNovo()" defer></script>
+<script src="som.js?v=12" onerror="deNovo()" defer></script>
 <script src="cena.js?v=18" onerror="deNovo()" defer></script>
 <script src="regras.js?v=16" onerror="deNovo()" defer></script>
-<script src="jogo.js?v=23" onerror="deNovo()" defer></script>
-<script src="atual.js?v=9" onerror="deNovo()" defer></script>
+<script src="jogo.js?v=25" onerror="deNovo()" defer></script>
+<script src="../gato-novo/rosto-fala/orelhas.js?v=1" onerror="deNovo()" defer></script>
+<script src="../gato-novo/rosto-fala/rosto.js?v=1" onerror="deNovo()" defer></script>
+<script src="../gato-novo/banguelada/boca.js?v=1" onerror="deNovo()" defer></script>
+<script src="gatos-novos.js?v=8" onerror="deNovo()" defer></script>
+<script src="atual.js?v=15" onerror="deNovo()" defer></script>
 <script src="capas.js?v=8" onerror="deNovo()" defer></script>
 <script src="../minigames/cade/capa.js?v=1" onerror="deNovo()" defer></script>
 <script src="jogos.js?v=3" onerror="deNovo()" defer></script>
@@ -70,29 +74,29 @@ button:focus-visible{outline:2px solid #fbeecb}
 <script src="../vet/dados.js?v=5" onerror="deNovo()" defer></script>
 <script src="../vet/pecas.js?v=4" onerror="deNovo()" defer></script>
 <script src="vet.js?v=5" onerror="deNovo()" defer></script>
-<script src="quarto.js?v=27" onerror="deNovo()" defer></script>
+<script src="quarto.js?v=28" onerror="deNovo()" defer></script>
 <script src="pecas-casa.js?v=4" onerror="deNovo()" defer></script>
 <script src="../casa/uso/uso.js?v=1" onerror="deNovo()" defer></script>
 <script src="casa.js?v=19" onerror="deNovo()" defer></script>
 <script src="detalhes.js?v=2" onerror="deNovo()" defer></script>
 <script src="escuro.js?v=2" onerror="deNovo()" defer></script>
 <script src="vidro.js?v=2" onerror="deNovo()" defer></script>
-<script src="olhares.js?v=1" onerror="deNovo()" defer></script>
+<script src="olhares.js?v=2" onerror="deNovo()" defer></script>
 <script src="lua.js?v=1" onerror="deNovo()" defer></script>
 <script src="folhinha.js?v=1" onerror="deNovo()" defer></script>
 <script src="sempre.js?v=1" onerror="deNovo()" defer></script>
 <script src="sache.js?v=2" onerror="deNovo()" defer></script>
-<script src="pidao.js?v=1" onerror="deNovo()" defer></script>
+<script src="pidao.js?v=2" onerror="deNovo()" defer></script>
 <script src="diario-contas.js?v=3" onerror="deNovo()" defer></script>
 <script src="diario-susto.js?v=1" onerror="deNovo()" defer></script>
-<script src="diario.js?v=24" onerror="deNovo()" defer></script>
+<script src="diario.js?v=26" onerror="deNovo()" defer></script>
 <script src="flagras-contas.js?v=1" onerror="deNovo()" defer></script>
-<script src="flagras.js?v=21" onerror="deNovo()" defer></script>
-<script src="maleta.js?v=10" onerror="deNovo()" defer></script>
+<script src="flagras.js?v=24" onerror="deNovo()" defer></script>
+<script src="maleta.js?v=11" onerror="deNovo()" defer></script>
 <script src="nome.js?v=4" onerror="deNovo()" defer></script>
 <script src="logo.js?v=4" onerror="deNovo()" defer></script>
 <script src="lista.js?v=5" onerror="deNovo()" defer></script>
-<script src="arco.js?v=28" onerror="deNovo()" defer></script>
+<script src="arco.js?v=30" onerror="deNovo()" defer></script>
 <script src="../minigames/fases.js?v=6" onerror="deNovo()" defer></script>
 <script src="../avanco/regras/niveis.js?v=5" onerror="deNovo()" defer></script>
 <script src="../avanco/regras/confianca.js?v=5" onerror="deNovo()" defer></script>
@@ -106,16 +110,15 @@ button:focus-visible{outline:2px solid #fbeecb}
 <script src="../avanco/regras/partida.js?v=1" onerror="deNovo()" defer></script>
 <script src="avanco.js?v=5" onerror="deNovo()" defer></script>
 <script src="../avanco/regras/falas.js?v=2" onerror="deNovo()" defer></script>
-<script src="../avanco/painel/pecas.js?v=11" onerror="deNovo()" defer></script>
+<script src="../avanco/painel/pecas.js?v=12" onerror="deNovo()" defer></script>
 <script src="../avanco/painel/hud.js?v=7" onerror="deNovo()" defer></script>
-<script src="../avanco/painel/cena30.js?v=6" onerror="deNovo()" defer></script>
-<script src="avanco-tela.js?v=40" onerror="deNovo()" defer></script>
+<script src="../avanco/painel/cena30.js?v=8" onerror="deNovo()" defer></script>
+<script src="avanco-tela.js?v=44" onerror="deNovo()" defer></script>
 <script src="portas-regras.js?v=1" onerror="deNovo()" defer></script>
-<script src="andar.js?v=26" onerror="deNovo()" defer></script>
-<script>const VARINHA_DE_VEZ = false; 
-const COM_VARINHA = VARINHA_DE_VEZ || window.VARINHA_LIGADA === true || new URLSearchParams(location.search).get('varinha') === '1'; 
+<script src="andar.js?v=28" onerror="deNovo()" defer></script>
+<script>const COM_VARINHA = /[?&]gato-antigo=1/.test(location.search) && (window.VARINHA_LIGADA === true || new URLSearchParams(location.search).get('varinha') === '1'); 
 if (COM_VARINHA) for (const n of ['falas', 'sons', 'pena', 'cabeca', 'varinha']) document.write(`<script src='../brincar/${n}.js?v=1'><\/script>`);</script>
 <script src="copia.js?v=3" onerror="deNovo()" defer></script>
-<script src="meu.js?v=14" onerror="deNovo()" defer></script>
-<script src="pagina.js" onerror="deNovo()" defer></script>
+<script src="meu.js?v=15" onerror="deNovo()" defer></script>
+<script src="pagina.js?v=28bfb391cedd3ebf" onerror="deNovo()" defer></script>
 </html>

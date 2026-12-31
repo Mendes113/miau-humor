@@ -42,7 +42,7 @@ function passoCasa(t) {
 }
 addEventListener('pagehide', guardaCasa); addEventListener('visibilitychange', () => { if (document.hidden) guardaCasa(); });
  
-const paraOJogo = () => Andar.paraOJogo({ espera: () => Detalhes.segura(), lar: () => { const tem = prontas(); return Sempre.tapete() ? null : tem.includes('caixa') ? 'caixa' : tem.includes('caminha') ? 'caminha' : null; }, poses: n => LUGARES[n].poses, gostou: s => { const sim = casa.carinho(s); if (sim) guardaCasa(); return sim; }, recado: () => chegando ? null : casa.e.recado ? 'caixa' : casa.e.recadoDe && FRASES['peca_' + casa.e.recadoDe] ? 'peca_' + casa.e.recadoDe : null, disse: () => { if (casa.e.recado) { casa.e.recado = false; casa.e.gostou = true; } else casa.e.recadoDe = null; guardaCasa(); }, tem: p => casa.postas().includes(p), chove: contaDaChuva, ...TelaAv.paraOJogo }); 
+const paraOJogo = () => Andar.paraOJogo({ espera: () => Detalhes.segura(), lar: () => { const tem = prontas(); return Sempre.tapete() || window.ANDA && ANDA.noChao() ? null : tem.includes('caixa') ? 'caixa' : tem.includes('caminha') ? 'caminha' : null; }, poses: n => LUGARES[n].poses, gostou: s => { const sim = casa.carinho(s); if (sim) guardaCasa(); return sim; }, recado: () => chegando ? null : casa.e.recado ? 'caixa' : casa.e.recadoDe && FRASES['peca_' + casa.e.recadoDe] ? 'peca_' + casa.e.recadoDe : null, disse: () => { if (casa.e.recado) { casa.e.recado = false; casa.e.gostou = true; } else casa.e.recadoDe = null; guardaCasa(); }, tem: p => casa.postas().includes(p), chove: contaDaChuva, ...TelaAv.paraOJogo }); 
  
 const CAI = 300, QUICA = 170, prontas = () => casa ? casa.postas().filter(p => (!chegando || chegando.peca !== p) && !semNoQuarto.includes(p)) : [];
  

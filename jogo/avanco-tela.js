@@ -7,8 +7,8 @@ const hoje = () => { const h = new Date(agoraMesmo()); return Date.UTC(h.getFull
 
  
 const emFila = l => l.reduce((p, s) => p.then(() => pega(s)), Promise.resolve());
-let chegando_ = null; const arquivos = () => chegando_ ||= emFila([...['comodos', 'cena', 'lugares', 'palco'].map(n => CADE + n + '.js?v=3'), ...['painel', 'subida', 'bilhete'].map(n => DE + n + '.js' + V_AV), '../casa/visita/visita.js?v=1', ...['porta', 'pote'].map(n => '../avanco/novo/' + n + '.js?v=4')]).catch(e => { chegando_ = null; throw e; });
-let rabos = null; const daCortina = () => rabos ||= emFila([...['cena', 'lugares'].map(n => CADE + n + '.js?v=3'), ...['cantos', 'luz', 'pedaco'].map(n => DOS_COMODOS + n + '.js?v=6')]).catch(e => { rabos = null; throw e; });
+let chegando_ = null; const arquivos = () => chegando_ ||= emFila([...['comodos', 'cena', 'lugares', 'palco'].map(n => CADE + n + '.js?v=4'), ...['painel', 'subida', 'bilhete'].map(n => DE + n + '.js' + V_AV), '../casa/visita/visita.js?v=3', ...['porta', 'pote'].map(n => '../avanco/novo/' + n + '.js?v=5')]).catch(e => { chegando_ = null; throw e; });
+let rabos = null; const daCortina = () => rabos ||= emFila([...['cena', 'lugares'].map(n => CADE + n + '.js?v=4'), ...['cantos', 'luz', 'pedaco'].map(n => DOS_COMODOS + n + '.js?v=6')]).catch(e => { rabos = null; throw e; });
 const pataDele = () => new Promise(ok => { const p = GatoAtual.pelo(desenhoDele(), gato, id === 'meu' ? meu : null), i = new Image(); i.onload = () => { if (p) return ok(GatoAtual.pata(i, p, null, [0, 0, 156, 304])); const c = novo(156, 304); c.getContext('2d').drawImage(i, 0, 304, 156, 304, 0, 0, 156, 304); ok(c); }; i.onerror = () => ok(null); i.src = `../minigames/a-pata/${p ? 'molde' : 'pata'}.png`; });
 let fazendo = '', falhou = -1e9; async function prepara() { 
   const k = chaveDele(); if (F && F.k === k || fazendo === k) return; fazendo = k; const g = gato, desenho = desenhoDele(), branco = brancoDele();
@@ -34,7 +34,7 @@ function aplica() { if (regras) regras.n.paciencia_s = PACIENCIA * (conf().tem('
 const NOVAS = ['esticado', 'escondida']; let soTapete = null;
 const paraOJogoAv = {
  
-  cama() { const l = NOVAS.filter(p => conf().tem('pose:' + p)); soTapete = null; const c = casa.deita(); if (c && l.length && sorte() < .34) { soTapete = l; return null; } return c; },
+  cama() { const l = NOVAS.filter(p => conf().tem('pose:' + p) && !(p === 'esticado' && window.ANDA && ANDA.semLugar())); soTapete = null; const c = casa.deita(); if (c && l.length && sorte() < .34) { soTapete = l; return null; } return c; },
   noTapete: () => soTapete || (conf().e.veterano ? POSES : POSES.filter(p => !NOVAS.includes(p) || conf().tem('pose:' + p))),
   pisca: () => conf().tem('jeito:pisca'), leve: () => conf().tem('jeito:dormindo'), ronrona: () => conf().tem('jeito:ronrona'), comVisita: () => comVisita(),
 };
@@ -57,7 +57,7 @@ const semEle = () => atras ? { quadro: null, frente: true, lugar: null, pano: at
 const fora = () => tem() && F.fora, naRede = () => !!(v && v.lugar && (v.lugar.frente || []).includes('redefrente')), comVisita = () => !!fora() && fora().segura(); 
 function donoDoPote() {
   const pote = PoteDeFora({ guardado: casa.e.pote }), minha = id, guarda = () => { casa.e.pote = pote.e; guardaCasa(); };
-  return { pote, dia: hoje, sorte, guarda, paga(n) { casa.e.total -= n; guarda(); }, nome: g => NOMES[g], gatos: () => TODOS.filter(g => g !== minha), gato: g => window.GATOS && GATOS[g], busca: g => { pega(`gatos/${g}.js` + VERSAO_MONTE).catch(() => {}); }, diz: s => { if (!jogo.estado().porDizer) jogo.comenta(s); }, acorda: () => jogo.desperta(), lido: s => { $('lido').textContent = s; },
+  return { pote, dia: hoje, sorte, guarda, paga(n) { casa.e.total -= n; guarda(); }, nome: g => NOMES[g], gatos: () => TODOS.filter(g => g !== minha), gato: g => GatosNovos.pronto(g) ? GATOS[g] : null, busca: g => { GatosNovos.pega(g).catch(() => {}); }, diz: s => { if (!jogo.estado().porDizer) jogo.comenta(s); }, acorda: () => jogo.desperta(), lido: s => { $('lido').textContent = s; },
     tem: () => ({ nivel: conf().nivel(), ronrom: casa.e.total, completo: casa.e.pecas.length >= PECAS.length }),
     costas: { tem: () => temArquivoF(minha), busca: () => { arquivoF(minha).catch(() => {}); }, gato, desenho: desenhoDele(), meu: minha === 'meu' ? meu : null } };
 }
@@ -148,8 +148,9 @@ function arrumaPapel(l) { const w = largPapel(), d = linhaDia(); F.bilhete.comDi
 const falando = () => !!(v && v.fala && v.fala.alt > 0), juntos = l => arrumaPapel(l).junto, falaEspera = () => papel() && !T && !juntos(), papelEspera = () => papel() && falando() && !juntos();
 function andaPedidos(livre) {
   if (!temPedidos() || !tem()) return; const b = F.bilhete; if (relogio - olhou > 1000) { olhou = relogio; const era = ped.e.dia; ped.hoje(agoraMesmo(), pode); if (ped.e.dia !== era) A().guarda('pedidos'); andaDia(); } b.comDia(linhaDia());
+ 
   if (dizDia && !papel() && !Andar.caixa() && !Andar.longe() && !falando() && !jogo.estado().porDizer) { const s = dizDia; dizDia = null; jogo.comenta(s); } 
-  if (livre && !prende() && b.modo() !== 'aberto' && !(falando() && !juntos(ped.hoje()))) { const placa = temPlaca(); 
+  if (livre && !prende() && b.modo() !== 'aberto' && !(window.ANDA && ANDA.chegando()) && !(falando() && !juntos(ped.hoje()))) { const placa = temPlaca(); 
     if (placa) { if (ped.e.mostrou === ped.e.dia && falta()) b.mostra(ped.hoje()); }
     else if (fez[0] === 'dia' && !(d => d && d.pronta)(linhaDia())) { fez.shift(); const r = lugarRonrom(); segura = Math.max(0, segura - 120); voo = { s: '+120', x: r.x + 17, y: r.y + 24, desde: relogio }; } 
     else if (fez.length) { const pago = fez.shift(); b.fez(ped.hoje(), pago, horaDoPapel()); vibra(12); $('lido').textContent = pago === 'dia' ? 'Fase do dia. Mais 120 de ronrom' : 'Pedido cumprido'; }
@@ -212,8 +213,9 @@ function pintaEntrada() {
 const pintaDedo = () => { q.globalAlpha = dedo[2] ? .85 : .4; q.fillStyle = '#fff'; q.beginPath(); q.arc(dedo[0], dedo[1], dedo[2] ? 5 : 6, 0, 7); q.fill(); q.globalAlpha = 1; };
 
  
+ 
 function quartoDaCena(o, f, dt) {
-  const sentado = /^(sentado|orelha)/.test(o.quadro); v = { quadro: o.quadro, lugar: o.lugar || (sentado ? T.lar : null), pote: regras.e.pote, saco: { qual: 'saco', x: 0, y: 0 }, graos: [], fala: null, peso: 0 }; previa = o.cores || o.chuva ? { cores: o.cores, chuva: o.chuva } : null;
+  const sentado = /^(sentado|orelha)/.test(o.quadro); v = { quadro: o.quadro, lugar: o.lugar && !sentado && gato.novo && !quieto ? null : o.lugar || (sentado ? T.lar : null), pote: regras.e.pote, saco: { qual: 'saco', x: 0, y: 0 }, graos: [], fala: null, peso: 0 }; previa = o.cores || o.chuva ? { cores: o.cores, chuva: o.chuva } : null;
   const e = sala.estado({ hora: horaAgora(), t: relogio / 1000, quieto, ...moveis(), ...v }); som.quarto(horaAgora(), e, relogio); if (medir.perto && H < SH) oyBase = -vistaPerto(dt); escuro = Math.max(0, Math.min(1, (e.L.expo - .42) / .58)); const alto = lado ? oyBase : Math.min(oyBase, H - 320); oy = Math.round(oyBase + (alto - oyBase) * (f ? f.alt : 0));
   if (e.chave !== antesSala) { antesSala = e.chave; img.data.set(poeQuadroF(sala.pinta(e), e)); pq.putImageData(img, 0, 0); luzDoRosto(e); } fundo();
 }
@@ -247,7 +249,8 @@ function telaSubiu(dt) {
 }
 let medidasAv = {};
  
-function acabaSubida() { const { m, ate } = T, pose = m.da && (m.da.startsWith('pose:') ? m.qual : m.da === 'jeito:dormindo' ? 'paozinho' : null); conf().e.visto = ate; A().guarda('conf'); aplica(); som.cala(); solta(); uM = null; vago = relogio + 900; if (m.veterano) Avanco.mostraPeca(); if (m.cena) return abreCena(); if (pose) jogo.dorme(pose); }
+const ficaDeitado = p => { jogo.dorme(p); if (window.ANDA) ANDA.deitado(p); }; 
+function acabaSubida() { const { m, ate } = T, pose = m.da && (m.da.startsWith('pose:') ? m.qual : m.da === 'jeito:dormindo' ? 'paozinho' : null); conf().e.visto = ate; A().guarda('conf'); aplica(); som.cala(); solta(); uM = null; vago = relogio + 900; if (m.veterano) Avanco.mostraPeca(); if (m.cena) return abreCena(); if (pose) ficaDeitado(pose); }
 
  
 async function fotoDela() { const k = conf().e.foto; if (!k || !leF().fotos[k]) return null; try { await arquivoF(id); return recorteF(revela(k, estadoF.fotos[k].h), ONDE_F[k].foto); } catch { return null; } }
@@ -255,7 +258,7 @@ function pedeFoto() { const k = chaveDele(); if (!semFoto || semFoto.k !== k) { 
 function abreCena() { jogo.cala(); toma('cena'); T.c = F.C30.monta({ vida: conf().vida(agoraMesmo()), peixinhos: A().peixinhos(), foto: semFoto && semFoto.foto, pecas: prontas() }); if (!disco && !GRAVAR) { T.musica = true; Sons.musica(true, { volume: .45, entra: 3 }); } }
 function telaCena(dt) {
   const c = T.c, t = relogio - T.desde, e = F.C30.em(c, t, quieto), f = e.fala; if (c.fase === 'fim' && !conf().e.fim) { conf().e.fim = hoje(); A().guarda('conf'); antesSala = ''; }
-  if (e.acabou) { const musica = T.musica; som.cala(); solta(); if (musica) Sons.musica(false, { sai: 3 }); vago = relogio + 900; return jogo.dorme('paozinho'); }
+  if (e.acabou) { const musica = T.musica; som.cala(); solta(); if (musica) Sons.musica(false, { sai: 3 }); vago = relogio + 900; return ficaDeitado('paozinho'); }
   quartoDaCena(larAteOChao(e.quarto, t), f, dt); if (c.fase === 'fim') { hud(medidas()); pintaRonrom(); pintaPeca(); botaoJogos(); } T.zonas = F.C30.desenha(c, amb(), t); if (!T.zonas.length) T.zonas = [{ k: 'segue', s: 'Continuar', x0: 0, y0: 0, x1: W, y1: H }]; caixaDaCena(f); voz(f, c.frase); if (c.fase === 'passos' && T.passo !== c.i) { T.passo = c.i; $('lido').textContent = c.passos[c.i].s; } if (dedo) pintaDedo(); mostra(); botoes_();
 }
 

@@ -37,6 +37,7 @@ const RAMPA = {
   preto: { corpo: 'smlh', rabo: 'smlh', mao: 'mlwh', dedo: 'k', g: 5 }, siames: { corpo: 'zmlh', rabo: 'uvfx', mao: 'uvfx', dedo: 'k', g: 4.4 },
   tricolor: { corpo: 'cwhh', rabo: 'kpjj', raiz: 'fmll', mao: 'cwhh', dedo: 's', g: 4.6 }, cinza: { corpo: 'smlh', rabo: 'smlh', fecha: 9, mao: 'mlwh', dedo: 'd', g: 8 },
 };
+const rampaDe = (G, d) => G.novo && RAMPA[d].raiz ? { ...RAMPA[d], raiz: null } : RAMPA[d]; 
 const curvaDe = (p, n = 16) => { p = [p[0], ...p, p.at(-1)]; const r = []; for (let i = 0; i + 3 < p.length; i++) { const [a, b, c, d] = p.slice(i, i + 4); for (let j = 0; j < n; j++) { const t = j / n; r.push([0, 1].map(k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3))); } } r.push(p.at(-1)); return r; };
 class Folha { constructor() { this.m = new Map(); } poe(x, y, l) { this.m.set(x + ',' + y, [x, y, l]); } tem(x, y) { return this.m.has(x + ',' + y); } }
 function cano(F, pts, g0, g1, cor, fecha = 0) { 
@@ -49,17 +50,17 @@ function cano(F, pts, g0, g1, cor, fecha = 0) {
 const medida = r => { const q = r.linhas, olho = []; q.forEach((l, i) => { if (/[yg]/.test(l)) olho.push(i); }); let a = 99, b = 0; for (let i = 0; i <= olho[0]; i++) for (let j = 0; j < q[i].length; j++) if (q[i][j] !== '.') { a = Math.min(a, j); b = Math.max(b, j); } return [a, b, olho[0], olho.at(-1)]; };
 const pedacos = {
  
-  rabo(G, d, { pts, g = 1 }) { const R = RAMPA[d], F = new Folha(), l = r => v => v < -.45 ? r[0] : v > .62 ? r[3] : v > .1 ? r[2] : r[1], claro = l(R.rabo), raiz = l(R.raiz || R.rabo); cano(F, pts, R.g * g * .92, R.g * g, (t, v) => R.anel && (t < R.ponta || (t - R.ponta) % R.passo > R.passo * .58) ? R.anel : R.raiz && t > 15 ? raiz(v) : claro(v), R.fecha); return F; },
+  rabo(G, d, { pts, g = 1 }) { const R = rampaDe(G, d), F = new Folha(), l = r => v => v < -.45 ? r[0] : v > .62 ? r[3] : v > .1 ? r[2] : r[1], claro = l(R.rabo), raiz = l(R.raiz || R.rabo); cano(F, pts, R.g * g * .92, R.g * g, (t, v) => R.anel && (t < R.ponta || (t - R.ponta) % R.passo > R.passo * .58) ? R.anel : R.raiz && t > 15 ? raiz(v) : claro(v), R.fecha); return F; },
  
   cabeca(G, d, { x, y, ate = 'olhos', olho: base, quadro = 'sentado-111' }) {
-    const r = G.quadros['sentado-111'], v = G.quadros[quadro], F = new Folha(), [a, b, o0, o1] = medida(r), fim = ate === 'olhos' ? o1 + 3 : ate === 'orelhas' ? o0 - 1 : CABECA[d], X = Math.round(x - (a + b) / 2) + v.x - r.x, Y = (base === undefined ? y - fim : base - o1) + v.y - r.y, dx = v.x - r.x, dy = v.y - r.y;
+    const r = G.quadros['sentado-111'], v = G.quadros[quadro], F = new Folha(), [a, b, o0, o1] = medida(r), fim = ate === 'olhos' ? o1 + 3 : ate === 'orelhas' ? o0 - 1 : fimDa(G, d), X = Math.round(x - (a + b) / 2) + v.x - r.x, Y = (base === undefined ? y - fim : base - o1) + v.y - r.y, dx = v.x - r.x, dy = v.y - r.y;
     v.linhas.forEach((l, i) => { if (i + dy < fim) for (let j = Math.max(0, a - 3 - dx); j <= Math.min(l.length - 1, b + 3 - dx); j++) if (l[j] !== '.') F.poe(X + j, Y + i, l[j]); }); return F;
   },
  
-  corpo(G, d, { x, y, beira = 1e9, quadro = 'sentado-111' }) { const r = G.quadros['sentado-111'], v = G.quadros[quadro], F = new Folha(), [a, b] = medida(r), X = Math.min(Math.round(x - (a + b) / 2), beira + 1 - Math.max(...r.linhas.map(l => l.replace(/\.+$/, '').length))) + v.x - r.x, Y = y - r.linhas.length + 1 + v.y - r.y; v.linhas.forEach((l, i) => [...l].forEach((c, j) => { if (c !== '.' && (i < CABECA[d] || j >= a - 6)) F.poe(X + j, Y + i, c); })); return F; },
+  corpo(G, d, { x, y, beira = 1e9, quadro = 'sentado-111' }) { const r = G.quadros['sentado-111'], v = G.quadros[quadro], F = new Folha(), [a, b] = medida(r), X = Math.min(Math.round(x - (a + b) / 2), beira + 1 - Math.max(...r.linhas.map(l => l.replace(/\.+$/, '').length))) + v.x - r.x, Y = y - r.linhas.length + 1 + v.y - r.y; v.linhas.forEach((l, i) => [...l].forEach((c, j) => { if (c !== '.' && (i < fimDa(G, d) || j >= a - 6)) F.poe(X + j, Y + i, c); })); return F; },
  
   bola(G, d, { x, y, rx, ry, quina = 2, branco, olho = 0 }) {
-    const R = RAMPA[d], F = new Folha(), dentro = (a, b) => Math.abs(a / (rx + .3)) ** quina + Math.abs(b / (ry + .3)) ** quina, chato = ry < 6;
+    const R = rampaDe(G, d), F = new Folha(), dentro = (a, b) => Math.abs(a / (rx + .3)) ** quina + Math.abs(b / (ry + .3)) ** quina, chato = ry < 6;
     for (let j = -Math.ceil(ry); j <= ry; j++) for (let i = -Math.ceil(rx); i <= rx; i++) {
       const X = Math.round(x + i), Y = Math.round(y + j), a = X - x, b = Y - y, r = dentro(a, b); if (r > 1) continue; const f = (p, q) => dentro(a + p, b + q) > 1; let c = f(-1, 0) || f(0, 1) ? R.corpo[0] : f(1, 0) || f(0, -1) ? R.corpo[3] : b < -ry * .25 ? R.corpo[2] : R.corpo[1];
       if (d === 'tricolor') { if (a < -rx * .25 && b < ry * .4) c = 'p'; else if (a > rx * .15 && b < 0) c = f(1, 0) || f(0, -1) ? 'l' : 'm'; }
@@ -78,7 +79,7 @@ const pedacos = {
     for (const i of [-2, 2]) for (let j = 0; j <= ry; j++) if (F.tem(x + i, y + j)) F.poe(x + i, y + j, branco >= 2 ? 'A' : R.dedo); return F;
   },
 };
-const CABECA = { rajado: 26, laranja: 26, preto: 23, siames: 23, tricolor: 22, cinza: 28 };
+const CABECA = { rajado: 26, laranja: 26, preto: 23, siames: 23, tricolor: 22, cinza: 28 }, fimDa = (G, d) => G.novo ? 27 : CABECA[d]; 
  
 function pintaPedaco(F, G, hora, { escuro = 0, perto = 1 } = {}) {
   const L = LUZ[hora], f1 = L.expo ** 1.2 * perto; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of F.m.values()) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }

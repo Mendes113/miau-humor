@@ -77,9 +77,10 @@ async function PecasAvanco({ gato, desenho, branco = 0, ela = false, nome = '', 
   };
   const pedaco = (img, mx, my, x, y, w, h) => q.drawImage(img, Math.round(Math.max(0, Math.min(img.width - w, mx - w / 2))), Math.round(Math.max(0, Math.min(img.height - h, my - h / 2))), w, h, x, y, w, h);
   const emTiras = (l, x, y, w, h) => l.forEach((f, i) => { const a = Math.round(i * w / l.length), b = Math.round((i + 1) * w / l.length); recorta(x + a, y, b - a, h, () => f(x + a, y, b - a, h)); if (i) R(ESC, x + a, y, 1, h); });
-  const noTapete = (n, x, y, w, h, cabeca) => { R('#b0604a', x, y, w, h); R('#7b3f38', x, y + h - 3, w, 3); const l = gato.quadros[n].linhas, lw = l[0].length; corpo(n, w > lw ? x + Math.round((w - lw) / 2) : cabeca ? x + 2 : x + w - 2 - lw, y + h - 2 - l.length + Math.max(0, l.length - h + 4)); };
+  const ALTO = gato.novo ? -3 : 2; 
+  const noTapete = (n, x, y, w, h, cabeca) => { R('#b0604a', x, y, w, h); R('#7b3f38', x, y + h - 3, w, 3); const l = gato.quadros[n].linhas, lw = l[0].length; corpo(n, w > lw || cabeca === 'meio' ? x + Math.round((w - lw) / 2) : cabeca ? x + 2 : x + w - 2 - lw, y + h - 2 - l.length + Math.max(0, l.length - h + 4)); };
  
-  const sentado = (n, x, y, w, h) => { R('#a9bcc0', x, y, w, h); R('#7f979f', x, y + h - 3, w, 1); R('#b0744c', x, y + h - 2, w, 2); const l = gato.quadros[n].linhas; corpo(n, x + Math.round((w - 39) / 2) - (l[0].length - 39), y + (h < 52 ? 2 : h - 2 - l.length)); }, coracao = (x, y) => icone(ICONES.paciencia, x, y, TINTA);
+  const sentado = (n, x, y, w, h) => { R('#a9bcc0', x, y, w, h); R('#7f979f', x, y + h - 3, w, 1); R('#b0744c', x, y + h - 2, w, 2); const l = gato.quadros[n].linhas; corpo(n, x + Math.round((w - 39) / 2) - (l[0].length - 39), y + (h < 52 ? ALTO : h - 2 - l.length)); }, coracao = (x, y) => icone(ICONES.paciencia, x, y, TINTA);
  
   const deLonge = (img, mx, my, l, x, y, w, h) => { const sw = Math.max(l, w), sh = sw * h / w; q.save(); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(img, Math.round(Math.max(0, Math.min(img.width - sw, mx - sw / 2))), Math.round(Math.max(0, Math.min(img.height - sh, my - sh / 2))), sw, sh, x, y, w, h); q.restore(); };
  
@@ -91,10 +92,10 @@ async function PecasAvanco({ gato, desenho, branco = 0, ela = false, nome = '', 
  
   const portinha = c => (x, y, w, h) => { R('#3a2f33', x, y, w, h); const pw = w - 8, ph = h - 4; if (c === 'varanda') return portaDeVidro(x + 4, y + 4, pw, ph, 1); const folha = Math.max(5, Math.round(pw * .18)); porta(x + 4, y + 4, pw, ph, 1); montado((pw - folha) * 1.7, (a, b) => daPlanta(c, 0, 0, a, b))(x + 4 + folha, y + 4, pw - folha, ph); R('#8a5636', x + 4, y + 4, folha, ph); R('#6d4029', x + 5, y + 8, folha - 3, Math.round(ph * .3)); R('#6d4029', x + 5, y + 12 + Math.round(ph * .3), folha - 3, Math.round(ph * .3)); R(OURO, x + 2 + folha, y + 4 + (ph >> 1), 1, 2); };
  
-  const lugarDoSeu = (x, y, w, h) => { R('#a9bcc0', x, y, w, h); R('#7f979f', x, y + h - 3, w, 1); R('#b0744c', x, y + h - 2, w, 2); const l = gato.quadros['sentado-111'].linhas, X = x + Math.round((w - 39) / 2) - (l[0].length - 39), Y = y + (h < 52 ? 2 : h - 2 - l.length); recorta(x, y, w, h - 2, () => l.forEach((s, j) => [...s].forEach((c, i) => { if (c !== '.') R('#6f8a93', X + i, Y + j, 1, 1); }))); const a = X + l[0].length - 18, b = Y + (h < 52 ? 13 : 14); R(CLARO, a + 3, b, 3, 9); R(CLARO, a, b + 3, 9, 3); };
+  const lugarDoSeu = (x, y, w, h) => { R('#a9bcc0', x, y, w, h); R('#7f979f', x, y + h - 3, w, 1); R('#b0744c', x, y + h - 2, w, 2); const l = gato.quadros['sentado-111'].linhas, X = x + Math.round((w - 39) / 2) - (l[0].length - 39), Y = y + (h < 52 ? ALTO : h - 2 - l.length); recorta(x, y, w, h - 2, () => l.forEach((s, j) => [...s].forEach((c, i) => { if (c !== '.') R('#6f8a93', X + i, Y + j, 1, 1); }))); const a = X + l[0].length - 18, b = Y + (h < 52 ? 13 : 14); R(CLARO, a + 3, b, 3, 9); R(CLARO, a, b + 3, 9, 3); };
   const ARTE = {
     gato: lugarDoSeu,
-    'pose:esticado': montado(90, (w, h) => noTapete('esticado-1', 0, 0, w, h)), 'pose:escondida': (...a) => noTapete('escondida-1', ...a, true), trilha: trilhinha,
+    'pose:esticado': montado(90, (w, h) => noTapete('esticado-1', 0, 0, w, h)), 'pose:escondida': (...a) => noTapete('escondida-1', ...a, gato.novo && raiz.POSES_NOVAS[desenho].quadros['escondida-1'] ? 'meio' : true), trilha: trilhinha,
     'fundo:janela': cai('cozinha'), 'fundo:telhado': cai('telhado', [['novelo', .04, .1], ['guizo', .74, .5]]), 'fundo:manha': cai('manha'), 'fundo:sofa': cai('sofa', [['novelo', .02, .06], ['guizo', .76, .1]]),
     'fundo:escolhe': (x, y, w, h) => { const a = w >> 1, b = h >> 1; ['noite', 'cozinha', 'telhado', 'quintal'].forEach((n, i) => mesa(n)(x + (i % 2) * a, y + (i >> 1) * b, a, b)); R(ESC, x + a, y, 1, h); R(ESC, x, y + b, w, 1); },
  
@@ -104,7 +105,7 @@ async function PecasAvanco({ gato, desenho, branco = 0, ela = false, nome = '', 
     'jeito:cortina': montado(64, (w, h) => comodo('quarto', 0, 0, w, h, Math.round(105 - w / 2), Math.round(123 - h / 2), 'cortina')), 'jeito:dormindo': (x, y, w, h) => { noTapete('paozinho-2', x, y, w, h); coracao(x + w - 11, y + 3); }, 'jeito:junto': (...a) => emTiras(['cozinha', 'banheiro'].map(c => montado(44, (w, h) => { daPlanta(c, 0, 0, w, h); corpo('sentado-111', Math.round((w - 39) / 2), h - 50); })), ...a), 'jeito:ronrona': (x, y, w, h) => { sentado('sentado-131', x, y, w, h); ronrom(x + w - 12, y + 3); },
     'caixa:hora': (x, y, w, h) => { emTiras(['dia', 'noite'].map(n => (x, y, w, h) => deLonge(F[n], 400, 790, 90, x, y, w, h)), x, y, w, h); q.drawImage(F.capas['caixa-em-caixa'], 80, 38, 40, 16, x + Math.round((w - 40) / 2), y + h - 17, 40, 16); }, 'quebra:peixe': (x, y, w, h) => { mesa('cozinha')(x, y, w, h); veu(.35, x, y, w, h); for (const [a, b] of w > 70 ? [[.12, .15], [.55, .1], [.33, .45], [.72, .55], [.1, .7]] : [[.06, .1], [.55, .3], [.15, .6]]) mini('peixe', Math.round(x + w * a), Math.round(y + h * b)); },
     'lugar:geladeira': montado(66, (w, h) => noCanto('geladeira', 0, 0, w, h, 9)), 'lugar:rede': (...a) => noCanto('rede', ...a), 'lugar:banheira': (...a) => noCanto('banheira', ...a), 'lugar:cesto': (...a) => noCanto('cesto', ...a),
-    'casa:chuva': chuvaMini, fim: (x, y, w, h) => { R('#a9bcc0', x, y, w, h); recorta(x, y, w, h, () => gente(x + Math.round(w / 2) - 2, y + 3, Math.min(1, h / 62))); recorta(x, y, w, h, () => corpo('sentado-111', x + Math.round(w / 2) - 33, y + 3)); },
+    'casa:chuva': chuvaMini, fim: (x, y, w, h) => { R('#a9bcc0', x, y, w, h); recorta(x, y, w, h, () => gente(x + Math.round(w / 2) - 2, y + 3, Math.min(1, h / 62))); recorta(x, y, w, h, () => corpo('sentado-111', x + Math.round(w / 2) - 33, y + (h < 52 ? ALTO + 1 : 3))); },
     ...Object.fromEntries(CASAS.slice(1).map(c => ['porta:' + c, portinha(c)])),
   };
  

@@ -52,7 +52,7 @@ function tintas(cor) {
 }
 const SOBE = { '-3': 'p', '-2': 'pp', '-1': 'pp', 0: 'cpp', 1: 'ccp', 2: 'ccp', 3: 'ccp', 4: 'cp', 5: 'c', 6: 'p' };
 raiz.poeCaraDePidao = (G, montado = false) => {
-  const Q = G.quadros, F = G.rosto, D = GATO[G.id]; if (Q['sentado-pidao-1b01']) return; const cor = F.cor; for (const c of new Set([cor, G.cor])) Object.assign(c, { I: mistura(c.k, c.g, .5), J: mistura(c.y, MAIS.v, .36), B: MAIS.b });
+  const Q = G.quadros, F = G.rosto, D = GATO[G.id]; if (F.pidao && Q['sentado-pidao-1b01']) return; const cor = F.cor; for (const c of new Set([cor, G.cor])) Object.assign(c, { I: mistura(c.k, c.g, .5), J: mistura(c.y, MAIS.v, .36), B: MAIS.b });
   const fixo = !montado && D.tons, T = tintas(cor), TQ = G.cor === cor ? T : tintas(G.cor);
  
   const [ex, ey] = D.em || [0, 0], olho = k => { const [x, y, l] = (D.em ? MENOR : LARGO)[k]; return D.estreito && x < 0 ? [ex, ey + y, l.map(r => r.slice(1))] : [ex + x, ey + y, l]; };
@@ -70,6 +70,7 @@ raiz.poeCaraDePidao = (G, montado = false) => {
     const t = x + W - 1; poe(t, y + n, '1'); poe(t + 1, y + n, '2'); poe(t + 1, y + n + 1, '2'); poe(t + 1, y + n + 2, '3'); return a;
   };
   const texto = a => a.map(r => r.join('')); F.pidao = { 'cabeca-1': texto(cabeca(true)), 'cabeca-2': texto(cabeca(false)) }; for (const k of ['c1', 'c2', 'b0', 'b1', 'p0', 'p2']) F.pidao['olhos-' + k] = texto(olhos(k));
+  if (Q['sentado-pidao-1b01']) return; 
  
   const [OLHO, qx, qy, soma, lx, ly] = D.q, [bx, by] = D.boca, w = OLHO.b0[2][0].length, topo = l => l.findIndex(r => [...r].includes('y')), base = topo(Q['sentado-111'].linhas);
   const perto = (a, x, y, c) => { let n = 0; for (let j = -3; j < 4; j++) for (let i = -3; i < 4; i++) if (a[y + j][x + i] === c) n++; return n > 1; }; 

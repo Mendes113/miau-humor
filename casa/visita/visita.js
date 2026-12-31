@@ -2,7 +2,7 @@
 const hx = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), mix = (a, b, u) => a + (b - a) * u;
 const PEITORIL = 98; 
 const OLHA = [92, 83]; 
-const QUEIXO = { rajado: 26, laranja: 25, preto: 23, siames: 24, tricolor: 23, cinza: 25 }; 
+const QUEIXO = { rajado: 26, laranja: 25, preto: 23, siames: 24, tricolor: 23, cinza: 25 }, queixoDe = g => g.novo ? 26 : QUEIXO[g.id]; 
  
 const POTE = { x: 91, y: 90, cor: { z: '#fbf3df', b: '#e3d8c0', a: '#4f86a6', A: '#35627f', r: '#a8683f', R: '#cf8f55', e: '#7a4630', f: '#8f8878' }, linhas: [
   ['.................', '..zzzzzzzzzzzzz..', '.zffffffffffffbz.', '.zzbbbbbbbbbbbzz.', '..zbbbbbbbbbbbz..', '..AaaaaaaaaaaaA..', '...bbbbbbbbbbb...', '....AAAAAAAAA....'],
@@ -39,7 +39,7 @@ const longe = (a, b) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] -
 function tinta(L, ab) { const n = ab * (L.expo > .6 ? 1 : 0), ar = L.ceu[2]; return (h, olho) => hx(h).map((v, i) => { let f = L.gato[i] * (1 - .16 * n) + [.32, .22, .10][i] * n; if (olho) f = Math.max(f, .86); return mix(v * f, ar[i], olho ? .03 : .08); }); }
 function nariz(q) { let r = guarda.get(q); if (r) return r; let n = 0, X = 0, y0 = 99; q.linhas.forEach((l, y) => { for (let x = 26 - q.x; x < l.length; x++) if (l[x] === 'n' && y > 12) { X += x; n++; y0 = Math.min(y0, y); } }); r = [Math.round(X / n), y0 + 1]; guarda.set(q, r); return r; }
  
-const cabecas = new Map(); function cabecaDe(gato, q) { let r = cabecas.get(q); if (r) return r; r = new Map(); const [nx, ny] = nariz(q), fila = [[nx, ny]]; while (fila.length) { const [x, y] = fila.pop(), c = (q.linhas[y] || '')[x]; if (!c || c === '.' || y > QUEIXO[gato.id] || r.has(y * 99 + x)) continue; r.set(y * 99 + x, c); fila.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } cabecas.set(q, r); return r; }
+const cabecas = new Map(); function cabecaDe(gato, q) { let r = cabecas.get(q); if (r) return r; r = new Map(); const [nx, ny] = nariz(q), fila = [[nx, ny]]; while (fila.length) { const [x, y] = fila.pop(), c = (q.linhas[y] || '')[x]; if (!c || c === '.' || y > queixoDe(gato) || r.has(y * 99 + x)) continue; r.set(y * 99 + x, c); fila.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } cabecas.set(q, r); return r; }
  
 function rabo(q) { const de = q.linhas.findIndex(l => /[^.]/.test(l.slice(0, 20))); return [q, ...[2.6, -2.6].map(k => ({ ...q, linhas: q.linhas.map((l, y) => { const n = Math.round(k * Math.max(0, 1 - (y - de) / 7)); if (y < de || !n) return l; const r = l.slice(0, 20); return (n > 0 ? '.'.repeat(n) + r.slice(0, 20 - n) : r.slice(-n) + '.'.repeat(-n)) + l.slice(20); }) }))]; }
  
@@ -53,7 +53,9 @@ function dentro(q) {
 function lugar(pecas, q) { if (!pecas.includes('caixa')) return null; const l = raiz.LUGARES.caixa; let a = 99, b = 0; q.linhas.slice(0, 30).forEach(s => { for (let x = 20; x < s.length; x++) if (s[x] !== '.') { a = Math.min(a, x); b = Math.max(b, x); } }); return { dx: Math.round(l.cx - q.x - (a + b) / 2), dy: l.pe - q.y - q.linhas.length, frente: l.frente }; }
  
 const ABANO = [[0, 2300], [1, 260], [0, 120], [2, 300], [0, 3100], [2, 220], [0, 110], [1, 240], [0, 110], [2, 420]], VOLTA_RABO = ABANO.reduce((a, f) => a + f[1], 0);
-const vigia = (ms, quieto) => { if (quieto) return 0; ms = Math.max(0, ms) % VOLTA_RABO; for (const [n, d] of ABANO) { if (ms < d) return n; ms -= d; } return 0; };
+ 
+const ABANO_NOVO = [[0, 2300], [1, 130], [2, 330], [1, 130], [0, 3100], [1, 130], [2, 260], [1, 130], [2, 330], [1, 130]], VOLTA_NOVO = ABANO_NOVO.reduce((a, f) => a + f[1], 0);
+const vigia = (ms, quieto, novo) => { if (quieto) return 0; ms = Math.max(0, ms) % (novo ? VOLTA_NOVO : VOLTA_RABO); for (const [n, d] of novo ? ABANO_NOVO : ABANO) { if (ms < d) return n; ms -= d; } return 0; };
  
 function pinta(saida, livre, W, M, e) {
   const v = e.visita, cor = tinta(e.L, e.ab), pal = {}, corpo = new Map(), noVidro = (x, y) => y < PEITORIL && livre[y * W + x + M] === 1;

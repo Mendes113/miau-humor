@@ -1,5 +1,5 @@
 (raiz => {
-const AQUI = document.currentScript ? new URL('.', document.currentScript.src).href : '', V_MONTE = '?v=13';
+const AQUI = document.currentScript ? new URL('.', document.currentScript.src).href : '';
 const TODOS = { rajado: ['Tigrinho', false], laranja: ['Laranja', false], preto: ['Preto', false], siames: ['Siamês', false], tricolor: ['Tricolor', true], cinza: ['Cinza', false] };
 const le = k => { try { return localStorage.getItem(k); } catch { return null; } };
  
@@ -16,13 +16,15 @@ function qual() {
 const pega = (src, n = 0) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(Error('nao chegou ' + src)); }; document.head.append(s); }).catch(e => { if (n === 4) throw e; return new Promise(r => setTimeout(r, 300 * 2 ** n)).then(() => pega(src, n + 1)); });
 const TIGRINHO = { id: 'rajado', nome: 'Tigrinho', ela: false, idoso: true, voz: 'rajado', pelo: null }; 
  
-async function pegaAtual({ susto } = {}) {
+ 
+async function pegaAtual({ susto, pulo } = {}) {
   const a = qual(), era = JSON.stringify(a); addEventListener('pageshow', e => { if (e.persisted && JSON.stringify(qual()) !== era) location.reload(); }); 
-  if (a.id === 'rajado') return TIGRINHO; const d = a.r ? a.r.desenho : a.id;
+  const d = a.r ? a.r.desenho : a.id, tigrinho = async () => { if (raiz.GATOS?.rajado) await GatosNovos.pega('rajado', false, pulo).catch(() => {}); const F = typeof DADOS === 'object' && DADOS.rosto, rosto = F && await GatosNovos.doJogo(F).catch(() => null); return rosto ? { ...TIGRINHO, rosto } : TIGRINHO; }; 
   try {
-    await pega(`${AQUI}gatos/${d}.js${V_MONTE}`); if (a.r) { await pega(`${AQUI}monte/cores.js${V_MONTE}`); await pega(`${AQUI}monte/${d}.js${V_MONTE}`); if (!CORES[d].some(c => c.id === a.r.cor)) return TIGRINHO; }
-    if (susto) { await pega(`${susto}${d}.js?v=1`); GATOS[d].rosto.expressoes.susto = SUSTOS[d].susto; if (a.r) for (const k in SUSTOS[d].marcas) MONTE_DADOS[d].rosto['susto|' + k] = SUSTOS[d].marcas[k]; }
-  } catch { return TIGRINHO; } 
+    if (!raiz.GatosNovos) await pega(AQUI + 'gatos-novos.js?v=8'); if (a.id === 'rajado') return tigrinho();
+    await GatosNovos.pega(d, !!a.r, pulo); if (a.r) { if (!CORES[d].some(c => c.id === a.r.cor)) return tigrinho(); }
+    if (susto) { await pega(`${susto}${d}.js?v=1`); GatosNovos.susto(d); }
+  } catch { return raiz.GatosNovos ? tigrinho() : TIGRINHO; } 
   const g = a.r ? monta(a.r, GATOS, MONTE_DADOS) : GATOS[d], voz = d !== 'rajado' ? d : a.r.idoso ? 'rajado-velho' : 'rajado-novo';
   return { id: a.id, nome: a.nome, ela: a.ela, idoso: !!a.r && a.r.idoso, voz, gato: g, rosto: { ...g.rosto, desdem: g.rosto.expressoes.desdem, susto: g.rosto.expressoes.susto }, pelo: pelo(d, g, a.r) };
 }

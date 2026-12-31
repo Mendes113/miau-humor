@@ -33,7 +33,8 @@ function Jogo({ regras, agora, quieto = false, noite = () => false, salva = () =
       if (corpo.pose === 'comer') { if (ato === 'comer' && mastiga ) return 'comer-0'; return t - olha < 420 ? 'comer-3' : ato === 'comer' || S && S.comeu ? ['comer-1', 'comer-2', 'comer-1', 'comer-3'][Math.floor(d / .21) % 4] : ato === 'cheirar' && d > .5 && d < .75 ? 'comer-2' : 'comer-1'; }
       return `${corpo.pose}-${d < .4 ? 1 : respiro(4, d - .4)}`;
     }
-    const pidao = olhoDePidao(); if (pidao) return `sentado-pidao-${respiro(4.2, s)}${miando() ? 'mia' : { c2: 'b0', p0: 'b0' }[pidao] || pidao}${rabo()}`;
+    const pidao = olhoDePidao(); if (pidao === 'c1' && !(raiz.GatosNovos && GatosNovos.antigo)) return `sentado-${respiro(4.2, s)}1${rabo()}`; 
+    if (pidao) return `sentado-pidao-${respiro(4.2, s)}${miando() ? 'mia' : { c2: 'b0', p0: 'b0' }[pidao] || pidao}${rabo()}`;
     if (mudando >= 0) { const d = t - mudando; return d < 70 || d >= 210 ? 'sentado-121' : 'sentado-131'; }
     if (mira) { const d = t - mira.desde; if (d < 1700 && !orelha && t - mao > 700) return `mira-${mira.lado}-${respiro(4.2, s) === 2 ? 2 : 1}`; mira = null; piscaG = Math.min(piscaG, t); } 
     if (orelha) { const d = t - orelha.desde; if (d < 80) return 'orelha-1'; if (d < orelha.ate) return orelha.brava ? 'orelha-3' : 'orelha-2'; if (d < orelha.ate + 90) return 'orelha-1'; orelha = null; }
@@ -41,6 +42,7 @@ function Jogo({ regras, agora, quieto = false, noite = () => false, salva = () =
     if (solta < 700) o = m < 80 ? 2 : 3; else if (solta < 820) o = 2; else if (e.fora && t < brabo) o = 2;
     else if (t < ronrona) o = t < 420 || t > ronrona - 160 ? 2 : 3; 
     else { const p = t - piscaG, [a, b, c] = lenta ? [260, 1250, 1560] : [70, 170, 240]; if (p > 0) o = p < a ? 2 : p < b ? 3 : p < c ? 2 : 1; if (p > c) { if (lenta) avisa('pisca'); piscaG = t + 2200 + sorte() * 3600; lenta = !!(casa && casa.pisca && casa.pisca()) && sorte() < .5; } } 
+    if (f.fase !== 'nada' && !(solta < 820) && !(t < ronrona)) { o = rosto().olhos; if (o === 1 && f.cara !== 'normal') o = 2; piscaG = Math.max(piscaG, t + 900); } 
     return `sentado-${respiro(4.2, s)}${o}${rabo()}`;
   }
   function rabo() { const w = t - raboG; let r = 1; if (w > 0) r = w < 170 ? 2 : w < 760 ? 3 : w < 940 ? 2 : 1; if (w > 940) raboG = t + 2600 + sorte() * 4200; return r; }
@@ -90,8 +92,9 @@ function Jogo({ regras, agora, quieto = false, noite = () => false, salva = () =
     else if (f.fase === 'entra' && t - f.desde >= CARAS[f.cara].entra) comeca();
     else if (f.fase === 'fala') { if (t - f.desde >= fimFala) espera(); else mexeBoca(); }
     else if (f.fase === 'espera' && t - f.desde > 1700 + f.frase.length * 28) some();
-    if (f.fase === 'desce' && f.alt === 0) { f.fase = 'nada'; parado = t; const d2 = f.depois; f.depois = null; if (d2) d2(); }
+    if (f.fase === 'desce' && f.alt === 0) fimDaFala();
   }
+  function fimDaFala() { f.fase = 'nada'; parado = t; const d2 = f.depois; f.depois = null; if (d2) d2(); }
  
   function rosto() {
     let olhos = 1, or = 1; const x = t - f.desde;
@@ -208,6 +211,9 @@ function Jogo({ regras, agora, quieto = false, noite = () => false, salva = () =
     else { if (r === 'chega') { chega = t + 800; brabo = t + 4000; guarda(); orelha = { desde: t, ate: 1100 }; } else { mao = -1e9; if (!orelha) orelha = { desde: t, ate: 420, brava: true }; if (t > brabo) { brabo = t + 6000; diz('nao_veio', 'desdem'); } } maoDesde = -1e9; }
   }
   const api = {
+ 
+    fechaFala(dt) { if (f.fase === 'nada') return; if (f.chave === 'sono' && f.depois) { f.depois = null; if (ato === 'sono') ato = null; } f.fila = null; some(); f.alt = quieto ? 0 : Math.max(0, f.alt - dt / SOBE); if (f.alt === 0) fimDaFala(); },
+    assenta() { if (!casa) return; lar = casa.lar(); mudando = -1; },
     muda, largaOPote, baixa() { if (f.fase !== 'nada') some(); }, 
  
     cala() { if (ato === 'abrindo') { nada(); demorou = null; } ronrona = 0; piscaG = Math.max(piscaG, t + 900); }, chama() { if (!sentado() || ato || orelha || e.fora || t < ronrona) return false; orelha = { desde: t, ate: 900 }; parado = t; return true; },
@@ -231,7 +237,7 @@ function Jogo({ regras, agora, quieto = false, noite = () => false, salva = () =
     },
  
     chegou(peca) { parado = t; if (ato === 'sache') return; if (ato === 'sono') { ato = null; f.depois = null; } if (dormindo() && (casa.recado() || !cama && (peca === 'caixa' || peca === 'caminha'))) acorda(casa.recado() ? null : () => diz('acordou', 'sono')); },
-    estado: () => ({ lugar: lugar(), porDizer: !!aparte, ato, quer, pose: corpo.pose, k: corpo.k, fala: f.fase, cara: f.cara, frase: f.frase, saco: s.fase, pote: e.pote, sache: S ? S.fase : null, fome: S && !S.lambe && S.fase !== 'lambe' ? S.fome : Math.round(R.fome(real())), gasto: S && S.fase !== 'lambe' ? S.gasto : +R.gasto(real()).toFixed(1), fora: S && S.fase !== 'lambe' ? S.fora : e.fora, dormindo: !!dormindo() && !!chegou(), t,
+    estado: () => ({ lugar: lugar(), cama: dormindo() ? cama : null, porDizer: !!aparte, ato, quer, pose: corpo.pose, k: corpo.k, fala: f.fase, cara: f.cara, frase: f.frase, saco: s.fase, pote: e.pote, sache: S ? S.fase : null, fome: S && !S.lambe && S.fase !== 'lambe' ? S.fome : Math.round(R.fome(real())), gasto: S && S.fase !== 'lambe' ? S.gasto : +R.gasto(real()).toFixed(1), fora: S && S.fase !== 'lambe' ? S.fora : e.fora, dormindo: !!dormindo() && !!chegou(), t,
  
       sonho: t - sonhou < 900, gosta: t < ronrona && t > 420 && !corpo.pose || gosta && !orelha && !e.fora && t - mao < (gesto && gesto.alvo === 'gato' ? 1500 : 350), mao: t - mao < 1500, orelha: !!orelha, bocado: corpo.pose === 'comer' ? bocado : 0, pulou, mia: !!miando(), pidao: olhoDePidao(), comFome: R.comFome(real()), inspira: !!corpo.pose && (t - corpo.desde) / 1000 >= .4 && ((t - corpo.desde) / 1000 - .4) % 4 < .12 }),
   };

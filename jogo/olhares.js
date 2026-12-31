@@ -1,10 +1,10 @@
 const Olhares = (() => {
-  const LADO = 2, COMECA = 100, PASSO = 100, OLHO = /([yg]+)(k{2,4})([yg]+)/g, feitos = new WeakMap(), sabe = {}; let qual = null;
+  const LADO = 2, COMECA = 100, PASSO = 100, OLHO = /([yg]+)(k{2,5})([yg]+)/g, feitos = new WeakMap(), sabe = {}; let qual = null;
  
   function vira(ls, dx, dy) {
-    const r = ls.slice(), linhas = r.flatMap((l, i) => /[yg]k{2,4}[yg]/.test(l) ? [i] : []); if (!linhas.length) return r;
+    const r = ls.slice(), linhas = r.flatMap((l, i) => /[yg]k{2,5}[yg]/.test(l) ? [i] : []); if (!linhas.length) return r;
     for (const i of linhas) r[i] = r[i].replace(OLHO, (_, a, k, b) => { const T = a + b, m = Math.max(0, Math.min(T.length, a.length + dx)); return T.slice(0, m) + k + T.slice(m); });
-    if (dy) { const i = linhas[dy < 0 ? linhas.length - 1 : 0]; r[i] = r[i].replace(/([yg]*)(k{2,4})([yg]*)/g, (s, a, k, b) => a || b ? a + k.replace(/k/g, a ? a.at(-1) : b[0]) + b : s); } return r;
+    if (dy) { const i = linhas[dy < 0 ? linhas.length - 1 : 0]; r[i] = r[i].replace(/([yg]*)(k{2,5})([yg]*)/g, (s, a, k, b) => a || b ? a + k.replace(/k/g, a ? a.at(-1) : b[0]) + b : s); } return r;
   }
   const centro = (a, n) => n === 'meu' ? a.meu ? [a.meu.x + a.meu.w / 2, a.meu.y + 28] : a.foto ? [a.foto.x + a.foto.w / 2, a.foto.y + 26] : null : a.casas[n] ? [a.casas[n].x + 28, a.casas[n].y + 28] : null;
  

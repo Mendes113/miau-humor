@@ -54,7 +54,8 @@ const BRANCOS = ['Nenhum', 'Queixo e peito', 'Com as patas', 'Frajola'], DESENHO
  
 const poe = (linhas, s) => { if (!s) return linhas; const r = linhas.slice(); for (const p of s.split(';')) { const a = p.indexOf(','), b = p.indexOf(',', a + 1), y = +p.slice(0, a), x = +p.slice(a + 1, b), t = p.slice(b + 1); r[y] = r[y].slice(0, x) + t + r[y].slice(x + t.length); } return r; };
  
-function monta(E, GATOS, DADOS, so) {
+function monta(E, GATOS, DADOS, so) { return raiz.GATOS === GATOS && GATOS[E.desenho].novo ? raiz.GatosNovos.monta(E, so, montaCom) : montaCom(E, GATOS, DADOS, so); } 
+function montaCom(E, GATOS, DADOS, so) {
   const G = GATOS[E.desenho], D = DADOS[E.desenho], q = CORES[E.desenho].find(c => c.id === E.cor), o = OLHOS.find(x => x[0] === E.olhos), base = { ...G.cor, ...G.rosto.cor };
   const cor = { ...base, D: base.k, O: base.h, ...q.cor, ...BRANCO, G: GRIS[E.cor], ...(o ? { y: o[2], g: o[3] } : {}) };
   if (E.idoso && E.desenho === 'rajado' && E.cor === 'marrom') Object.assign(cor, G.cor, o ? { y: o[2], g: o[3] } : {}); 

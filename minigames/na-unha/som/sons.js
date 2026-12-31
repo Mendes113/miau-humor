@@ -1,8 +1,22 @@
+const VozDoGato = (() => {
+  const base = typeof document === 'object' && document.currentScript ? new URL('../../../som/arquivos/', document.currentScript.src).href : '';
+  const V = {
+    rajado: { arq: 'do-tigrinho', tom: 1, longa: 1.3, canto: .7, corte: 3600, pressa: .15 },
+    laranja: { arq: 'fala-laranja', tom: 1, longa: 1.5, canto: .5, corte: 3000, pressa: .17 },
+    preto: { arq: 'fala-preto', tom: 1, longa: 1.05, canto: .4, corte: 3000, pressa: .15 },
+    siames: { arq: 'fala-siames', tom: 1, longa: 1.25, canto: .75, corte: 3900, pressa: .11 },
+    tricolor: { arq: 'fala-tricolor', tom: 1, longa: .95, canto: .6, corte: 4000, pressa: .13 },
+    cinza: { arq: 'fala-cinza', tom: 1, longa: 1.4, canto: .5, corte: 2700, pressa: .16 },
+    'rajado-novo': { arq: 'fala-montado', tom: 1, longa: 1.15, canto: .7, corte: 3800, pressa: .14 },
+    'rajado-velho': { arq: 'fala-montado', tom: .64, longa: .92, canto: .5, corte: 2800, pressa: .16 } };
+  return { V, base, de: gato => V[gato] || V.rajado, arquivos: [...new Set(Object.values(V).map(v => v.arq))],
+    daPagina: () => typeof window === 'object' && window.ATUAL ? [(V[window.ATUAL.voz] || V.rajado).arq] : [] };
+})();
 const Sons = (() => {
   const BASE = new URL('arquivos/', document.currentScript.src).href, CHAVE = 'pet-mudo'; 
-  const SO_UM = ['voz', 'voz-tigrinho', 'musica', 'unha1', 'unha2', 'unha3', 'novelo', 'ratinho', 'peixe', 'penas', 'erva', 'bexiga', 'extra', 'nivel', 'meia', 'mola', 'guizo', 'tilinta', 'abelha', 'caixa', 'sache', 'ponto', 'rolo', 'papel1', 'papel2', 'papel3', 'esmalte', 'la', 'barro', 'chispa', 'madruga'], FOLGA = .25, CASA = .4;
+  const SO_UM = [...VozDoGato.arquivos, 'voz', 'voz-tigrinho', 'musica', 'unha1', 'unha2', 'unha3', 'novelo', 'ratinho', 'peixe', 'penas', 'erva', 'bexiga', 'extra', 'nivel', 'meia', 'mola', 'guizo', 'tilinta', 'abelha', 'caixa', 'sache', 'ponto', 'rolo', 'papel1', 'papel2', 'papel3', 'esmalte', 'la', 'barro', 'chispa', 'madruga'], FOLGA = .25, CASA = .4;
   const VOLTA = { ronronar: [5.6, 6.6], 'ronronar-tigrinho': [6.4, 5.93], respiracao: [8, 8], manha: [14, 14], tarde: [10, 10], noite: [10, 10], musica: [160 / 3, 160 / 3] }; 
-  const GRUPO = { fala: ['voz-tigrinho'], outros: [] };
+  const GRUPO = { get fala() { return VozDoGato.daPagina(); }, outros: [] };
   const LETRA = .052, PONTO = .42, VIRGULA = .24, INICIO = .06; 
  
   const TOM = { rajado: [.87, 3900], laranja: [.84, 3600], preto: [.76, 2700], siames: [1.3, 7000], tricolor: [1.14, 5200], cinza: [.91, 3000],
@@ -21,7 +35,7 @@ const Sons = (() => {
   const arquivo = (nome, jeito) => SO_UM.includes(nome) ? nome : nome + '-' + jeito;
   let vagas = 2; const vez = []; 
   async function busca(n) { if (vagas) vagas--; else await new Promise(r => vez.push(r)); try { return await tenta(n); } finally { if (vez.length) vez.shift()(); else vagas++; } }
-  async function tenta(n) { for (let i = 0; ; i++) try { const r = await fetch(BASE + n + '.m4a'); if (!r.ok) throw Error(n + ' ' + r.status); return await r.arrayBuffer(); } catch (e) { if (i === 2) throw e; await dorme(600 * 2 ** i); } }
+  async function tenta(n) { for (let i = 0; ; i++) try { const r = await fetch((VozDoGato.arquivos.includes(n) ? VozDoGato.base : BASE) + n + '.m4a'); if (!r.ok) throw Error(n + ' ' + r.status); return await r.arrayBuffer(); } catch (e) { if (i === 2) throw e; await dorme(600 * 2 ** i); } }
   const baixa = n => guardados[n] ||= busca(n).catch(e => { delete guardados[n]; throw e; });
 
  
@@ -38,12 +52,12 @@ const Sons = (() => {
   }
  
   function partitura(frase, { gato = 'rajado', cara = 'normal', tempos } = {}) {
-    const C = CARA[cara] || CARA.normal, [tom] = TOM[gato] || TOM.rajado, s = silabas(frase, tempos, PRESSA[gato]), longa = gato === 'rajado' ? 1.25 : 1, r = []; let h = 7; for (const c of frase) h = h * 31 + c.charCodeAt(0) >>> 0;
+    const C = CARA[cara] || CARA.normal, { tom, longa, canto, pressa } = VozDoGato.de(gato), s = silabas(frase, tempos, pressa), r = []; let h = 7, antes = -1; for (const c of frase) h = h * 31 + c.charCodeAt(0) >>> 0;
     for (let i = 0, n = 0; i < s.length; n++) {
       let j = i + 1; while (j < i + C.cada && s[j]?.pausa === s[i].pausa) j++; 
-      const resto = s.slice(j).filter(x => x.pausa === s[i].pausa).length / C.cada, fim = resto < 3 ? s[i].sobe ? [1, 2, 5][2 - Math.ceil(resto)] : C.fim[2 - Math.ceil(resto)] : 0, semi = C.passo[(n + h) % C.passo.length] * (resto < 1 ? .4 : 1) + (fim || 0);
-      h = h * 1103515245 + 12345 >>> 0; const rate = tom * 2 ** (semi / 12), prox = s[j]?.pausa === s[i].pausa ? s[j].t : s[i].fecha + .03;
-      r.push({ t: s[i].t, casa: C.casa + (h >>> 16) % 6, rate, dura: Math.max(.05, Math.min(C.dura * longa / rate, prox - s[i].t + .01)), forte: n && resto >= 1 ? .85 + .15 * ((h >>> 20) % 2) : 1 }); i = j;
+      const resto = s.slice(j).filter(x => x.pausa === s[i].pausa).length / C.cada, fim = resto < 3 ? s[i].sobe ? [1, 2, 5][2 - Math.ceil(resto)] : C.fim[2 - Math.ceil(resto)] : 0, semi = (C.passo[(n + h) % C.passo.length] * (resto < 1 ? .4 : 1) + (fim || 0)) * canto;
+      h = h * 1103515245 + 12345 >>> 0; let boca = (h >>> 16) % 6; if (boca === antes) boca = (boca + 1 + (h >>> 24) % 5) % 6; antes = boca; const rate = tom * 2 ** (semi / 12), prox = s[j]?.pausa === s[i].pausa ? s[j].t : s[i].fecha + .03;
+      r.push({ t: s[i].t, casa: C.casa + boca, rate, dura: Math.max(.05, Math.min(C.dura * longa / rate, prox - s[i].t + .01)), forte: n && resto >= 1 ? .85 + .15 * ((h >>> 20) % 2) : 1 }); i = j;
     }
     return r;
   }
@@ -78,8 +92,8 @@ const Sons = (() => {
  
       fala(frase, { gato = 'rajado', cara = 'normal', tempos, entra = 0, em = ctx.currentTime, volume = 1 } = {}) {
         falando?.para(em); let fila = [], corte = Infinity; const t0 = em + entra, notas = partitura(frase, { gato, cara, tempos }), fim = t0 + (notas.length ? notas.at(-1).t + notas.at(-1).dura : 0), f = ctx.createBiquadFilter();
-        f.type = 'lowpass'; f.Q.value = .4; f.frequency.value = (TOM[gato] || TOM.rajado)[1]; f.connect(cVoz);
-        const esta = { fim, feito: usa(do_('voz', gato)).then(b => {
+        f.type = 'lowpass'; f.Q.value = .4; f.frequency.value = VozDoGato.de(gato).corte; f.connect(cVoz);
+        const esta = { fim, feito: usa(VozDoGato.de(gato).arq).then(b => {
           const zero = inicio(b), ate = Math.min(fim, corte);
           for (const n of notas) { const t = t0 + n.t; if (t >= ctx.currentTime - .02 && t < corte) fila.push([t + n.dura, solta(b, Math.max(t, ctx.currentTime), { de: zero + n.casa * CASA, dura: n.dura, rate: n.rate, volume: n.forte * volume, para: f })]); }
           if (fila.length) { const a = Math.max(t0, ctx.currentTime); fundo.gain.cancelScheduledValues(a); fundo.gain.setTargetAtTime(.5, a, .1); fundo.gain.setTargetAtTime(1, Math.max(a, ate + .25), .45); } 

@@ -13,6 +13,7 @@ const guarda = () => { try { localStorage.setItem(CHAVE, JSON.stringify(ficha));
 let G = null; function naGrossa(f) { if (!G) return f(); const era = [q, W, H, alto, baixo, z]; q = qGrossa; ({ W, H, alto, baixo, z } = G); f(); [q, W, H, alto, baixo, z] = era; }
 let W = 130, H = 282, z = 1, d = 1, alto = 0, baixo = 0, PE = 208, postos = '';
 function medir() {
+  if (!innerWidth || !innerHeight) return; 
   d = window.devicePixelRatio || 1; const w = Math.round(innerWidth * d), h = Math.round(innerHeight * d); z = Math.max(1, w / h < .8 ? Math.min(Math.floor(h / 256), Math.floor(w / 129)) : Math.floor(h / 256)); if (w / z > 170 && innerHeight >= 500) z = Math.max(1, Math.min(z, Math.floor((h - ($('topo').offsetHeight + $('base').offsetHeight) * d) / 258))); 
   G = Deitado.mede(z, d); if (G) z = Math.max(z, Math.floor(h / 190)); 
   W = Math.ceil(w / z); H = Math.ceil(h / z);
@@ -90,9 +91,9 @@ const EFEITOS = ['pulo', 'caixa', 'encaixa-1', 'encaixa-2', 'encaixa-3', 'encaix
 function som(nome, o) { if (GRAVAR) { caderno.push([manual, nome, o]); return; } if (nome === 'fala') Sons.fala(o, { gato: ATUAL.voz, cara: 'desdem' }); else Sons.toca(nome, o); }
 
  
-let modo = 'abre', partida = null, cam = 0, cx = 0, tFim = 0, pecas = [], letreiro = null, treme = 0, sacode = 0, amassa = 0, gatoCai = null, furos = [], recorde0 = 0, resultado = null, t = 0;
+let modo = 'abre', partida = null, cam = 0, cx = 0, tFim = 0, pecas = [], letreiro = null, treme = 0, sacode = 0, amassa = 0, gatoCai = null, furos = [], virado = '', recorde0 = 0, resultado = null, t = 0;
 const entre = (a, b) => a + (b - a) * sorte(), po = (n, x, a, cores, f = 60) => { for (let i = 0; i < n; i++) pecas.push({ cor: cores[i % cores.length], x: x + entre(-20, 20), a, vx: entre(-f, f), va: entre(5, f), t: 0, vida: entre(.35, .7), lado: 1 + (sorte() * 2 | 0) }); };
-function abre() { modo = 'abre'; partida = Regras.Partida({ ensina: !ficha.ensinou, fase: FASE && FASE.ajuste }, sorte); cam = cx = 0; pecas = []; furos = []; letreiro = null; fala = null; gatoCai = null; postos = ''; $('lido').textContent = FASE ? `${Fase.titulo}. ${FASE.meta} Toque para começar.` : 'Caixa em caixa. Toque para começar.'; }
+function abre() { modo = 'abre'; partida = Regras.Partida({ ensina: !ficha.ensinou, fase: FASE && FASE.ajuste }, sorte); cam = cx = 0; pecas = []; furos = []; letreiro = null; fala = null; gatoCai = null; virado = ''; postos = ''; $('lido').textContent = FASE ? `${Fase.titulo}. ${FASE.meta} Toque para começar.` : 'Caixa em caixa. Toque para começar.'; }
 async function comeca() {
   if (modo === 'carrega') return; const era = modo; modo = 'carrega'; Sons.liga(); if (querHora && querHora !== hora) await Promise.race([trocaHora(querHora).catch(() => { }), new Promise(r => setTimeout(r, 6000))]); else if (era === 'fim' && !GRAVAR) { const n = sorteiaHora(); await figuraDe('fundo-' + n).then(() => { hora = n; }, () => { }); }
   abre(); modo = 'joga'; recorde0 = ficha.recorde; $('lido').textContent = ''; Sons.musica(true, { volume: .8 });
@@ -101,7 +102,7 @@ const avisa = (s, cor = OSSO) => { letreiro = { s, cor, t: 0 }; };
 function toca() { if (modo !== 'joga') return; if (gatoCai) { if (gatoCai.t > .6) acaba(); } else if (!partida.estado().fim) partida.toca(); } 
 function eventos() {
   for (const e of partida.eventos()) {
-    if (e.tipo === 'pula') { som('pulo'); amassa = -.16; po(4, partida.gato.x, partida.topo, ['#eadfc8', '#cdbfa4'], 30); }
+    if (e.tipo === 'pula') { if (partida.vem) virado = partida.vem.lado < 0 && !quieto.matches ? '-e' : ''; som('pulo'); amassa = -.16; po(4, partida.gato.x, partida.topo, ['#eadfc8', '#cdbfa4'], 30); }
     if (e.tipo === 'chao') { amassa = .14; }
     if (e.tipo === 'pousa') {
       const c = e.caixa; amassa = .16; po(8, c.x, partida.topo - c.h, ['#eadfc8', '#cdbfa4', '#fff6e0']); sacode = Math.min(1, Math.abs(e.dif) / 10); som(e.certo ? 'encaixa-' + Math.min(5, e.seguidos) : 'caixa'); if (e.certo) { som('caixa', { volume: .6 }); if (e.seguidos > 1) avisa(e.seguidos + ' encaixes!', LUZ); else avisa('Encaixou!', LUZ); }
@@ -159,9 +160,11 @@ function desenhaGato(nome, x, a, estica = 0, giro = 0) {
   const f = quadroDe(nome, degrau(Math.min(a, partida.topo))), w = f.c.width, h = f.c.height, H1 = Math.round(h * (1 + estica)), W1 = Math.round(w * (1 - estica * .6)); if (!giro) return void q.drawImage(f.c, X(x) + Math.round(f.dx * W1 / w), Y(a) - H1 + (f.pe - 235) + 1, W1, H1);
   q.save(); q.translate(X(x), Y(a) - 24); q.rotate(Math.round(giro / (Math.PI / 8)) * Math.PI / 8); q.drawImage(f.c, f.dx, -24); q.restore();
 }
+ 
+const doLado = n => virado && GATO.quadros[n + virado] ? n + virado : n;
 function gatoAgora() {
-  const G = partida.gato; if (gatoCai && gatoCai.chao) { const g = gatoCai, d = t - g.quando; if (!g.sentou) desenhaGato('sentado-133', g.x, g.a, 0, g.giro); else desenhaGato('sentado-' + (d < .3 || d > .6 && t % 3 < .15 ? '13' : '12') + (1 + Math.floor(d / .8) % 3), g.x, 0, quieto.matches ? 0 : -amassa); return; } if (gatoCai) { if (!gatoCai.sentou) { if (gatoCai.t < .9) desenhaGato('sentado-133', gatoCai.x, gatoCai.a, 0, gatoCai.giro); } else desenhaGato('sentado-' + (t % 3 < .15 ? '13' : '12') + '1', 38 * Math.sign(gatoCai.vx), 0); return; }
-  const respira = 1 + Math.floor(t / 1.2) % 2, pisca = t % 3.7 < .14 ? 3 : 1, rabo = 1 + Math.floor(t / .8) % 3; let e = 0; if (G.noAr) e = G.vy > 60 ? .1 : G.vy < -90 ? .06 : 0; else if (amassa > 0) e = -.16 * amassa / .16; const v = partida.vem, piso = v && Math.abs(v.x - G.x) < v.w / 2 + 6 ? partida.topo + v.h : partida.topo; if (G.noAr && !quieto.matches && G.alt - piso > 8) desenhaGato(`pulo-${G.vy > 20 ? 'sobe' : 'desce'}-${rabo}`, G.x, G.alt); else desenhaGato(`sentado-${respira}${pisca}${rabo}`, G.x, G.alt, quieto.matches ? 0 : e);
+  const G = partida.gato; if (gatoCai && gatoCai.chao) { const g = gatoCai, d = t - g.quando; if (!g.sentou) desenhaGato(Math.abs(g.giro) < Math.PI ? doLado('sentado-133') : 'sentado-133', g.x, g.a, 0, g.giro);  else desenhaGato('sentado-' + (d < .3 || d > .6 && t % 3 < .15 ? '13' : '12') + (1 + Math.floor(d / .8) % 3), g.x, 0, quieto.matches ? 0 : -amassa); return; } if (gatoCai) { if (!gatoCai.sentou) { if (gatoCai.t < .9) desenhaGato(doLado('sentado-133'), gatoCai.x, gatoCai.a, 0, gatoCai.giro); } else desenhaGato('sentado-' + (t % 3 < .15 ? '13' : '12') + '1', 38 * Math.sign(gatoCai.vx), 0); return; }
+  const respira = 1 + Math.floor(t / 1.2) % 2, pisca = t % 3.7 < .14 ? 3 : 1, rabo = 1 + Math.floor(t / .8) % 3; let e = 0; if (G.noAr) e = G.vy > 60 ? .1 : G.vy < -90 ? .06 : 0; else if (amassa > 0) e = -.16 * amassa / .16; const v = partida.vem, piso = v && Math.abs(v.x - G.x) < v.w / 2 + 6 ? partida.topo + v.h : partida.topo; if (G.noAr && !quieto.matches && G.alt - piso > 8) desenhaGato(doLado(`pulo-${G.vy > 20 ? 'sobe' : 'desce'}-${rabo}`), G.x, G.alt); else desenhaGato(doLado(`sentado-${respira}${pisca}${rabo}`), G.x, G.alt, quieto.matches ? 0 : e);
 }
 function mostra() {
   const st = partida.estado(), sx = treme > 0 && !quieto.matches ? [1, -1, 1, 0][Math.floor(treme / .03) % 4] : 0; if (G) qGrossa.clearRect(0, 0, G.W, G.H); q.imageSmoothingEnabled = false; q.save(); q.translate(sx, 0); fundo();

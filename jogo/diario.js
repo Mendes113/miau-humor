@@ -62,14 +62,21 @@ function caraDe(n) {
   }
   return pinta(a.map(l => l.join('')), gato.cor, w);
 }
+ 
+function caraPronta(n) {
+  const Q = gato.quadros, k = Q[{ normal: 'sentado-111', dorme: 'sentado-131' }[n] || 'diario-' + n];
+  return caras[n] = pinta(Array.from({ length: 27 }, (_, y) => Array.from({ length: 35 }, (_, x) => (k.linhas[190 + y - k.y] || '')[59 + x - k.x] || '.').join('')), gato.cor, 35);
+}
 function cara(n) {
-  if (caras[n]) return caras[n]; if (gato.id !== 'rajado') return caras[n] = caraDe(n); const e = CARAS[n] || {}, a = gato.quadros['sentado-111'].linhas.slice(0, 27).map(l => [...l.slice(12, 39)]);
+  if (caras[n]) return caras[n]; if (gato.novo) return caraPronta(n); if (gato.id !== 'rajado') return caras[n] = caraDe(n); const e = CARAS[n] || {}, a = gato.quadros['sentado-111'].linhas.slice(0, 27).map(l => [...l.slice(12, 39)]);
   if (e.olho) { for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) { const c = e.olho[j][i], v = c === '.' ? 'm' : c; a[14 + j][4 + i] = v; if (i) a[14 + j][24 - i] = v; } for (let j = 14; j < 16; j++) for (let i = 12; i < 17; i++) a[j][i] = 'm'; }
   for (const [k, dir] of [['esq', 0], ['dir', 1]]) if (e[k]) { const o = ORELHA[e[k]]; for (let y = 0; y < 10; y++) for (let i = 0; i < 9; i++) { const c = (o[y] || '')[i] || '.', x = dir ? 26 - i : i, antes = a[y][x]; if (o[y] || y < 8) a[y][x] = c === '.' ? (y >= 8 ? (i > 2 ? 'd' : '.') : '.') : dir ? CLARA[c] : c; } }
   return caras[n] = pinta(a.map(l => l.join('')), gato.cor, 27);
 }
 let expressoes = {};
 function sustoDe() { 
+  if (muda.susto) return id === 'rajado' ? { pescoco: pinta(SUSTO_DIARIO.pescoco, gato.rosto.cor, gato.rosto.larg), ...muda.susto } : muda.susto;
+ 
   const S = SUSTO_DIARIO, F = gato.rosto, L = F.larg, c = {}; if (gato.id === 'rajado') { for (const k in S) c[k] = pinta(S[k], F.cor, L); return c; }
   const olho = S['olhos-1'], linhas = F.camadas['olhos-1'], ys = linhas.map((l, y) => /[^.]/.test(l) ? y : -1).filter(y => y >= 0), x0 = Math.min(...ys.map(y => linhas[y].search(/[^.]/))), meio = l => [...l.slice(0, L >> 1)].map((v, x) => v === '.' ? -1 : x), x1 = Math.max(...ys.flatMap(y => meio(linhas[y]))), a = linhas.map(() => Array(L).fill('.')), dx = Math.round((x0 + x1) / 2) - 14, dy = Math.round((ys[0] + ys.at(-1)) / 2) - 37;
   olho.forEach((l, y) => [...l.slice(0, L >> 1)].forEach((v, x) => { if (v !== '.' && a[y + dy]) { const X = x + dx; a[y + dy][X] = a[y + dy][L - 1 - X] = v; } })); c['olhos-1'] = pinta(a.map(l => l.join('')), F.cor, L);
@@ -139,17 +146,17 @@ function nucaGrande(cam, n) {
   return nuca(cam.cabeca, or, n, t, f, n === 'tricolor' ? 36 : t + 6);
 }
  
-const DEITA = { rajado: [23, 14], laranja: [21, 15], preto: [21, 12], siames: [23, 10], tricolor: [21, 9], cinza: [21, 15] };
+const DEITA = { rajado: [23, 14], laranja: [21, 15], preto: [21, 12], siames: [23, 10], tricolor: [21, 9], cinza: [21, 15] }, DEITA_NOVO = [22, 12];
 function caraPequena(n) { 
-  if (caras[n]) return caras[n]; const g = gato.id, { x, w } = CABECA[g] || { x: 12, w: 27 }, ls = gato.quadros[n === 'dorme' ? 'sentado-131' : 'sentado-111'].linhas.slice(0, 27).map(l => l.slice(x, x + w).padEnd(w, '.'));
+  if (caras[n]) return caras[n]; if (gato.novo) return caraPronta(n); const g = gato.id, { x, w } = CABECA[g] || { x: 12, w: 27 }, ls = gato.quadros[n === 'dorme' ? 'sentado-131' : 'sentado-111'].linhas.slice(0, 27).map(l => l.slice(x, x + w).padEnd(w, '.'));
   return caras[n] = pinta(n === 'dorme' ? ls : nucaPequena(ls, g), gato.cor, w);
 }
 const retratoDeCostas = () => caras.retrato ||= pinta(nucaGrande(gato.rosto.camadas, gato.id), gato.rosto.cor, gato.rosto.larg);
  
 function patasNaBeira(cx, y, l, d) { const c = gato.cor, p = GatoAtual.pelo(gato.id, gato, id === 'meu' ? meu : null), r = p && (p.neve ? [0, 0, [248, 241, 228]] : p.ponta || p.base), cor = r ? `rgb(${r[2].map(Math.round)})` : c.m, h = Math.round(l * .55), e = Math.round(cx - d - l / 2); for (const X of [e, Math.round(2 * cx) - l - e]) { R(ESC, X + 1, y - h - 1, l - 2, 1); R(ESC, X, y - h, l, h); R(cor, X + 1, y - h, l - 2, h); for (const k of [1, 2]) R(ESC, X + Math.round(l * k / 3), y - Math.ceil(h * .55), 1, Math.ceil(h * .55)); } }
  
-function poeCara(j, x, y, w, h) { if (j === 'demal' || j === 'preguica') { const dorme = j === 'preguica', c = caraPequena(dorme ? 'dorme' : 'costas'), [linhas, d] = DEITA[gato.id]; return recorta(x, y, w, h, () => { q.drawImage(c, Math.round(x + (w - c.width) / 2), y + h - (dorme ? linhas : 27)); if (dorme) patasNaBeira(x + w / 2, y + h, 7, Math.min(w / 2 - 4, d)); }); } const n = caraDoDia(j), c = cara(n === 'sumido' ? 'normal' : n); recorta(x, y, w, h, () => q.drawImage(c, Math.round(x + (w - c.width) / 2), n === 'sumido' ? y + h - 9 : y + h - 27)); }
-function poeRosto(j, x, y, w, h, sobe = 60) { const n = caraDoDia(j), c = n === 'sumido' ? 'normal' : n, dorme = j === 'preguica'; recorta(x, y, w, h, () => { if (j === 'demal') return void q.drawImage(retratoDeCostas(), x + Math.round((w - 57) / 2), y + h - sobe); const Y = dorme ? y + h - 53 : n === 'sumido' ? y + h - 7 - gato.rosto.camadas.cabeca.findIndex(l => /[^.]/.test(l)) : y + h - sobe, X = x + Math.round((w - 57) / 2); for (const k of ['pescoco', 'orelha-esquerda-1', 'orelha-direita-1', 'cabeca', 'boca-fechada', dorme ? 'olhos-3' : 'olhos-1']) { const l = expressoes[c] && expressoes[c][k] || rosto[k] || (k === 'orelha-esquerda-1' ? rosto['orelha-esquerda'] : null); if (l) q.drawImage(l, X, Y); } if (dorme) patasNaBeira(x + w / 2, y + h, 13, Math.min(w / 2 - 8, 1 + (([a, b]) => (b - a + 1) / 2)(pontas(gato.rosto.camadas.cabeca[50])))); }); }
+function poeCara(j, x, y, w, h) { if (j === 'demal' || j === 'preguica') { const dorme = j === 'preguica', c = caraPequena(dorme ? 'dorme' : 'costas'), [linhas, d] = gato.novo ? DEITA_NOVO : DEITA[gato.id]; return recorta(x, y, w, h, () => { q.drawImage(c, Math.round(x + (w - c.width) / 2), y + h - (dorme ? linhas : 27)); if (dorme) patasNaBeira(x + w / 2, y + h, 7, Math.min(w / 2 - 4, d)); }); } const n = caraDoDia(j), c = cara(n === 'sumido' ? 'normal' : n); recorta(x, y, w, h, () => q.drawImage(c, Math.round(x + (w - c.width) / 2), n === 'sumido' ? y + h - 9 : y + h - 27)); }
+function poeRosto(j, x, y, w, h, sobe = 60) { if (gato.novo) sobe = Math.max(56, Math.min(sobe, h)); const n = caraDoDia(j), c = n === 'sumido' ? 'normal' : n, dorme = j === 'preguica'; recorta(x, y, w, h, () => { if (j === 'demal') return void q.drawImage(retratoDeCostas(), x + Math.round((w - 57) / 2), y + h - sobe); const Y = dorme ? y + h - 53 : n === 'sumido' ? y + h - 7 - gato.rosto.camadas.cabeca.findIndex(l => /[^.]/.test(l)) : y + h - sobe, X = x + Math.round((w - 57) / 2); for (const k of ['pescoco', 'orelha-esquerda-1', 'orelha-direita-1', 'cabeca', 'boca-fechada', dorme ? 'olhos-3' : 'olhos-1']) { const l = expressoes[c] && expressoes[c][k] || rosto[k] || (k === 'orelha-esquerda-1' ? rosto['orelha-esquerda'] : null); if (l) q.drawImage(l, X, Y); } if (dorme) patasNaBeira(x + w / 2, y + h, 13, Math.min(w / 2 - 8, 1 + (([a, b]) => (b - a + 1) / 2)(pontas(gato.rosto.camadas.cabeca[50])))); }); }
 
  
 Object.assign(RONROM.base, { fhPapel: '#f7efda', fhBeira: '#b9a57e', fhNum: '#c8402f', fhCeu: '#8fbccb', fhSol: '#f0c56a', fhMorro: '#5f8f6c', fhMorro2: '#3d6b56', fhMarca: '#7b3f38', fhVerde: '#3d6b68', fhVerde2: '#2a4d4e', fhPata: '#fbeecb', fhPrego: '#5f4326', fhgK: '#2e2320' });
@@ -273,7 +280,7 @@ function balao(s, cx, y1, max, umaLinha, ponta = cx) {
 
  
 function falaNoAlto(y) { const f = livro.fala, g = livro.ganhou, x0 = 50, x1 = W - 28 - (g ? mede('+' + g.n) + 21 : EXEMPLO ? mede('Exemplo') + 8 : 0), k = gato.quadros['sentado-111'], c = ox + M + k.x + k.linhas[0].length - 11, m = mede(f.s) + 8 >> 1; f.visto = true; balao(f.s, Math.max(x0 + m, Math.min(x1 - m, c)), y - 2, x1 - x0 - 8, true, c); }
-const falaDele = (max, minY = 0, topo) => { const f = livro.fala; if (!f) return; const k = gato.quadros['sentado-111']; if (oy + k.y - 34 < minY) { if (lado) falaNoAlto(topo); return; } f.visto = true; balao(f.s, ox + M + k.x + k.linhas[0].length - 11, oy + k.y - 3, max); };
+const falaDele = (max, minY = 0, topo) => { const f = livro.fala; if (!f) return; const k = gato.quadros['sentado-111'], alto = k.y + (gato.novo ? 3 : 0); if (oy + alto - 34 < minY) { if (lado) falaNoAlto(topo); return; } f.visto = true; balao(f.s, ox + M + k.x + k.linhas[0].length - 11, oy + alto - 3, max); };
 const porExtenso = n => { const { d: D, m, a, s } = dataDe(n); return a === dataDe(livro.hoje).a ? `${SEMANA[s]}, ${D} ${MESES[m]}` : `${D} ${MESES[m]} ${a}`; };
 const area = () => { const cheio = !lado && W <= 160; if (cheio) return { cheio, x: -3, w: W + 6, X: 4, util: W - 8 }; const w = Math.min(lado ? 354 : 176, W - 8), x = Math.round((W - w) / 2); return { cheio, x, w, X: x + 9, util: w - 18 + (lado ? 8 : 0) }; };
 

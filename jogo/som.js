@@ -19,7 +19,7 @@ function Som(S) {
   const ouve = t => { if (ouviu === null) ouviu = t; const u = (t - ouviu) % 8000; if (OUVE === 'ronronar') { if (u < 6000 !== ronca) { mimou = -1e9; ronrona(u < 6000, t, true); } } else if (t - ouviu > 1000 && agora() > miouAte + 3000) mia(null, OUVE === 'curto' ? MIADOS.chama : MIADOS.comida); };
   return {
  
-    troca(novo, t = 0) { calaVoz(); for (const n of ['miado', 'resmungo', 'bocejo', 'mastigar', 'saco', 'racao', 'rasgar', 'polpa', 'lambe']) para(n); ronrona(false, t); respira(false); gato = novo; mimou = -1e9; if (gato === DELE && S.adianta) S.adianta(['miado-curto-2', 'miado-forte-2', 'ronronar-mimo-2']); a = null; falou = ''; roncou = -1e9; fome = false; },
+    troca(novo, t = 0, todas = false) { calaVoz(); for (const n of ['miado', 'resmungo', 'bocejo', 'mastigar', 'saco', 'racao', 'rasgar', 'polpa', 'lambe']) para(n); ronrona(false, t); respira(false); gato = novo; mimou = -1e9; if (S.adianta && (novo || todas)) S.adianta(todas ? VozDoGato.arquivos : [VozDoGato.de(novo).arq]); if (gato === DELE && S.adianta) S.adianta(['miado-curto-2', 'miado-forte-2', 'ronronar-mimo-2']); a = null; falou = ''; roncou = -1e9; fome = false; },
  
     pausa(t) { calaVoz(); for (const n of ['miado', 'resmungo', 'bocejo', 'mastigar', 'saco', 'racao', 'rasgar', 'polpa', 'lambe']) para(n); ronrona(false, t); respira(false); },
  

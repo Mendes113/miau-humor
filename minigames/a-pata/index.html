@@ -14,7 +14,7 @@
 <meta property="og:image:alt" content="O logo do Tigrinho">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<script src="../../guardar.js" defer></script>
+<script src="../../guardar.js?v=7117697ca6cce0ae" defer></script>
 <script src="../../jogo/passagem.js?v=5"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>A Pata</title>
@@ -33,6 +33,7 @@ button[hidden]{display:none}button:focus{outline:0}button:focus-visible{outline:
 <script>const DO_DIA = (() => { try { return localStorage.getItem('jogo-fase-do-dia') ? ['../../avanco/regras/fase-do-dia.js'] : []; } catch { return []; } })();
 async function tenta(pede, solta) { for (let i = 0; ; i++) try { return await pede(); } catch (e) { if (i === 5) { if (solta) return; setTimeout(() => location.reload(), 3000); return new Promise(() => {}); } await new Promise(r => setTimeout(r, 300 * (i + 1))); } }
  
-(async () => { for (const a of [...(/[?&]fase=/.test(location.search) ? ['../fases.js', ...DO_DIA, '../fase.js'] : []), 'dados.js', 'regras.js', '../../som/sons.js', '../../som/aparelho.js', '../../jogo/atual.js', null, '../letra.js', '../deitado.js', '../sossego.js', '../parada.js', '../fim.js', 'a-pata.js']) if (!a) window.ATUAL = await GatoAtual.pega(); else await tenta(() => new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = no; s.src = a + '?v=40'; document.body.append(s); }), DO_DIA.includes(a)); })();
+ 
+(async () => { while (!innerWidth || !innerHeight) await new Promise(r => setTimeout(r, 50)); for (const a of [...(/[?&]fase=/.test(location.search) ? ['../fases.js', ...DO_DIA, '../fase.js'] : []), 'dados.js', 'regras.js', '../../som/sons.js', '../../som/aparelho.js', '../../jogo/atual.js', null, '../letra.js', '../deitado.js', '../sossego.js', '../parada.js', '../fim.js', 'a-pata.js']) if (!a) window.ATUAL = await GatoAtual.pega(); else await tenta(() => new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = no; s.src = a + '?v=45'; document.body.append(s); }), DO_DIA.includes(a)); })();
 </script>
 </html>

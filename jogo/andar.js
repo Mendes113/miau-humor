@@ -112,7 +112,7 @@ function andaTela() { if (!indo) return; const u = Math.min(1, (relogio - indo.d
  
 const busca = () => { if (abertos().length > 1) prepara(); else preparaPorta(); }; 
 function passo(t, real, dt) {
-  andaTela(); busca(); andaPortas(t, dt); andaFesta(t); andaVazio(dt); if (nome && t - nome.desde > 1700) nome = null; if (saindo && t - saindo.desde > 260) saindo = null; andaCanto();
+  andaTela(); busca(); andaPortas(t, dt); andaFesta(t); andaVazio(dt); andaFome(dt); if (nome && t - nome.desde > 1700) nome = null; if (saindo && t - saindo.desde > 260) saindo = null; andaCanto();
   if (longe() && !vem && !desl && !indo && !fora() && !gira && !preso() && !perto(dele, 'quarto') && (TelaAv.comVisita() || TelaAv.pendente() && dele !== 'corredor')) { trazDaPorta(); chegou = t; }
   if (vem && t >= vem.em) { if (festa ? ocupado() : preso()) vem.em = t + 400; else traz(!festa); } else if (!vem && longe() && !desl && !indo && !preso() && perto(dele, aqui) && (junto() && vontade <= 0 || !fora() && (TelaAv.pendente() || TelaAv.comVisita()))) vem = { em: t + 600 };
   if (dele !== 'quarto' && !cena[dele]) { if (!acabando()) t0 += dt; return { ...jogo.passo(t - t0, real, sacheNoChao()), lugar: null, fala: null, sache: undefined }; }
@@ -126,7 +126,10 @@ function passo(t, real, dt) {
 }
  
 let vazio = 0; const VAZIO = 6000, quietoNoCanto = () => { const J = jogo.estado(); return preso() || !!J.pose || J.dormindo || J.ato === 'sono' || !!flagra; };
-function andaVazio(dt) { if (!longe() || desl || indo || festa || vem || vontade > 0 || gira || !perto(dele, aqui)) { vazio = 0; return; } if ((vazio += dt) >= VAZIO && !quietoNoCanto()) { vazio = 0; chama(); } }
+function andaVazio(dt) { if (!longe() || desl || indo || festa || vem || vontade > 0 || gira || !perto(dele, aqui)) { vazio = 0; return; } if ((vazio += dt) >= VAZIO && (!quietoNoCanto() || deixaOPote() && !preso() && !flagra)) { vazio = 0; chama(); } }
+ 
+let deixa = 0; const FOME_ESPERA = 35e3, deixaOPote = () => { const J = jogo.estado(); return J.comFome && J.pote > 0 && (J.dormindo || !!canto); };
+function andaFome(dt) { if (longe() || !deixaOPote() || canto && canto.sai !== null || desl || indo || gira || corr || festa || flagra || dono !== null || jogo.estado().mao || TelaAv.papel() || TelaAv.comVisita()) { deixa = 0; return; } if ((deixa += dt) < FOME_ESPERA) return; deixa = 0; if (canto) traz(); else jogo.desperta(); }
 const some = () => quieto ? 1 : Math.min(1, Math.ceil((relogio - chegou) / 60) / 4);
  
 const alt = (f, dt) => altura = f && !f.fica ? f.alt : quieto ? 0 : Math.max(0, altura - dt / 260);
@@ -372,12 +375,12 @@ function tocaEspia(p) { if (corr) return tocaCorr(p); if (gira || !espia) return
 function pintaEspia(zona) {
   const { s } = espia, n = vizinho(s), y = Math.max(40, oy + Porta.base(aqui) - 138), h = oy + Porta.base(aqui) + 4 - y; zonaServico(zona); if (!naServico()) {
     const passa_ = podeIr(n) && !trancou(aqui, n), f = desl + emX() + ponta(aqui, s); if (passa_) { const w = vaoAte(n), x = s > 0 ? f : f - w, a_ = W < 200 ? Math.min(x, W / 2 - 24) : x, b_ = W < 200 ? Math.max(x + w, W / 2 + 24) : x + w; 
-      zona('espia:passa', 'Ir para: ' + NOME_C[n], s > 0 ? { x: b_, y, w: W - b_, h } : { x: 0, y, w: a_, h }, s > 0 ? { x0: b_ } : { x1: a_ }); zona('porta:' + s, 'Fechar a porta: ' + NOME_C[n], { x: a_, y, w: b_ - a_, h }); if (!posto) placaDaPorta(NOME_C[n], x + w / 2); }
-    else { const x = xDaPorta(s); zona('porta:' + s, lePorta(n), { x, y, w: Porta.LARGA, h }); if (!aberto(n) && !podeAbrir(n)) placaDaPorta(placaQueFalta(n), x + 27); else if (!aviso && !posto) placaDaPorta(NOME_C[n], x + 27); }
+      zona('espia:passa', 'Ir para: ' + NOME_C[n], s > 0 ? { x: b_, y, w: W - b_, h } : { x: 0, y, w: a_, h }, s > 0 ? { x0: b_ } : { x1: a_ }); zona('porta:' + s, 'Fechar a porta: ' + NOME_C[n], { x: a_, y, w: b_ - a_, h }); if (!posto) placaDaPorta(NOME_C[n], x + w / 2, null, true); }
+    else { const x = xDaPorta(s); zona('porta:' + s, lePorta(n), { x, y, w: Porta.LARGA, h }); if (!aberto(n) && !podeAbrir(n)) placaDaPorta(placaQueFalta(n), x + 27); else if (!aviso && !posto) placaDaPorta(NOME_C[n], x + 27, null, true); }
   } pintaAviso();
 }
 let ultimaPlaca = null; 
-function placaDaPorta(t, cx, tira = null) { const l = linhasDaPlaca(t), h = 3 + 12 * l.length, w = Math.max(...l.map(mede)) + 14, x = Math.max(3, Math.min(W - w - 3, Math.round(cx - w / 2))), y_ = Math.min(H - h - 2, oy + Porta.base(aqui) + 14), y = tira && x < tira.x + tira.w + 2 && x + w > tira.x - 2 && y_ < tira.y + tira.h + 2 && y_ + h > tira.y - 2 ? tira.y - h - 3 : y_; ultimaPlaca = [x, y, w, h]; redondo(ESC, x, y, w, h); l.forEach((s, i) => escreveEm(s, x + Math.round((w - mede(s)) / 2), y + 4 + 12 * i, OURO)); }
+function placaDaPorta(t, cx, tira = null, cede = false) { const l = linhasDaPlaca(t), h = 3 + 12 * l.length, w = Math.max(...l.map(mede)) + 14, x = Math.max(3, Math.min(W - w - 3, Math.round(cx - w / 2))), y_ = Math.min(H - h - 2, oy + Porta.base(aqui) + 14), y = tira && x < tira.x + tira.w + 2 && x + w > tira.x - 2 && y_ < tira.y + tira.h + 2 && y_ + h > tira.y - 2 ? tira.y - h - 3 : y_; if (cede && window.ANDA && ANDA.sobre(x, y, w, h)) { ultimaPlaca = null; return; }  ultimaPlaca = [x, y, w, h]; redondo(ESC, x, y, w, h); l.forEach((s, i) => escreveEm(s, x + Math.round((w - mede(s)) / 2), y + 4 + 12 * i, OURO)); }
 function pintaAviso() { if (!aviso || corr) return; const b = beira(aqui, aviso.s); if (!espia && !(b && !b.aberta)) return; placaDaPorta(aviso.texto, xDaPorta(aviso.s) + 27, desl ? null : ondeEle()); } 
 
  

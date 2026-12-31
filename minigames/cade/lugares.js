@@ -14,7 +14,7 @@ const COMODOS_DE = {
 const F = 'facil', M = 'medio', D = 'dificil';
 const LUGARES = {
   cortina: { nome: 'O rabo embaixo da cortina', comodo: 'quarto', grau: F, antes: 'cortinaD', pedaco: 'rabo', sombra: [-2, 1], pts: [[98, 131], [100, 138], [106, 138], [110, 132], [111, 124], [112, 112]] },
-  manta: { nome: 'Debaixo da manta do baú', comodo: 'quarto', grau: F, antes: 'mantinha', troca: { mantinha: 'mantinhaCheia' }, pedaco: 'rabo', sombra: [-1, 2], pts: [[72, 196], [66, 198], [60, 196], [57, 190], [57, 180]] },
+  manta: { nome: 'Debaixo da manta do baú', comodo: 'quarto', grau: F, antes: 'mantinha', troca: { mantinha: 'mantinhaCheia' }, pedaco: 'rabo', sombra: [-1, 2], pts: [[72, 199], [66, 201], [60, 196], [57, 190], [57, 180]] },
   poltrona: { nome: 'Atrás da poltrona', comodo: 'quarto', grau: M, antes: 'areca', pedaco: 'cabeca', x: 34, y: 156, sombra: [-2, 1] },
   parapeito: { nome: 'No parapeito, atrás da cortina', comodo: 'quarto', grau: M, antes: 'cortinaE', pedaco: 'corpo', x: 70, y: 105, recorte: ['ret', 60, 0, 130, 120] },
   novelos: { nome: 'No cesto de novelos', comodo: 'quarto', grau: D, antes: 'novelos', pedaco: 'bola', x: 107, y: 241, rx: 9, ry: 8 },

@@ -145,7 +145,7 @@ function passoMonte(t, dt) {
   if (!B) {
     if (!lado) R(AZUL, 0, a.y1 + dy, W, H + 90); caixaEm({ alt: 1, frase: M.frase, letras, rosto: { cara: M.cara, olhos, boca, esq: '1', dir: '1' } }, x, w, a.y1 + dy);
   } else {
-    if (!fora && lx < 2) { const b = balaoMonte(letras, cabx, oy + f0.y - 5, lado ? 3 : bx + 3, lado ? lado.x - 3 : bx + BW - 3, lado ? 100 : 112); livreTitulo &&= lado || b.y > ty + 13 || b.x > tx + tw; }
+    if (!fora && lx < 2) { const b = balaoMonte(letras, cabx, oy + f0.y - (M.G.novo ? 2 : 5), lado ? 3 : bx + 3, lado ? lado.x - 3 : bx + BW - 3, lado ? 100 : 112); livreTitulo &&= lado || b.y > ty + 13 || b.x > tx + tw; }
     const y = a.y1 + dy; R(VINHO, x, y + a.alto, w, 1); R(AZUL, x, y, w, a.alto); R(creme(), x + 1, y + 1, w - 2, a.alto - 2); PASSOS_MONTE.forEach((s, i) => abaMonte(s, a.abas[i], lx, dy, i === M.passo));
   }
   if (livreTitulo && !fora) { placa(tx, ty, tw, 13); escreveEm(titulo, tx + 5, ty + 3, OSSO); }

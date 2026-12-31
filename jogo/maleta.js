@@ -14,11 +14,12 @@ function tapado(p) { if (!v.fala) return false; qFolha.clearRect(0, 0, W, H); q 
 let mais = null;
 function sobeMais(f, dt, alto) { if (!f || lado) { mais = null; return alto; } const vai = f.chave === 'maleta' ? 1 : 0; mais = mais === null || quieto ? vai : mais + Math.max(-dt / 240, Math.min(dt / 240, vai - mais)); return alto + (Math.min(alto, H - 5 - gato.rosto.alt - 3 - 263) - alto) * mais; }
  
-const BOCA_SENTADO = { rajado: [23, 26, 3], laranja: [22, 32, 5], preto: [21, 28, 5], siames: [23, 27, 3], tricolor: [20, 26, 5], cinza: [22, 35, 5] };
+const BOCA_SENTADO = { rajado: [23, 26, 3], laranja: [22, 32, 5], preto: [21, 28, 5], siames: [23, 27, 3], tricolor: [20, 26, 5], cinza: [22, 35, 5] }, BOCA_NOVA = [24, 24, 3], bocaDe = G => G.novo ? BOCA_NOVA : BOCA_SENTADO[G.id]; 
 function comBoca(G, nome, b) { 
-  const chave = nome + '+' + b; if (!b || G.quadros[chave]) return b ? chave : nome; const k = G.quadros[nome], nariz = q => { let sx = 0, sy = 0, n = 0; q.linhas.slice(10, 25).forEach((l, y) => [...l].forEach((c, x) => { if (c === 'n') { sx += x + q.x; sy += y + 10 + q.y; n++; } })); return [sx / n, sy / n]; }, u = G.quadros['sentado-111'], [ax, ay] = nariz(u), [bx, by] = nariz(k), [L0, C0, w] = BOCA_SENTADO[G.id];
+  const chave = nome + '+' + b; if (!b || G.quadros[chave]) return b ? chave : nome; const k = G.quadros[nome], nariz = q => { let sx = 0, sy = 0, n = 0; q.linhas.slice(10, 25).forEach((l, y) => [...l].forEach((c, x) => { if (c === 'n') { sx += x + q.x; sy += y + 10 + q.y; n++; } })); return [sx / n, sy / n]; }, u = G.quadros['sentado-111'], [ax, ay] = nariz(u), [bx, by] = nariz(k), [L0, C0, w] = bocaDe(G);
   const y = L0 + u.y - k.y + Math.round(by - ay), x = C0 + u.x - k.x + Math.round(bx - ax), m = w >> 1, ls = k.linhas.map(l => [...l]), poe = (j, a, c, com) => { for (let i = -a; i <= a; i++) if ((ls[y + j] || [])[x + i] !== '.') ls[y + j][x + i] = com && Math.abs(i) === a ? com : c; };
-  if (b === 1) { poe(0, m, 'k'); poe(1, m - 1 || 1, '1', m === 1 ? null : 'k'); } else { poe(0, m, 'k'); poe(1, m, '1', 'k'); poe(2, m - 1, '2'); }
+  if (b === 1) { poe(0, m, 'k'); poe(1, m - 1 || 1, '1', m === 1 ? null : 'k'); } else if (G.novo) { poe(0, m, 'k'); poe(1, m, '2', 'k'); } else { 
+    poe(0, m, 'k'); poe(1, m, '1', 'k'); poe(2, m - 1, '2'); }
   G.quadros[chave] = { ...k, linhas: ls.map(l => l.join('')) }; return chave;
 }
 function quadroVisita(t, boca) {
@@ -30,7 +31,7 @@ function abreVisita(jaEsta) {
   if (visita || loja || biblio || escolha || !jogo) return; Andar.emCasa(); if (dono !== null) { dono = null; jogo.solta(); } regras.e.visto = agoraMesmo(); salva(regras.e); som.pausa(relogio - t0); poeEm(CONTOU, '1'); if (!jaEsta) Avanco.aviso('tela', { qual: 'maleta' }); 
   try { if (!jaEsta) history.pushState({ vet: 1 }, ''); } catch { }
   const f = fichaAgora(), D = PECASVET.canto, G = { ...gato, cor: { ...gato.cor, 1: '#5a2426', 2: '#c9705f' }, quadros: { ...gato.quadros } }, k = G.quadros['sentado-111'], c = novo(D.W, D.H), p = c.getContext('2d'), frase = Vet.falaDaVisita(f); let ms = 60; const tempos = [...frase].map(l => { const s = ms; ms += quieto ? 0 : '.?!'.includes(l) ? 420 : 52; return s; });
-  visita = { desde: relogio, f, G, frase, tempos, c, p, img: p.createImageData(D.W, D.H), sala: Cena(D, G, { base: PECASVET.base, pecas: {}, chao: PECASVET.pecas }), feita: '', dx: 37 - Math.round(k.x + (G.id === 'rajado' ? 25 : BOCA_SENTADO[G.id][1])), topo: k.y, aviso: -1e9, disse: false, dedo: null, indo: false };
+  visita = { desde: relogio, f, G, frase, tempos, c, p, img: p.createImageData(D.W, D.H), sala: Cena(D, G, { base: PECASVET.base, pecas: {}, chao: PECASVET.pecas }), feita: '', dx: 37 - Math.round(k.x + (G.id === 'rajado' && !G.novo ? 25 : bocaDe(G)[1])), topo: k.y + (G.novo ? 3 : 0), aviso: -1e9, disse: false, dedo: null, indo: false };
   som.trinco(); someBotoesCasa(); for (const b of DO_QUARTO) $(b).hidden = true; const cx = $('bvisita'); cx.hidden = false; cx.replaceChildren(...['volta', ...(f ? ['resumo'] : [])].map(k => { const b = document.createElement('button'); b.dataset.k = k; b.setAttribute('aria-label', k === 'volta' ? 'Voltar ao quarto' : 'Ver resumo'); b.onclick = () => fazVisita(k); return b; }));
   const x = f && f.proximo; $('tela').setAttribute('aria-label', `${id === 'meu' ? '' : 'Exemplo. '}${NOMES[id]} na balança, com a maleta da veterinária. ` + (f ? `${x ? `Próximo cuidado: ${x.nome}, ${Vet.escrito(x.dia)}, ${Vet.prazo(x.faltam).join(' ')}. ` : ''}${f.vacinas.map(v => `${v.nome}, reforço ${Vet.escrito(v.dia)}. `).join('')}Peso ${f.pesos.at(-1) || ''}. Última visita ${f.ultima === null ? '' : Vet.escrito(f.ultima)}, ${f.vet}` : TEXTO_SEM.join('. '))); antes = ''; sujo = true;
 }

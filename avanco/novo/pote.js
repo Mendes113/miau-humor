@@ -23,12 +23,17 @@ raiz.PoteNaJanela = (P, D) => {
  
   let costas = false; function deCostas() {
     if (costas) return; const { gato, desenho, meu } = D.costas, K = raiz.FLAGRAS[desenho].poses.parede, V = K.v[meu ? `b${meu.branco}${+meu.idoso}` : 'o'], S = gato.quadros['sentado-111'], troca = { D: 'k', O: 'h' };
-    const linhas = remenda(K.linhas, raiz.FLAGRAS[desenho].textos[V['']]).map(l => l.replace(/[DO]/g, c => c in gato.cor ? c : troca[c])), q = { x: Math.round(S.x + S.linhas[0].length / 2 - K.linhas[0].length / 2), y: S.y + S.linhas.length - linhas.length, linhas };
+    const linhas = remenda(K.linhas, raiz.FLAGRAS[desenho].textos[V['']]).map(l => l.replace(/[DO]/g, c => c in gato.cor ? c : troca[c]));
+    if (gato.novo) { 
+      const F = raiz.FLAGRAS[desenho], faz = (m, sem) => ({ x: K.x + 7, y: K.y + 12, linhas: remenda(linhas, F.textos[V[m]]).map(l => sem ? '.'.repeat(20) + l.slice(20) : l) });
+      ['', 'r2', 'r3'].forEach((m, i) => { gato.quadros['costas-' + (i + 1)] = faz(m); }); ['', 'o2', 'o3'].forEach((m, i) => { gato.quadros['dentro-' + (i + 1)] = faz(m, true); }); costas = true; return;
+    }
+    const q = { x: Math.round(S.x + S.linhas[0].length / 2 - K.linhas[0].length / 2), y: S.y + S.linhas.length - linhas.length, linhas };
     Visita.rabo(q).forEach((r, i) => { gato.quadros['costas-' + (i + 1)] = r; }); Visita.dentro(q).forEach((r, i) => { gato.quadros['dentro-' + (i + 1)] = r; }); costas = true;
   }
   function ele(v, comODedo) {
     const L = v && v.lugar, caixa = !!L && (L.frente || []).join() === 'caixafrente'; if (ms === null || !v || v.fala || comODedo || L && !caixa || !/^(sentado|orelha)/.test(v.quadro) || !D.costas.tem()) return {}; const fim = dura() - 900; if (ms < OLHA_DE || ms > fim) return {};
-    if (!quieto && (ms < OLHA_DE + 130 || ms > fim - 130)) return { quadro: 'sentado-131' }; deCostas(); const n = 1 + Visita.vigia(ms, quieto); return caixa ? { quadro: 'dentro-' + n, lugar: Visita.lugar(['caixa'], D.costas.gato.quadros['costas-1']) } : { quadro: 'costas-' + n };
+    if (!quieto && (ms < OLHA_DE + 130 || ms > fim - 130)) return { quadro: 'sentado-131' }; deCostas(); const n = 1 + Visita.vigia(ms, quieto, D.costas.gato.novo); return caixa ? { quadro: 'dentro-' + n, lugar: Visita.lugar(['caixa'], D.costas.gato.quadros['costas-1']) } : { quadro: 'costas-' + n };
   }
  
   const cartao = a => {
